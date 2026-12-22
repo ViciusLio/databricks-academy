@@ -10,9 +10,9 @@ Note: About 45 minutes. Everything here uses Databricks sample data, nothing rea
 
 <small>Dante, Inferno I, 13-15</small>
 
-**Remake:** Gestisce loro il piano di controllo;<br>l’app web ci vive; il calcolo ha due case:<br>studia la mappa, prima del tracollo.
+**Remake:** Databricks regge il piano di controllo;<br>l’app web ci vive; il calcolo ha due case:<br>studia la mappa, prima del tracollo.
 
-<small>*Gloss (ours): They run the control plane, and the web app lives there; compute has two homes (serverless on their side, classic on yours). Study the map before you come apart.*</small>
+<small>*Gloss (ours): Databricks runs the control plane; the web app lives there; compute has two homes (serverless theirs, classic yours). Study the map before you come apart.*</small>
 
 Prima materia: the platform and where your code runs.
 

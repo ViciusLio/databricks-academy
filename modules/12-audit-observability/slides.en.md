@@ -10,7 +10,7 @@ Note: About 55 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fict
 
 <small>Dante, Inferno V, 4-6</small>
 
-**Remake:** Qui non si ringhia più: ciascuna entrata<br>dice chi cambia, e quanto costa il job,<br>la colonna ha l’origine segnata.
+**Remake:** Qui non si ringhia più: ciascuna entrata<br>dice chi cambia, e quanto costa il job;<br>la colonna ha l’origine segnata.
 
 <small>*Gloss (ours): Nobody growls here any more: at each entrance it says who changes things and what a job costs, and every column has its origin marked.*</small>
 

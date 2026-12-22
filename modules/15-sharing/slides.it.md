@@ -13,9 +13,9 @@ Note: Circa 50 minuti. Prerequisiti: Unity Catalog (02), gold medallion (06), bu
 *Dante, Paradiso, canto I, versi 10-12.*
 
 <div class="joke" markdown="1">
-**Rifacimento:** Quel che serbai nel gold, lo do a chi chiede;<br>ogni colonna ha il suo commento scritto,<br>e un buon modello a chi dopo procede.
+**Rifacimento:** Ciò che serbai nel gold, il mio tesoro,<br>e un buon modello per chi viene dopo,<br>lo do con le sue note, ed è anche loro.
 
-*In breve: Quel che ho tenuto da parte nel gold ora si condivide: tabella con commenti per ogni colonna, e un template per chi viene dopo.*
+*In breve: Il tesoro nel gold e un template per chi viene dopo si condividono con le note: ora sono anche degli altri.*
 </div>
 
 Stadio: **rubedo**, il rossore. Nella tradizione, l'Opera è compiuta quando torna nel mondo. Qui: condividere quello che hai costruito.

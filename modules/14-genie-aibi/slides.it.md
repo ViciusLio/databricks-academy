@@ -10,9 +10,9 @@ Note: Circa 50 minuti. Prerequisiti: basi di Unity Catalog (02), gold del medall
 
 <small>Dante, Purgatorio VI, vv. 44-46</small>
 
-**Rifacimento:** Se Genie sbaglia, cerca la radice:<br>chiarisci i nomi, e scrivi un buon commento,<br>e il vero arriva al manager, felice.
+**Rifacimento:** Se Genie sbaglia, cerca la radice:<br>chiarisci i nomi, e scrivi un buon commento;<br>pulisci il dato, e il lume è Beatrice.
 
-<small>*In breve: Beatrice è il lume tra il vero e l’intelletto, ma se Genie sbaglia la radice è nei dati: nomi chiari e commenti, e la risposta torna.*</small>
+<small>*In breve: Beatrice è il lume tra il vero e l’intelletto: se Genie sbaglia la radice è nei dati; nomi chiari e commenti, e il lume torna.*</small>
 
 Citrinitas, l’alba dorata: Genie e AI/BI.
 

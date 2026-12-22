@@ -10,9 +10,9 @@ Note: Circa 55 minuti. Tutto usa dati sintetici e un placeholder esplicito per i
 
 <small>Dante, Purgatorio XXVII, vv. 10-11</small>
 
-**Rifacimento:** In prod non va chi il test non ha provato;<br>se il fuoco morde, il merge non procede,<br>e vi arriva soltanto il collaudato.
+**Rifacimento:** In prod non entra chi non ha provato:<br>morde il fuoco sul main, poi nello staging,<br>e chi li passa entrambi è collaudato.
 
-<small>*In breve: Il test è il nostro fuoco: se morde, il merge si ferma; in produzione arriva solo codice collaudato.*</small>
+<small>*In breve: Il test è il nostro fuoco: morde sul ramo main e poi in staging; in produzione entra solo chi li supera.*</small>
 
 Albedo, l’imbiancamento: trasformazioni e test.
 

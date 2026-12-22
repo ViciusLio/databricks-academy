@@ -10,9 +10,9 @@ Note: About 50 minutes. Prerequisites: Unity Catalog basics (02), medallion gold
 
 <small>Dante, Purgatorio VI, 44-46</small>
 
-**Remake:** Se Genie sbaglia, cerca la radice:<br>chiarisci i nomi, e scrivi un buon commento,<br>e il vero arriva al manager, felice.
+**Remake:** Se Genie sbaglia, cerca la radice:<br>chiarisci i nomi, e scrivi un buon commento;<br>pulisci il dato, e il lume è Beatrice.
 
-<small>*Gloss (ours): If Genie gets it wrong, look for the root: clear up the names, write a good comment, and the truth reaches the manager, happy.*</small>
+<small>*Gloss (ours): If Genie gets it wrong, look for the root: make the names clear, write a good comment, clean the data, and the light is Beatrice.*</small>
 
 Citrinitas, the golden dawn: Genie and AI/BI.
 
