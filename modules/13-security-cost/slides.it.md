@@ -10,7 +10,7 @@ Note: Circa 55 minuti. Cast: Sara, junior data engineer a DataDevilAngel (fittiz
 
 <small>Dante, Inferno VII, vv. 25-27</small>
 
-**Rifacimento:** La policy è la guardia vigilante,<br>ogni spesa ha il suo tag e il suo padrone,<br>il budget suona, ma non è un idrante.<br>Il job in prod non gira per persone:<br>ha un nome suo; se Sara se ne va<br>il job continua senza esitazione.
+**Rifacimento:** La policy è la guardia vigilante,<br>ogni spesa ha il suo tag e il suo padrone,<br>il budget suona, ma non è un idrante.<br>Il job in prod non gira per persone:<br>ha un nome suo; se Sara se ne va<br>tutto prosegue senza esitazione.
 
 <small>*In breve: Contro il troppo di Dante: la policy fa da guardia, i tag danno un padrone a ogni spesa, il budget avvisa e non spegne; il job in prod gira con un’identità sua.*</small>
 
