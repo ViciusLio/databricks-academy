@@ -1,0 +1,121 @@
+# One entry per factual claim in slides/theory/lab. checked_on = date the page was read live (by a web-fetch subagent; a reviewer must re-open).
+- claim: "Delta Lake is the default format; Parquet + file-based transaction log for ACID; each write creates a new version."
+  url: https://docs.databricks.com/aws/en/delta/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Versions are JSON files in the log dir, aggregated into Parquet checkpoints; frequency not user-controlled."
+  url: https://docs.databricks.com/aws/en/delta/history
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "DESCRIBE HISTORY, VERSION AS OF, TIMESTAMP AS OF, @v<n>, RESTORE TABLE ... TO VERSION AS OF (MODIFY needed; not after VACUUM removed files)."
+  url: https://docs.databricks.com/aws/en/delta/history
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Syntax read live; not executed."
+- claim: "logRetentionDuration default 30 days; deletedFileRetentionDuration default 7 days; use only past 7 days for time travel unless both raised."
+  url: https://docs.databricks.com/aws/en/delta/history
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Reads use snapshot isolation; WriteSerializable is the default; Serializable strongest; set via delta.isolationLevel."
+  url: https://docs.databricks.com/aws/en/optimizations/isolation/isolation-levels
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The parent page /optimizations/isolation-level (served at /isolation/) does not state the default; the subpage does. 'Optimistic concurrency' is NOT on these pages: not claimed."
+- claim: "Managed tables are default and recommended; CREATE TABLE without USING makes Delta; DROP recoverable 7 days by default then data files of managed tables purged; UNDROP TABLE covers managed and external tables."
+  url: https://docs.databricks.com/aws/en/tables/managed
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "UNDROP TABLE command exists for managed and external tables."
+  url: https://docs.databricks.com/aws/en/tables/managed
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Only existence; syntax page not read, syntax NOT taught (UNVERIFIED)."
+- claim: "Configurable drop recovery period (0 hours or 7-30 days) is Public Preview."
+  url: https://docs.databricks.com/aws/en/tables/managed
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Mentioned only as a warning."
+- claim: "Liquid clustering replaces partitioning and ZORDER; GA for Delta on DBR 15.4 LTS+; recommended for all new tables; up to four keys; CLUSTER BY / ALTER ... CLUSTER BY / CLUSTER BY NONE syntax."
+  url: https://docs.databricks.com/aws/en/tables/clustering
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Syntax from the page; not executed."
+- claim: "Clustering not compatible with partitioning or ZORDER; writer version 7 / reader version 3, protocol cannot be downgraded."
+  url: https://docs.databricks.com/aws/en/tables/clustering
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "OPTIMIZE ... FULL forces reclustering (DBR 16.0+); REPLACE PARTITIONED BY WITH CLUSTER BY needs a recent runtime."
+  url: https://docs.databricks.com/aws/en/tables/clustering
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "DBR 18.1+ for REPLACE PARTITIONED BY per the page; slide says 'recent runtime, check the page'."
+- claim: "Automatic liquid clustering requires predictive optimization; literal CLUSTER BY AUTO not on the page."
+  url: https://docs.databricks.com/aws/en/tables/clustering
+  checked_on: 2026-12-22
+  status: removed
+  note: "Literal not taught. Subpage /tables/automatic-liquid-clustering not read."
+- claim: "Partitioning guidance: <1 TB do not partition; 1-100 TB use liquid clustering; >=100 TB partitioning might help, clustering first; >=1 GB per partition."
+  url: https://docs.databricks.com/aws/en/tables/partitions
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "OPTIMIZE rewrites files; groups by clustering keys on clustered tables; ZORDER BY optional for tables without liquid clustering."
+  url: https://docs.databricks.com/aws/en/tables/operations/optimize
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "ZORDER BY syntax not on page: not taught."
+- claim: "VACUUM syntax, DRY RUN, default retention 7 days, recommended at least 7 days, time travel lost after VACUUM, check can be disabled by a Spark conf."
+  url: https://docs.databricks.com/aws/en/tables/operations/vacuum
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Deletion vectors need REORG TABLE ... APPLY (PURGE) before VACUUM removes the data."
+  url: https://docs.databricks.com/aws/en/tables/operations/vacuum
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "OPTIMIZE does not remove old files, VACUUM does; recommends frequent OPTIMIZE without predictive optimization."
+  url: https://docs.databricks.com/aws/en/delta/best-practices
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Predictive optimization runs OPTIMIZE, VACUUM, ANALYZE; enabled by default; UC managed tables only; ENABLE/DISABLE/INHERIT syntax; history system table; serverless jobs billing; Premium plan."
+  url: https://docs.databricks.com/aws/en/optimizations/predictive-optimization
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "GA label: not on page. Free Edition: not on page."
+- claim: "Advice to disable scheduled OPTIMIZE jobs when predictive optimization is used."
+  url: https://docs.databricks.com/aws/en/tables/clustering
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "MERGE clauses incl. WHEN NOT MATCHED BY SOURCE (DBR 12.2 LTS+); single source row per target row; MERGE WITH SCHEMA EVOLUTION (SQL, DBR 15.4 LTS+)."
+  url: https://docs.databricks.com/aws/en/delta/merge
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Our QUALIFY dedupe snippet is not on the page; marked in speaker notes, not executed."
+- claim: "Schema evolution: ALTER TABLE ADD COLUMNS, mergeSchema, WITH SCHEMA EVOLUTION must be enabled manually, autoMerge conf not recommended for production, schema updates conflict with concurrent writes and terminate streams."
+  url: https://docs.databricks.com/aws/en/delta/update-schema
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Deletion vectors default for new Delta tables is set by a workspace setting that varies by region."
+  url: https://docs.databricks.com/aws/en/delta/deletion-vectors
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Free Edition: serverless only, one SQL warehouse 2X-Small, max 5 concurrent job tasks; does not mention Delta, managed tables, OPTIMIZE, VACUUM, predictive optimization, CLI or bundles."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "module.yml free_edition: partial (UNVERIFIED)."
+- claim: "Lab bundle layout, variables, dev/prod targets follow pilot module 09."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Reviewer 2026-12-22: bundles settings, job environments (environment_version) and production-mode pages re-read; databricks.yml passes scripts/validate_bundles.py. Lab not executed."

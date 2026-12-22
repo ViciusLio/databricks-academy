@@ -1,0 +1,181 @@
+# One entry per factual claim in slides/theory/lab. checked_on = date the page was read live (2026-12-22).
+
+- claim: "Do not treat notebooks as the primary container for business logic; Python logic in importable .py modules (src/ or src/py/), SQL in .sql files (src/ or src/sql/), notebooks as thin orchestration/visualization."
+  url: https://docs.databricks.com/aws/en/developers/best-practices
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Migrating a notebook-heavy project: extract one reusable module or SQL file at a time, bring under the same bundle deployment and testing workflow."
+  url: https://docs.databricks.com/aws/en/developers/best-practices
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Three testing layers: unit tests (pytest, every pull request, failures block merges); bundle validation (validate locally, deploy to non-production in CI); integration tests in staging (end-to-end jobs, completion checks, row-count or schema assertions); gate to production."
+  url: https://docs.databricks.com/aws/en/developers/best-practices
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Pipelines: test with small representative datasets including records with errors; use development mode."
+  url: https://docs.databricks.com/aws/en/developers/best-practices
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Personal schema per developer, for example dev_${user_name}; use serverless compute; use service principals for non-development automation."
+  url: https://docs.databricks.com/aws/en/developers/best-practices
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Do not commit build artifacts (.jar, .whl), tokens or credentials, local data examples or files with PII."
+  url: https://docs.databricks.com/aws/en/developers/best-practices
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Treat table and column comments as code: .sql files alongside the bundle, deployed via a metadata job."
+  url: https://docs.databricks.com/aws/en/developers/best-practices
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Prefer small focused bundles; each bundle covers all environments."
+  url: https://docs.databricks.com/aws/en/developers/best-practices
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "A testable function returns a single predictable outcome of a single data type."
+  url: https://docs.databricks.com/aws/en/notebooks/testing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page last updated Jan 21, 2025."
+
+- claim: "For Python and R notebooks Databricks recommends storing functions and unit tests outside notebooks; for SQL notebooks, store functions as SQL UDFs in schemas."
+  url: https://docs.databricks.com/aws/en/notebooks/testing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "pytest is the Python framework used; tests can be run from a notebook with pytest.main; CI/CD such as GitHub Actions can run unit tests when code changes."
+  url: https://docs.databricks.com/aws/en/notebooks/testing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "The page does not cover integration, system or performance testing, nor mocks and stubs."
+  url: https://docs.databricks.com/aws/en/notebooks/testing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Used to keep the integration-test claims on the developer best practices page only."
+
+- claim: "pytest naming: test_*.py or *_test.py; test-prefixed functions, or methods in Test-prefixed classes; Tests sidebar pane, inline run glyphs; discovery covers the whole folder in a pipeline, bundle or Git folder space with attached compute."
+  url: https://docs.databricks.com/aws/en/files/python-unit-tests
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "default-python template files: databricks.yml (whl build settings), resources/sample_job.job.yml, src/, tests/ (sample unit tests), README; uv required to run tests and install dependencies from an IDE."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/python-wheel
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Wheel on Databricks Runtime 12.2 LTS or below needs top-level experimental: python_wheel_wrapper: true."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/python-wheel
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "In the lab (serverless) not needed; the key is not used."
+
+- claim: "The default-python template's databricks.yml uses artifacts: python_artifact: type: whl, build: uv build --wheel; pyproject.toml uses hatchling and a dev dependency group with pytest and databricks-connect; tests/conftest.py builds the session with DatabricksSession and falls back to serverless."
+  url: https://github.com/databricks/cli/tree/main/libs/template/templates/default
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Read from the CLI repository (GitHub API), not from a docs page. The lab copies the pattern, not the files."
+
+- claim: "python_wheel_task requires entry_point; a job environment can list ../dist/*.whl under spec.dependencies."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The ../dist/*.whl example is shown under another task type on the page; the same environments key is used by python_wheel_task in the lab."
+
+- claim: "dbt_task keys: commands (required, max 10), project_directory, profiles_directory (only without warehouse_id), warehouse_id, catalog and schema (only with warehouse_id), source."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Built-in template dbt-sql: dbt-core for local development, bundles for deployment, a job with a dbt task and dbt profiles for deployed jobs."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/templates
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "dbt-sql template job: dbt_task with project_directory ../, profiles_directory dbt_profiles/, commands dbt deps, dbt seed, dbt run with --target=${bundle.target}; serverless environment lists dbt-databricks>=1.8.0,<2.0.0; profiles use DBT_HOST and DBT_ACCESS_TOKEN env vars."
+  url: https://github.com/databricks/cli/tree/main/libs/template/templates/dbt-sql
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Read from the CLI repository (GitHub API). Template content can change between CLI releases."
+
+- claim: "dbt turns select statements into tables and views, compiles to SQL, runs on Databricks; transform only, assumes data already loaded; dbt Core free and open source."
+  url: https://docs.databricks.com/aws/en/partners/prep/dbt
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "dbt-databricks 1.8.0 or greater recommended; OAuth recommended; no secrets in profiles.yml; threads start with 4 (not taught as a rule)."
+  url: https://docs.databricks.com/aws/en/partners/prep/dbt
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "dbt task: Run As needs CAN USE on the SQL warehouse and UC privileges; injects DBT_ACCESS_TOKEN; default commands dbt deps, dbt seed, dbt run; pin dbt-databricks; docs say 1.6.0 or greater."
+  url: https://docs.databricks.com/aws/en/jobs/tasks/dbt
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Docs inconsistent with the dbt Core page (1.8.0 vs 1.6.0). Both reported in theory; the template value (>=1.8.0,<2.0.0) is advised."
+
+- claim: "Recommendations: liquid clustering, UC managed tables, Photon, deletion vectors (enable explicitly), latest runtime. Automatic: disk caching, dynamic file pruning, low shuffle merge, adaptive query execution, predictive I/O, cost-based optimizer (needs statistics), predictive optimization."
+  url: https://docs.databricks.com/aws/en/optimizations/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page last updated Dec 16, 2026. Predictive optimization account-level check: see the page."
+
+- claim: "Higher order functions perform better than user-defined functions; use the Spark UI to find the bottleneck before changing configuration."
+  url: https://docs.databricks.com/aws/en/optimizations/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Free Edition: serverless only, one 2X-Small SQL warehouse, max 5 concurrent job tasks. Silent on CLI, bundles, Databricks Connect, dbt."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "free_edition: partial. The lab was NOT run on Free Edition. UNVERIFIED: CLI, bundles, Databricks Connect and dbt on Free Edition."
+
+- claim: "UNVERIFIED: serverless environment_version 2 is the right value for a python_wheel_task environment today."
+  url: https://docs.databricks.com/aws/en/compute/serverless/dependencies
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "Copied from the module 09 pilot lab; the dependencies page was only skimmed. Check the serverless environment versions page before relying on it."
+
+- claim: "Lab code (pure Python tests, databricks.yml schema check) was executed; Spark tests, uv build, bundle deploy and dbt were NOT executed."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/work-tasks
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "Executed locally: pytest (3 passed, 1 file skipped because PySpark is absent) and the CLI JSON-schema check of databricks.yml and of the job resource."
+
+- claim: "Schema mismatch note: local CLI v1.14.0 is older than the docs' latest; no key had to be dropped. scripts/validate_bundles.py crashes on Python 3.15 (jsonschema pattern \\p); a patched copy outside the repo was used."
+  url: https://github.com/databricks/cli/releases
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "Not a docs claim; tooling note for the reviewer."
+
+- claim: "Independent review 2026-12-22 (see REVIEW.md): gate wording, dbt CLI free/open source, true/false and whole-number example, dbt platform task mention, lab step 11 file name corrected; dbt platform task claim removed (not on the dbt task page)."
+  url: https://docs.databricks.com/aws/en/jobs/tasks/dbt
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Reviewer re-read every cited page. environment_version values: not listed on the dependencies page; still UNVERIFIED."

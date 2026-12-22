@@ -1,0 +1,52 @@
+# Lab bundle for module 10 (DABs advanced). Synthetic data only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI.
+bundle:
+  name: dabs_advanced_lab
+
+# Several small files instead of one long one. Paths are relative to this file.
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the lab schema (must already exist).
+    default: main
+  schema_name:
+    description: Name of the schema the bundle creates.
+    default: dabs_adv
+  rows:
+    description: How many synthetic rows to generate.
+    default: "1000"
+  env_spec:
+    description: Serverless environment for the Python task, a complex variable holding a whole mapping.
+    type: complex
+    default:
+      environment_version: "2"
+
+permissions:
+  - level: CAN_VIEW
+    group_name: users
+
+targets:
+  dev:
+    mode: development
+    default: true
+    presets:
+      jobs_max_concurrent_runs: 1
+      tags:
+        team: datadevilangel
+
+  prod:
+    mode: production
+    variables:
+      schema_name: dabs_adv_prod
+      rows: "5000"
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    resources:
+      jobs:
+        orders_pipeline:
+          tasks:
+            # Joined with the top-level task that has the same task_key.
+            - task_key: generate
+              timeout_seconds: 900

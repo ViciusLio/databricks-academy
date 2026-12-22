@@ -1,0 +1,17 @@
+resources:
+  pipelines:
+    orders_pipeline:
+      name: pipelines05_orders
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      # `edition` is left out on purpose: the docs say serverless pipelines require ADVANCED.
+      # `development` is left out too: the target `mode` sets it (development: true in dev,
+      # false in prod), see deployment-modes in the docs.
+      libraries:
+        - file:
+            path: ../src/pipeline/orders.py
+        - file:
+            path: ../src/pipeline/customers.sql
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${var.schema}/landing

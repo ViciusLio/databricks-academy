@@ -1,0 +1,28 @@
+-- BRONZE: raw, append-only, as close to the source as possible.
+-- Everything is read as STRING on purpose: a surprise in the source must not drop data here.
+-- Metadata columns (source file, ingestion time) give provenance and make audits and replays possible.
+-- Parameters (:orders_path, :customers_path) come from the pipeline settings in resources/medallion.yml.
+
+CREATE OR REFRESH STREAMING TABLE bronze_orders
+COMMENT 'Raw order change events, one row per event, nothing cleaned'
+AS SELECT
+  *,
+  _metadata.file_name AS _source_file,
+  current_timestamp() AS _ingested_at
+FROM STREAM read_files(
+  :orders_path,
+  format => 'json',
+  schema => 'order_id STRING, customer_id STRING, product STRING, quantity STRING, unit_price STRING, status STRING, order_date STRING, op STRING, seq STRING'
+);
+
+CREATE OR REFRESH STREAMING TABLE bronze_customers
+COMMENT 'Raw customer change events, one row per event, nothing cleaned'
+AS SELECT
+  *,
+  _metadata.file_name AS _source_file,
+  current_timestamp() AS _ingested_at
+FROM STREAM read_files(
+  :customers_path,
+  format => 'json',
+  schema => 'customer_id STRING, name STRING, city STRING, op STRING, seq STRING'
+);

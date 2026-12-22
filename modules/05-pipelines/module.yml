@@ -1,0 +1,30 @@
+# Module 05: Lakeflow Spark Declarative Pipelines.
+track: {en: "Build", it: "Build"}
+track_order: 1
+order: 5
+title: {en: "Lakeflow Pipelines: declare your data flow", it: "Lakeflow Pipelines: dichiara il flusso dei dati"}
+summary:
+  en: "After this module you can build a pipeline with streaming tables, materialized views, expectations and AUTO CDC, and deploy it as a bundle resource to dev and prod."
+  it: "Dopo questo modulo sai costruire una pipeline con streaming table, materialized view, expectations e AUTO CDC, e fare il deploy come risorsa di un bundle su dev e prod."
+duration_min: 55
+level: intermediate
+prerequisites: ["02-unity-catalog", "03-delta", "04-ingestion", "09-dabs-101"]
+free_edition: partial     # docs: serverless only, "One active pipeline per pipeline type" (limits page). CLI/bundles on Free Edition are not documented: UNVERIFIED, see sources.yml
+status: verified
+verified_on: 2026-12-22
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission: {en: "Sara inherits Gigi, a chain of 14 notebooks that stops at 3 a.m. on one bad file, and turns it into a pipeline that keeps tables fresh and rejects bad orders.", it: "Sara eredita Gigi, una catena di 14 notebook che alle 3 di notte si ferma per un file sbagliato, e la trasforma in una pipeline che tiene le tabelle fresche e scarta gli ordini errati."}
+use_case: {en: "DataDevilAngel: daily orders and a customer change feed become clean, always-fresh tables and a revenue-by-city view.", it: "DataDevilAngel: ordini giornalieri e change feed dei clienti diventano tabelle pulite e sempre aggiornate e una vista dei ricavi per città."}
+outcomes:
+  en: ["Build a pipeline with streaming tables and materialized views", "Protect data quality with warn, drop and fail expectations", "Apply a change feed with AUTO CDC (SCD type 1)", "Deploy a pipeline as a bundle resource to dev and prod"]
+  it: ["Costruire una pipeline con streaming table e materialized view", "Proteggere la qualità dei dati con expectations warn, drop e fail", "Applicare un change feed con AUTO CDC (SCD type 1)", "Fare il deploy di una pipeline come risorsa di un bundle su dev e prod"]
+skills: [pipelines, expectations, cdc, bundles]
+badge: {en: "Pipeline Seraph", it: "Serafino delle Pipeline"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: purgatorio
+book_order: 2
+book: {"en": "Book II, Purgatorio (albedo): the cleansing", "it": "Libro II, Purgatorio (albedo): la purificazione"}
+stage: albedo

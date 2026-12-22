@@ -1,0 +1,18 @@
+{
+  "welcome_message": "Welcome to the DataDevilAngel team bundle template (synthetic training example).",
+  "properties": {
+    "project_name": {
+      "type": "string",
+      "default": "my_team_bundle",
+      "description": "Name of the new bundle (letters, digits, underscores)",
+      "order": 1
+    },
+    "catalog": {
+      "type": "string",
+      "default": "main",
+      "description": "Unity Catalog catalog for dev and prod schemas",
+      "order": 2
+    }
+  },
+  "success_message": "\nYour bundle '{{.project_name}}' has been created. Read its README, then run: databricks bundle validate --profile <your-profile>"
+}

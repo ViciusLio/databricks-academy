@@ -1,0 +1,57 @@
+# READY TO COPY. Not active here: this file lives under lab/ci/, GitHub only runs workflows from .github/workflows/.
+# Copy it to <your-repo>/.github/workflows/pr-validate.yml and put the lab files at the repo root (or set working-directory below).
+# Placeholders only: host and client id come from GitHub environment settings, never from this file.
+#
+# Needs, in your own repository (Settings > Environments > dev):
+#   variable  DATABRICKS_HOST       workspace URL of the dev workspace
+#   secret    DATABRICKS_CLIENT_ID  application ID of the dev service principal
+# and a federation policy on that service principal whose subject matches this repo's token, for example
+#   repo:<org>/<repo>:environment:dev        (repos created before 2026-07-15)
+#   repo:<org>@<org-id>/<repo>@<repo-id>:environment:dev   (created, renamed or transferred on or after 2026-07-15)
+# Check the exact format on https://docs.databricks.com/aws/en/dev-tools/auth/provider-github
+name: pr-validate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  id-token: write   # lets the job request a GitHub OIDC token (needed for workload identity federation)
+  contents: read
+
+concurrency:
+  group: pr-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: .   # change if the bundle is in a sub folder
+
+jobs:
+  test:
+    name: Unit tests (no workspace needed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  validate:
+    name: Validate and plan (dev)
+    needs: test
+    runs-on: ubuntu-latest
+    environment: dev   # makes the token subject ...:environment:dev and applies the dev environment's settings
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      # Pin the action to a release tag you have tested (v1.32.0 is just the tag seen on 2026-12-22).
+      - uses: databricks/setup-cli@v1.32.0
+      - run: databricks -v
+      - run: databricks bundle validate -t dev
+      - run: databricks bundle plan -t dev

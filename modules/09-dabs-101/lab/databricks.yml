@@ -1,0 +1,42 @@
+# Lab bundle for module 09 (DABs 101). Synthetic data only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI.
+bundle:
+  name: dabs_101_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the lab schema (must already exist).
+    default: main
+  schema:
+    description: Schema created by the job for the synthetic table.
+    default: dabs101_dev
+  row_count:
+    description: How many synthetic rows to generate.
+    default: "1000"
+
+# Top-level permissions apply to the supported resources of the bundle (docs: bundles/permissions). A target-level
+# `permissions` key also exists (the CLI v1.14.0 schema accepts it too). Without a service principal as run_as, production
+# mode validates that permissions are specified.
+permissions:
+  - level: CAN_VIEW
+    group_name: users
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: dabs101_dev
+
+  prod:
+    mode: production
+    variables:
+      schema: dabs101_prod
+      row_count: "5000"
+    # In production mode the CLI validates that run_as and permissions are set (permissions: see top of file).
+    # A service principal is the recommended identity; the lab uses your own user to stay simple.
+    run_as:
+      user_name: ${workspace.current_user.userName}

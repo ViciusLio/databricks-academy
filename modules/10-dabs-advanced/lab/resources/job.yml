@@ -1,0 +1,32 @@
+resources:
+  jobs:
+    orders_pipeline:
+      name: dabs_adv_orders_pipeline
+      tasks:
+        - task_key: generate
+          spark_python_task:
+            python_file: ../src/generate_orders.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${resources.schemas.orders_schema.name}
+              - --volume
+              - ${resources.volumes.landing.name}
+              - --rows
+              - ${var.rows}
+          environment_key: default
+        - task_key: summarise
+          depends_on:
+            - task_key: generate
+          spark_python_task:
+            python_file: ../src/summarise_orders.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${resources.schemas.orders_schema.name}
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec: ${var.env_spec}

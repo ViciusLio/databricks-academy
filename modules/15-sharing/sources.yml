@@ -1,0 +1,101 @@
+# Module 15 sources. Read live on 2026-12-22. 'unchecked' = only a summarized extract or absence: NOT taught as fact.
+- claim: 'The docs name the platform OpenSharing; URL paths still use /delta-sharing/ and audit events still use deltaSharing* names. "Delta Sharing" was not found in the page text read.'
+  url: https://docs.databricks.com/aws/en/opensharing/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'The page does not state a rename; we only say what we saw.'
+- claim: 'Two recipient kinds: Databricks-to-Databricks (no token, recipient on a UC metastore) and open (bearer token or OIDC federation). Notebook, volume and AI model sharing are D2D only.'
+  url: https://docs.databricks.com/aws/en/delta-sharing/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'FAQ: UC not required to share or consume; at least one UC workspace needed to manage shares via UC. Email sharing is Beta.'
+- claim: 'Shareable: tables, partitions, streaming tables, views, materialized views, metric views, volumes, notebooks, Python UDFs, AI models, Genie Agents, whole schemas; one share holds one metastore only; keep your privileges or the recipient loses access.'
+  url: https://docs.databricks.com/aws/en/delta-sharing/create-share
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Page read to about 40k characters; list quoted from that part.'
+- claim: 'SQL: CREATE SHARE [IF NOT EXISTS] <share> [COMMENT]; ALTER SHARE <share> ADD TABLE <c>.<s>.<t> ...; requires CREATE SHARE on the metastore. WITH HISTORY default on DBR 16.2+.'
+  url: https://docs.databricks.com/aws/en/delta-sharing/create-share
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Not executed.'
+- claim: 'SQL: CREATE RECIPIENT [IF NOT EXISTS] <name> USING ID ''<sharing-identifier>''; needs metastore admin or CREATE RECIPIENT; sharing identifier is cloud:region:uuid.'
+  url: https://docs.databricks.com/aws/en/delta-sharing/create-recipient
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Open-recipient CREATE syntax not on the part read: not taught.'
+- claim: 'GRANT SELECT ON SHARE <share> TO RECIPIENT <r>; SELECT is the only privilege on a share; REVOKE SELECT ON SHARE ... FROM RECIPIENT ...; who may grant.'
+  url: https://docs.databricks.com/aws/en/delta-sharing/grant-access
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'SHOW GRANT syntax came from a summary only: not taught.'
+- claim: 'Recipient side: CREATE CATALOG [IF NOT EXISTS] <c> USING SHARE <provider>.<share>; needs USE PROVIDER and CREATE CATALOG (or metastore admin); SELECT to read; sharing identifier via SELECT CURRENT_METASTORE().'
+  url: https://docs.databricks.com/aws/en/opensharing/read-data-databricks
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'The page markup glues the catalog name to USING; we wrote the intended form with a space. SHOW PROVIDERS / SHOW SHARES IN PROVIDER not found: not taught.'
+- claim: 'Open sharing: credential file downloadable once; bearer tokens valid at most one year; cloud tokens valid up to one hour and remain valid after revoke until they expire.'
+  url: https://docs.databricks.com/aws/en/opensharing/recipient
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Cloud token one-hour statement is on the create-share page.'
+- claim: 'Sharing events appear in the audit log system table (e.g. deltaSharingQueriedTable).'
+  url: https://docs.databricks.com/aws/en/opensharing/audit-logs
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Comments can be set on any UC securable and table columns; BROWSE reads them; AI-generated comments need AI-assistive features; saving a comment triggers an ALTER that can disrupt jobs; markdown renders in Catalog Explorer not in DESCRIBE.'
+  url: https://docs.databricks.com/aws/en/comments/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'COMMENT ON / ALTER COLUMN syntax is on linked reference pages, not on this page; ALTER TABLE ... ALTER COLUMN ... COMMENT is named on it. Not executed.'
+- claim: 'Tags: need APPLY TAG + USE SCHEMA + USE CATALOG (or owner); 50 tags per object; key/value up to 256 chars; keys may not contain . , - = / :; SET TAG ON CATALOG form shown (DBR 16.1+).'
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'SET TAG ON TABLE for a plain tag is the same form as the certification example; not executed.'
+- claim: 'Certified: governed system tag system.certification_status with values certified/deprecated; SET TAG ON TABLE main.sales.transactions `system.certification_status` = `certified`; needs ASSIGN on the tag plus APPLY TAG, USE SCHEMA, USE CATALOG.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/certify-deprecate-data
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'The word "endorsed" does not appear in the pages read.'
+- claim: 'Domains and subdomains group assets by business purpose on the Discover page, built on governed tags; REST API is Public Preview; new domains start in draft.'
+  url: https://docs.databricks.com/aws/en/uc-semantics/domains
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Marketplace not covered.'
+- claim: 'Genie family: Genie One lets users explore AI/BI dashboards; Genie Agents set up by data teams (detail in module 14).'
+  url: https://docs.databricks.com/aws/en/genie/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'The page does not use the word self-service; that is our framing.'
+- claim: 'No share/recipient/provider key in the bundle resources list; bundles can define jobs, schemas, volumes, dashboards, genie_spaces, genie_agents.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Absence claim from the supported-resources table; re-run `databricks bundle schema`. Page tail is large and partly read through summaries.'
+- claim: 'catalogs resource has provider_name and share_name fields for an OpenSharing catalog.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: unchecked
+  note: 'Summary only. Not taught as fact (mentioned in speaker notes as UNVERIFIED).'
+- claim: 'Custom templates: databricks_template_schema.json at the root plus template/ folder, Go templating, bundle init <local path or URL>; schema fields properties, welcome_message, success_message; admins can set a workspace folder for custom templates.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/templates
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: '--branch and --output-dir are not on that page: not taught.'
+- claim: 'Free Edition limitations page does not mention sharing; Free accounts cannot become Marketplace providers; one workspace and one metastore per account.'
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Sharing on Free Edition: UNVERIFIED (silence).'
+- claim: 'Dante, Paradiso I, lines 10-12, copied from the wikisource text.'
+  url: https://it.wikisource.org/wiki/Divina_Commedia/Paradiso/Canto_I
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Line numbers checked against the terzina markers printed on the page. Epigraph only.'
+- claim: 'GitHub pull request reviews page and the CI/CD page exist as the tool references for peer review; the practices (runbook, onboarding, peer review) are our opinion, not docs facts.'
+  url: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'URL resolves per scripts/check_links.py (no 404); page text not read, we only cite it as the tool reference.'

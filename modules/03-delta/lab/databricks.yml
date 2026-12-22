@@ -1,0 +1,38 @@
+# Lab bundle for module 03 (Delta Lake). Synthetic data only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI. Layout follows the pilot module 09.
+bundle:
+  name: delta_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the lab schema (must already exist).
+    default: main
+  schema:
+    description: Schema created by the first task for the lab table.
+    default: delta_dev
+  row_count:
+    description: How many synthetic rows to generate.
+    default: "1000"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: delta_dev
+
+  prod:
+    mode: production
+    variables:
+      schema: delta_prod
+      row_count: "5000"
+    # In production mode the CLI validates that run_as and permissions are set.
+    # A service principal is the recommended identity; the lab uses your own user to stay simple.
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - level: CAN_VIEW
+        group_name: users

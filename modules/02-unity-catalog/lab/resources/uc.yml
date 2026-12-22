@@ -1,0 +1,22 @@
+resources:
+  schemas:
+    lab:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_name}
+      comment: Governance lab (synthetic data only)
+      grants:
+        - principal: ${var.reader_group}
+          privileges:
+            - USE_SCHEMA
+            - SELECT
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.lab.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Raw files for the lab
+      grants:
+        - principal: ${var.reader_group}
+          privileges:
+            - READ_VOLUME

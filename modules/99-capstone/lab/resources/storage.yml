@@ -1,0 +1,15 @@
+resources:
+  # Module 02 / 10: schema and landing volume as code. Raw synthetic files land here, like an upstream system would drop them.
+  schemas:
+    great_work:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Synthetic capstone data product (module 99)
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.great_work.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Raw synthetic order and customer files

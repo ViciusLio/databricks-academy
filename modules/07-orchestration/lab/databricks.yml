@@ -1,0 +1,37 @@
+# Lab bundle for module 07 (Lakeflow Jobs). Synthetic data only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI.
+bundle:
+  name: orchestration_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the lab schema (must already exist).
+    default: main
+  schema:
+    description: Schema created by the job for the synthetic tables.
+    default: orch_dev
+  alert_email:
+    description: Address for failure notifications. Replace with your own; the default goes nowhere.
+    default: data-team@example.com
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: orch_dev
+
+  prod:
+    mode: production
+    variables:
+      schema: orch_prod
+    # In production mode the CLI validates that run_as and permissions are set.
+    # A service principal is the recommended identity; the lab uses your own user to stay simple.
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - level: CAN_VIEW
+        group_name: users

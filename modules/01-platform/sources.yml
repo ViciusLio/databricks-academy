@@ -1,0 +1,210 @@
+# One entry per factual claim in slides/theory/lab. All pages re-read live on 2026-12-22 (AWS docs) by an independent reviewer; see REVIEW.md.
+# Statements below came from the fetched page text (HTML to text), not from a model summary, except where noted.
+
+- claim: "Account is the top-level construct; at account level you manage identity, workspaces, metastores, usage. An account can contain multiple workspaces and metastores."
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Workspaces are the collaboration environment for ingestion, exploration, jobs, ML training."
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "A metastore can be linked to multiple workspaces in the same region (same data view); namespace <catalog>.<schema>.<object>."
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Control plane = backend services Databricks manages in the Databricks account; the web application is in the control plane."
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Serverless compute runs in a serverless compute plane in the Databricks account; classic compute runs in the classic compute plane in your AWS account."
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "AWS wording; Azure/GCP pages not checked. Reviewer: slide tip about two workspaces sharing a metastore reworded to catalog.schema.table (samples catalog sharing is not stated)."
+- claim: "Workspace storage: workspace file system data (notebooks, queries, dashboards, alerts, repos, libraries, small files) vs workspace system data (query results, job run results, notebook revisions, cluster logs); both separate from UC tables and volumes."
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Do not delete or modify workspace storage in classic workspaces; the workspace cannot be recovered if it is deleted."
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Lakehouse definition; built on Spark with compute decoupled from storage; Delta Lake and Unity Catalog as key technologies."
+  url: https://docs.databricks.com/aws/en/lakehouse/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Volumes organize and govern access to non-tabular data; DBFS root/mounts deprecated pattern; all-purpose vs job cluster; Git folder formerly Repos; DBU billing definition; account and workspace definitions."
+  url: https://docs.databricks.com/aws/en/getting-started/concepts
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Reviewer 2026-12-22: the page does NOT say Databricks recommends volumes over DBFS (it recommends Unity Catalog for data access); wording corrected. DBU wording: 'units of processing capability per hour based on VM instance type'."
+- claim: "Compute families: serverless (notebooks, jobs, pipelines), classic (standard, dedicated, pools), SQL warehouses (serverless or classic)."
+  url: https://docs.databricks.com/aws/en/compute/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The SQL warehouse types page also lists a pro type."
+- claim: "Serverless: no provisioning in your cloud account, available by default in most workspaces, UC-enabled workspaces have access, versionless, always latest runtime."
+  url: https://docs.databricks.com/aws/en/compute/serverless/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Serverless FAQ: estimate cost by benchmarking a workload and querying system.billing.usage; up to 24 hours delay; data quality monitoring and predictive optimization bill under the serverless jobs SKU; use environments for job libraries; bundles can configure serverless jobs."
+  url: https://docs.databricks.com/aws/en/compute/serverless/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "FACTS.md says 'typically within 12 hours' for system.billing.usage (billing page); we cite the serverless FAQ's 'up to a 24-hour delay' and quote no tighter number."
+- claim: "Serverless limits: R unsupported; Spark Connect only, no RDD; Scala and R not supported in notebooks; Spark UI and Spark logs unavailable; ANSI on by default; default time zone Etc/UTC; limited DBFS; relative paths not guaranteed; global temp views unsupported; triggers (AvailableNow supported, Once deprecated, Continuous and ProcessingTime unsupported)."
+  url: https://docs.databricks.com/aws/en/compute/serverless/limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Classic access modes: Standard and Dedicated; Databricks recommends standard unless required functionality is not supported; Auto picks Dedicated for ML runtime, GPU instance or DBR below 14.3."
+  url: https://docs.databricks.com/aws/en/compute/configure
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Also compute/use-compute for the mode definitions."
+- claim: "Classic compute overview: standard (Lakeguard isolation) and dedicated (single user or group)."
+  url: https://docs.databricks.com/aws/en/compute/use-compute
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "SQL warehouse types serverless/pro/classic; serverless startup typically 2 to 6 seconds; pro and classic typically about 4 minutes; pro/classic compute in your AWS account; use pro when serverless unavailable or custom networking."
+  url: https://docs.databricks.com/aws/en/compute/sql-warehouse/warehouse-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Serverless jobs: supported task types notebook, Python script, dbt, Python wheel, JAR; Databricks recommends serverless for all job tasks; performance-optimized default; standard mode startup 4 to 6 minutes and fewer DBUs."
+  url: https://docs.databricks.com/aws/en/jobs/run-serverless-jobs
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Rate limits and usage policies on that page are Beta/Public Preview; not taught."
+- claim: "Bundles can define serverless jobs: omit the cluster for a notebook task; environment_key required for Python script, wheel and dbt tasks."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resource-examples
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Job notebook task: base_parameters are retrieved in the notebook with dbutils.widgets.get."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Read in the task-type reference text."
+- claim: "Notebooks: real-time coauthoring, multiple languages, automatic versioning, built-in visualizations."
+  url: https://docs.databricks.com/aws/en/notebooks/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Notebook source format: first-line comment 'Databricks notebook source' and 'COMMAND ----------' cell separators for .py/.sql/.scala/.r."
+  url: https://docs.databricks.com/aws/en/notebooks/notebook-export-import
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Widgets: dbutils.widgets.text/get; SQL parameter markers and IDENTIFIER()."
+  url: https://docs.databricks.com/aws/en/notebooks/widgets
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Only dbutils.widgets.get and text used in the lab notebook."
+- claim: "Git folders: visual Git client and API inside the workspace."
+  url: https://docs.databricks.com/aws/en/repos/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Sample datasets: samples catalog with schemas databricks, nyctaxi, tpcds_sf1, tpch, wanderbricks; SELECT * FROM samples.nyctaxi.trips LIMIT 10."
+  url: https://docs.databricks.com/aws/en/discover/databricks-datasets
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page last updated Dec 8, 2026."
+- claim: "Columns fare_amount, trip_distance, pickup_zip of samples.nyctaxi.trips (used in slide and lab SQL)."
+  url: https://docs.databricks.com/aws/en/getting-started/quick-start
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Reviewer: the column names appear only in the UI chart steps of the tutorial, not in code, and the table schema was not executed; taught as 'trust DESCRIBE'. Not executed."
+- claim: "Declarative Automation Bundles are the recommended approach to CI/CD on Databricks."
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "From FACTS.md section 5; page reopened for this module."
+- claim: "Free Edition: serverless-only, quota-limited; custom compute not supported; one 2X-Small SQL warehouse; max 5 concurrent job tasks; R and Scala unsupported; over quota compute shut down for the rest of the day, data kept; SQL editor and notebooks to explore datasets."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Also getting-started/free-edition."
+- claim: "Free Edition x Databricks CLI / bundles / samples catalog availability."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "UNVERIFIED: the Free Edition pages do not mention the CLI, bundles or the samples catalog. Lab must be tested before it is promised; module free_edition set to partial."
+- claim: "Lab files not executed: databricks.yml and the merged job definition validate against the schema of the local CLI (v1.14.0); no workspace run was possible."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Schema check only. Local CLI v1.14.0 is older than the docs' latest (v1.32.0 per docs/FACTS.md). Keys used (bundle, include, variables, targets, mode, run_as, permissions, resources.jobs.tasks.notebook_task.base_parameters) were all accepted: no schema mismatch found, no key dropped. scripts/validate_bundles.py crashes on Python 3.13/3.15 (bad escape \\p in the CLI schema regexes); we ran it with the `regex` module patched into jsonschema, repo script untouched."
+
+# --- added by independent reviewer, 2026-12-22 ---
+- claim: "Lakehouse: one platform serving many workloads (BI, data engineering, ML) on governed data. The earlier wording 'one copy of the data' is not on the page."
+  url: https://docs.databricks.com/aws/en/lakehouse/
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Slide 2 reworded."
+- claim: "Metastore: 'Unity Catalog metastores are the central governance system for data assets such as tables and ML models.'"
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The concepts page does not use this phrase; the overview does."
+- claim: "Overview page links separate networking pages for the serverless and classic compute planes (no 'three connection points' list on the overview)."
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Speaker note had claimed a three-point list; removed. The networking pages themselves were not read."
+- claim: "Classic workspaces: the workspace storage bucket is in your AWS account."
+  url: https://docs.databricks.com/aws/en/getting-started/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Standard and dedicated descriptions (CAN ATTACH TO, Lakeguard isolation; single user or group)."
+  url: https://docs.databricks.com/aws/en/compute/use-compute
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The 'recommends standard' sentence is on compute/configure, not on use-compute; configure added to slide 8 src."
+- claim: "Streaming triggers on serverless: AvailableNow and Once (deprecated) supported; Continuous and ProcessingTime not supported."
+  url: https://docs.databricks.com/aws/en/compute/serverless/limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page states the supported/unsupported lists explicitly."
+- claim: "Notebook source format (first-line 'Databricks notebook source'; 'COMMAND ----------'): one of the supported extensions .scala .py .sql .r."
+  url: https://docs.databricks.com/aws/en/notebooks/notebook-export-import
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Git folders formerly called Repos."
+  url: https://docs.databricks.com/aws/en/repos/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page speaks of 'the transition from Repos to Git folders'; exact phrase 'formerly Repos' not seen on that page."
+- claim: "Rename Databricks Asset Bundles -> Declarative Automation Bundles on March 16, 2026."
+  url: https://docs.databricks.com/aws/en/release-notes/dev-tools/bundles
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Slide 10 note."
+- claim: "Bundle deployment modes: dev prefix '[dev <short_name>]' on resources; without service principals production mode validates run_as and permissions are specified."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Lab README and databricks.yml comment said production mode always validates run_as/permissions; qualified. 'Deployment complete!' message is not on bundle-commands: softened. --var=\"k=v\" syntax and 'Validation OK!' confirmed on cli/bundle-commands."
+- claim: "DESCRIBE TABLE syntax: { DESC | DESCRIBE } [ TABLE ] ... table_name."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-aux-describe-table
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "CREATE SCHEMA IF NOT EXISTS, CREATE OR REPLACE TABLE AS SELECT, avg/round/count not re-read (standard SQL); would be visible at first run."
+- claim: "Lab: permissions group_name 'users' in prod target; .py notebook source deployed as a notebook by bundle sync."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "UNVERIFIED: not shown on the pages read; lab not executed. The README asks the learner to confirm the notebook appears as a notebook."

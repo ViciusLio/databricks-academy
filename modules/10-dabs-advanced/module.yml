@@ -1,0 +1,42 @@
+# Module 10: DABs advanced. Builds on module 09 (lab conventions).
+track: {en: "DABs", it: "DABs"}
+track_order: 2
+order: 10
+title: {en: "DABs advanced: one bundle, many resources", it: "DABs avanzato: un bundle, tante risorse"}
+summary:
+  en: "After this module you can describe a multi-resource bundle (schema, volume, job), reuse values with variables and substitutions, adopt existing resources with generate and bind, and explain templates, Python bundles and the direct engine."
+  it: "Dopo questo modulo sai descrivere un bundle con più risorse (schema, volume, job), riusare i valori con variabili e substitutions, adottare risorse esistenti con generate e bind, e spiegare template, bundle in Python e direct engine."
+duration_min: 60
+level: intermediate
+prerequisites: ["09-dabs-101"]
+free_edition: partial     # docs are silent on CLI/bundles for Free Edition (UNVERIFIED), see sources.yml
+status: verified
+verified_on: 2026-12-22
+lab_tested: false     # independent review 2026-12-22: lab NOT executed against a workspace (see REVIEW.md)
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "DataDevilAngel's orders project now needs a schema, a landing volume and a two-step job, and Sara's old job already exists in the workspace: she must bring it all under one bundle without creating duplicates."
+  it: "Il progetto ordini di DataDevilAngel ora richiede uno schema, un volume di landing e un job in due passi, e il vecchio job di Sara esiste già nel workspace: deve portare tutto sotto un unico bundle senza creare duplicati."
+use_case:
+  en: "DataDevilAngel: one bundle that deploys a Unity Catalog schema, a volume and a two-task job to dev and prod, split in small files."
+  it: "DataDevilAngel: un bundle che deploya uno schema Unity Catalog, un volume e un job a due task su dev e prod, diviso in piccoli file."
+outcomes:
+  en:
+    - "Declare a schema, a volume and a job in separate included files and link them with resource references"
+    - "Use complex variables, lookups, substitutions, presets and target overrides, and say which value wins"
+    - "Adopt an existing job with bundle generate and bundle deployment bind"
+    - "Explain custom templates, Python bundles and the direct deployment engine, with their documented requirements"
+  it:
+    - "Dichiarare uno schema, un volume e un job in file inclusi separati e collegarli con i riferimenti tra risorse"
+    - "Usare variabili complex, lookup, substitutions, presets e override per target, e dire quale valore vince"
+    - "Adottare un job esistente con bundle generate e bundle deployment bind"
+    - "Spiegare template personalizzati, bundle in Python e direct deployment engine, con i requisiti documentati"
+skills: [bundles, resources, variables, templates, python, direct-engine]
+badge: {en: "Bundle Architect", it: "Architetto di Bundle"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: ritorno
+book_order: 4
+book: {"en": "Book IV, The Return (rubedo): descend and share", "it": "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo

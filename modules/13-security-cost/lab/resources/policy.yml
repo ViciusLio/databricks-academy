@@ -1,0 +1,14 @@
+resources:
+  cluster_policies:
+    angel_jobs_policy:
+      name: angel-jobs-policy
+      description: Small, auto-terminating classic compute with a mandatory cost tag (lab).
+      max_clusters_per_user: 2
+      definition: |
+        {
+          "autotermination_minutes": { "type": "range", "maxValue": 60, "defaultValue": 30 },
+          "custom_tags.cost_center": { "type": "allowlist", "values": ["datadevilangel-dev", "datadevilangel-prod"] }
+        }
+      permissions:
+        - level: CAN_USE
+          group_name: ${var.team_group}

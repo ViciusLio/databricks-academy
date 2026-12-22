@@ -1,0 +1,87 @@
+# One entry per factual claim in slides/theory/lab. checked_on = date the page was read live (2026-12-22) by this module's author.
+# Claims marked "reused" were confirmed in the named module's sources.yml; this module links the same page but did not re-open it.
+- claim: "Bundles are an end-to-end definition of a project (formerly Databricks Asset Bundles); the CLI validates, deploys and runs them."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "reused from module 09"
+- claim: "Resource YAML keys: `alerts:` (SQL alert v2) and `dashboards:` appear in the resources page examples; the page lists job, pipeline, schema, volume, dashboard, genie_spaces and genie_agents among resource types."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Only the first ~40k characters of the 424k-character page were read verbatim in this pass; jobs, pipelines, schemas, volumes field details are reused from modules 05, 06, 07, 10 and 14."
+- claim: "Dashboard resource example uses display_name, file_path (.lvdash.json) and warehouse_id."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Taught only as 'generate it from a dashboard you built'; the lab ships no dashboard file because the .lvdash.json format is not documented here."
+- claim: "Production mode: pipelines must be development false, Git branch check, service principal recommended via run_as; run_as and permissions are validated as specified when service principals are not used. Development mode: [dev <short_name>] prefix, dev tag, schedules and triggers paused, concurrent runs on, deployment lock off."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Corrected against module 09 wording: run_as and permissions are recommended, and only validated as required when no service principal is used."
+- claim: "bundle commands: plan, deploy, run, destroy, generate (app, dashboard, genie-space, job, pipeline), init, open; destroy permanently deletes previously deployed jobs, pipelines and artifacts."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "validate and summary sections were not read verbatim in this pass; reused from module 09."
+- claim: "bundle run --params exists; exact key=value syntax for job parameters is not confirmed."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Same caveat as module 07. The README gives a fallback (edit the batch default and redeploy)."
+- claim: "Databricks recommends CI/CD with bundles and workload identity federation for authentication."
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/flows
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "reused from module 11; the lab/ci templates are copies of its pattern, not executed"
+- claim: "Medallion: bronze raw, silver validated, gold enriched; a recommended pattern, not a requirement."
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "reused from module 06"
+- claim: "Pipeline expectations with warn, drop and fail actions; AUTO CDC applies a change feed."
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "reused from modules 05 and 06 (check their sources.yml for the exact page versions)"
+- claim: "System tables for audit (system.access.audit), billing usage (system.billing.usage) and job runs (system.lakeflow.job_run_timeline)."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "reused from modules 12 and 13; queries in lab/sql are templates and were not executed"
+- claim: "Metric views: measures defined once, queried with MEASURE(); SELECT * is not supported."
+  url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/query
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "reused from module 14; the metric view in publish_metrics.py was not executed"
+- claim: "Free Edition: no-cost version for learning, replaced Community Edition; serverless-only, quota-limited; the page mentions dashboards, Genie and Lakeflow; it does NOT mention CLI, bundles, system tables or volumes."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "CLI and bundle support on Free Edition stays UNVERIFIED (silence both ways). The limits page /free-edition-limitations was not fetched in this pass."
+- claim: "Official training page 'Databricks Training and Certification' lists free on-demand trainings (Databricks Fundamentals, AI Agent Fundamentals, Generative AI Fundamentals) and a Data Engineer pathway."
+  url: https://www.databricks.com/learn/training/home
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Course lists change often: the slides send readers to the page, they do not copy durations or prices."
+- claim: "Certification page names the 'Databricks Certified Data Engineer Associate' and 'Databricks Certified Data Engineer Professional' exams; badges are free, unproctored assessments."
+  url: https://www.databricks.com/learn/certification
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Exam fee, validity and exam content are NOT taught (change often). Read the page."
+- claim: "Getting-started page points to 'Get free Databricks training'."
+  url: https://docs.databricks.com/aws/en/getting-started/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The linked free-training page was not fetched."
+- claim: "Dante, Inferno XXXIV, lines 138-139: 'che porta 'l ciel, per un pertugio tondo. / E quindi uscimmo a riveder le stelle.'"
+  url: https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_XXXIV
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Epigraph only, no technical claim. The page prints numbers 135 and 138; line 139 follows 138 as the last line of the canto. Page is partially proofread (SAL 75%)."
+- claim: "Dante, Paradiso XXXIII, lines 143-145 ('ma gia volgeva il mio disio e 'l velle, / si come rota ch'igualmente e mossa, / l'amor che move il sole e l'altre stelle.')"
+  url: https://it.wikisource.org/wiki/Divina_Commedia/Paradiso/Canto_XXXIII
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Epigraph only. The page prints number 144 at 'mossa'; 145 is the closing line. Page partially proofread (SAL 75%)."

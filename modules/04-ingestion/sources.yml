@@ -1,0 +1,175 @@
+# One entry per factual claim. checked_on = date the page was read live (2026-12-22). Pages were read through a fetch tool; long pages may be summarized (noted).
+
+- claim: "Ingestion hub: Databricks recommends starting with the most managed layer; three layers (Structured Streaming, Lakeflow pipelines, managed connectors)."
+  url: https://docs.databricks.com/aws/en/ingestion/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Hub page read verbatim only for roughly the first 40k characters; the rest was summarized by the fetch tool."
+
+- claim: "SQL examples for incremental ingestion from cloud object storage use CREATE STREAMING TABLE, 'the recommended alternative to COPY INTO'."
+  url: https://docs.databricks.com/aws/en/ingestion/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Hub wording. The COPY INTO page itself says 'Databricks recommends that SQL users use streaming tables.'"
+
+- claim: "COPY INTO page: 'Databricks recommends that SQL users use streaming tables' for a more scalable and robust file ingestion experience."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "COPY INTO loads data from a file location into a Delta table; retriable and idempotent; already loaded files are skipped on later runs."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "COPY INTO supported locations: S3, ADLS, ABFS, GCS and Unity Catalog volumes; formats CSV, JSON, XML, Avro, ORC, Parquet, text, binary."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "COPY INTO example syntax: COPY INTO <t> FROM '/Volumes/...' FILEFORMAT = JSON FORMAT_OPTIONS ('multiLine' = 'true'); schemaless variant uses COPY_OPTIONS ('mergeSchema' = 'true')."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/copy-into/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Syntax read, not executed."
+
+- claim: "When to use COPY INTO vs Auto Loader: thousands of files over time -> COPY INTO can do; millions or more -> Auto Loader; Auto Loader needs fewer operations to discover files; frequently evolving schema -> Auto Loader; re-loading a subset of re-uploaded files is easier with COPY INTO."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Same page says Auto Loader lets SQL users leverage streaming tables."
+
+- claim: "Auto Loader incrementally processes new files in cloud storage via the Structured Streaming source cloudFiles; also supported in Python and SQL in Lakeflow pipelines."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Auto Loader file formats: JSON, CSV, XML, PARQUET, AVRO, ORC, TEXT, BINARYFILE. Storage: S3, ADLS, GCS, Unity Catalog volumes (/Volumes/); WASB deprecated."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Auto Loader detection: directory listing is the default; Databricks recommends file notification mode using file events for most workloads. Discovered-file metadata is kept in the checkpoint (RocksDB), giving exactly-once processing."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Mode details also on the file-detection-modes page."
+
+- claim: "File detection modes page: directory listing needs no extra permissions; file events supported on S3, ADLS, GCS with DBR 14.3 LTS+; volumes: directory listing supported (DBR 13.3 LTS+), file notification without file events not supported."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/file-detection-modes
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Directory-listing and file-notification sub-pages not read."
+
+- claim: "Databricks recommends Auto Loader in Lakeflow pipelines; pipelines manage schema and checkpoint locations automatically."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "In pipelines: Databricks recommends Auto Loader for most ingestion from cloud object storage or UC volumes, and streaming tables for most ingestion use cases; with Unity Catalog you must use external locations; message buses use read_kafka, read_pubsub, read_sqs."
+  url: https://docs.databricks.com/aws/en/ldp/load
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "cloudFiles.schemaLocation enables schema inference and evolution; sample is first 50 GB or 1000 files; schema stored under _schemas; JSON/CSV/XML columns inferred as string unless cloudFiles.inferColumnTypes is true (default false)."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "inferColumnTypes default also seen in a summary of the options page (https://docs.databricks.com/aws/en/spark/api-options)."
+
+- claim: "Evolution modes: addNewColumns (default without a schema; stream fails with UnknownFieldException, restart resumes), rescue (schema never evolves, new columns go to rescued data), failOnNewColumns (fails until schema or file changes), none (default with a schema; new columns ignored), addNewColumnsWithTypeWidening (Public Preview, DBR 16.4+)."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Note on the page: addNewColumns is not allowed when you provide a stream schema, but works with schema hints. The options-page summary lists four modes; the schema page lists five. Teach the five-mode page, mark type widening Preview."
+
+- claim: "Rescued data column: added automatically as _rescued_data when Auto Loader infers the schema; holds columns missing from the schema, type mismatches, case mismatches, as a JSON blob with the source file path; configurable with rescuedDataColumn."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Default pattern behaviour: schema inferred as strings, parsing errors go to _rescued_data, new columns fail the stream and evolve the schema. Databricks recommends defining the pattern as a streaming table in Lakeflow pipelines."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/patterns
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Auto Loader with Unity Catalog: standard or dedicated access modes (DBR 11.3 LTS+); Databricks recommends storing checkpoint and schema info in UC-managed locations; snippet with cloudFiles.schemaLocation, checkpointLocation, trigger(availableNow=True), toTable."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/unity-catalog
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The page's examples use s3:// URIs, not volume paths. It does not mention volumes. Lab uses a /Volumes path as shown on the Auto Loader and COPY INTO pages."
+
+- claim: "Streaming tables: standalone streaming table defined with CREATE OR REFRESH STREAMING TABLE ... AS SELECT ... FROM STREAM read_files(...); a refresh appends only new data; REFRESH STREAMING TABLE t [FULL]; 'To use Auto Loader in Databricks SQL, use read_files'."
+  url: https://docs.databricks.com/aws/en/ldp/dbsql/streaming
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Warehouse requirements: page defers to sql/mv-st/compute (not read), so no requirement is taught. Full refresh warning: not recommended on sources that do not keep full history."
+
+- claim: "read_files: supports JSON, CSV, XML, TEXT, BINARYFILE, PARQUET, AVRO, ORC; uses Auto Loader in streaming queries (needs STREAM); rescued data column provided by default; schemaEvolutionMode default addNewColumns without schema, none otherwise; includeExistingFiles default true; needs READ FILES on external location or READ VOLUME on volume."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Lakeflow Connect organizes connectors by source type: database (MySQL, PostgreSQL, Oracle, SQL Server, CDC), SaaS (Salesforce, HubSpot, Jira, Workday), file, streaming (Kafka, RabbitMQ), query-based (no CDC), direct write (Zerobus Ingest). Community connectors are not backed by Databricks SLAs."
+  url: https://docs.databricks.com/aws/en/ingestion/overview
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page read in full. Beta/GA labels: NOT STATED, so none taught. The term 'standard connectors' does not appear; the page uses managed, community, custom connectors and DIY ingestion. Connector list may change: check the connector concepts page (ingestion/lakeflow-connect/)."
+
+- claim: "Lakehouse Federation = query federation platform: governed, read-only access to external data through Unity Catalog foreign catalogs. Query federation (JDBC, pushdown) vs catalog federation (queries run on Databricks compute against object storage); steps: connection, foreign catalog, grants, query. Databricks recommends Lakeflow Connect if higher volumes and lower latency matter."
+  url: https://docs.databricks.com/aws/en/query-federation/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Source lists read; not repeated on slides beyond examples. CREATE CONNECTION / CREATE FOREIGN CATALOG syntax NOT STATED on this page: not taught, and not used in the lab."
+
+- claim: "SFTP: Lakeflow Connect file connector, 'extends Auto Loader functionality'; needs Unity Catalog, a connection (CREATE CONNECTION ... TYPE sftp), compute on DBR 17.3+; PEM private key (recommended) or password; read with STREAM read_files('sftp://user@host:port/path', format => 'csv') or cloudFiles with an sftp:// path; not supported in COPY INTO, spark.read or dbutils.ls."
+  url: https://docs.databricks.com/aws/en/ingestion/sftp
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Maturity label (Beta/GA): NOT STATED, so not taught. Snippets read, not executed."
+
+- claim: "Kafka: Structured Streaming source format('kafka') with kafka.bootstrap.servers and one of subscribe, subscribePattern, assign; startingOffsets; record columns key, value (binary), topic, partition, offset, timestamp, timestampType; key and value are always byte arrays; for incremental batch loading Databricks recommends Trigger.AvailableNow; SQL: STREAM read_kafka(bootstrapServers => ..., subscribe => ...)."
+  url: https://docs.databricks.com/aws/en/connect/streaming/kafka
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Maturity label NOT STATED. Authentication sub-page (connect/streaming/kafka/authentication) not read: not taught beyond naming it. Snippets read, not executed."
+
+- claim: "Unity Catalog volume path format /Volumes/<catalog>/<schema>/<volume>/<path>/<file-name>, same for Spark, SQL, Python; managed volume is the default choice; external volume registers an existing cloud path."
+  url: https://docs.databricks.com/aws/en/volumes/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "CREATE VOLUME <catalog>.<schema>.<volume-name>; (managed by default); needs USE CATALOG, USE SCHEMA and CREATE VOLUME on the schema."
+  url: https://docs.databricks.com/aws/en/volumes/utility-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The page shows no IF NOT EXISTS clause. The lab uses CREATE VOLUME IF NOT EXISTS: standard SQL clause, not shown on that page, not executed. Check the SQL reference if it errors."
+
+- claim: "Free Edition: serverless only, 1 active pipeline per pipeline type, 5 concurrent job tasks, Lakeflow Connect database connectors that use CDC are not supported (gateway needs classic compute)."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Auto Loader, volumes, Kafka and SFTP are NOT STATED on the Free Edition pages. module.yml free_edition: partial is therefore UNVERIFIED for the lab."
+
+- claim: "Lab: spark_python_task on serverless environment, trigger(availableNow=True) in a job task, option mergeSchema on writeStream, os file writes into /Volumes."
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/unity-catalog
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Reviewer 2026-12-22: Trigger.AvailableNow is recommended on serverless (compute/serverless/limitations); .writeStream.option(mergeSchema) with Auto Loader is on delta/update-schema; CREATE VOLUME IF NOT EXISTS on the CREATE VOLUME reference; os.mkdir on /Volumes on volumes/volume-files. Lab not executed."
+
+- claim: "Schema mismatch note: installed CLI is v1.14.0, older than the docs era (latest seen 1.32.0). databricks.yml passes the bundle JSON schema of v1.14.0; no key was dropped."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "scripts/validate_bundles.py crashes on Python 3.11 and 3.15 because the CLI schema contains a regex class (the p{L}-style classes) that stdlib re rejects. Run with the 'regex' package patched into re.search to get the result. Suggest a dedicated PR for the script."

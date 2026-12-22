@@ -1,0 +1,44 @@
+# Module 14: Genie & AI/BI. Product names checked live on 2026-12-22 (Genie Spaces are now Genie Agents).
+track: {en: "Operate", it: "Operare"}
+track_order: 3
+order: 14
+title: {en: "Genie & AI/BI: gold tables people can talk to", it: "Genie e AI/BI: tabelle gold con cui si può parlare"}
+summary:
+  en: "After this module you can prepare gold tables and a metric view so Genie Agents answer well, explain how AI/BI dashboards fit in, and say which of them a bundle can deploy today."
+  it: "Dopo questo modulo sai preparare tabelle gold e una metric view perché i Genie Agents rispondano bene, spiegare dove stanno le dashboard AI/BI e dire quali si possono deployare oggi con un bundle."
+duration_min: 50
+level: intermediate
+prerequisites: ["02-unity-catalog", "06-medallion", "09-dabs-101"]
+free_edition: partial     # UNVERIFIED for CLI/bundles: Free Edition docs list Genie and dashboards as included but say nothing about the CLI or bundles. See sources.yml.
+status: verified
+verified_on: 2026-12-22
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "The DataDevilAngel managers ask Genie 'which store sold the most last week?' and get a confident but odd answer, because the gold tables have no comments and cryptic column names. Sara fixes the tables, not the question."
+  it: "I manager di DataDevilAngel chiedono a Genie 'quale negozio ha venduto di più la settimana scorsa?' e ricevono una risposta sicura ma strana, perché le tabelle gold non hanno commenti e le colonne hanno nomi criptici. Sara sistema le tabelle, non la domanda."
+use_case:
+  en: "DataDevilAngel: gold revenue tables with comments, a metric view, and a dashboard and Genie Agent defined as bundle files."
+  it: "DataDevilAngel: tabelle gold di fatturato con commenti, una metric view, e una dashboard e un Genie Agent definiti come file del bundle."
+outcomes:
+  en:
+    - "Name the Genie family today (Genie One, Genie Agents, Genie Code) and what changed from Genie spaces"
+    - "Prepare gold tables for Genie with table and column comments, clear names and a metric view"
+    - "Define a measure once in a metric view and query it with MEASURE()"
+    - "Say which of dashboards, Genie spaces and Genie agents a bundle can deploy, and generate their files from existing ones"
+    - "State the documented limits and the free-usage end date without guessing"
+  it:
+    - "Nominare la famiglia Genie di oggi (Genie One, Genie Agents, Genie Code) e cosa è cambiato rispetto ai Genie spaces"
+    - "Preparare le tabelle gold per Genie con commenti a tabelle e colonne, nomi chiari e una metric view"
+    - "Definire una misura una sola volta in una metric view e interrogarla con MEASURE()"
+    - "Dire quali tra dashboard, Genie spaces e Genie agents un bundle può deployare e generarne i file da risorse esistenti"
+    - "Citare i limiti documentati e la data di fine dell'uso gratuito senza indovinare"
+skills: [genie, ai-bi, dashboards, metric-views, bundles]
+badge: {en: "Genie Whisperer", it: "Sussurratore di Genie"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: paradiso
+book_order: 3
+book: {"en": "Book III, Paradiso (citrinitas): the gold", "it": "Libro III, Paradiso (citrinitas): l'oro"}
+stage: citrinitas

@@ -1,0 +1,30 @@
+# Module 08: Transformations & testing. Lab follows the module 09 pilot layout.
+track: {en: "Build", it: "Build"}
+track_order: 1
+order: 8
+title: {en: "Transformations & testing", it: "Trasformazioni e test"}
+summary:
+  en: "After this module you can structure transformation code as a small tested Python package, run unit tests and an integration check, deploy it with a bundle, and say when dbt on Databricks is a good fit."
+  it: "Dopo questo modulo sai organizzare il codice di trasformazione come un piccolo pacchetto Python testato, eseguire unit test e un controllo di integrazione, fare il deploy con un bundle e dire quando dbt su Databricks è la scelta giusta."
+duration_min: 55
+level: intermediate
+prerequisites: ["09-dabs-101"]
+free_edition: partial     # docs are silent on CLI/bundles/Databricks Connect for Free Edition (UNVERIFIED); serverless-only and 1 SQL warehouse fit the lab, but it was not run there. See sources.yml
+status: verified
+verified_on: 2026-12-22
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission: {en: "Sara must fix one join in Gigi's 600-cell revenue notebook without breaking three reports.", it: "Sara deve correggere una join nel notebook dei ricavi di Gigi, 600 celle, senza rompere tre report."}
+use_case: {en: "DataDevilAngel: turn the revenue notebook logic into a small tested package that cleans orders and builds daily revenue, with an integration check after every run.", it: "DataDevilAngel: trasformare la logica del notebook dei ricavi in un piccolo pacchetto testato che pulisce gli ordini e costruisce i ricavi giornalieri, con un controllo di integrazione a ogni run."}
+outcomes:
+  en: ["Structure transformation code as a small tested Python package", "Write and run unit tests with pytest, locally or through Databricks Connect", "Add an integration check task and deploy the package as a wheel with a bundle", "Explain when dbt on Databricks fits and how a dbt task is deployed", "Diagnose a slow query with the Spark UI before changing configuration"]
+  it: ["Organizzare il codice di trasformazione come un piccolo pacchetto Python testato", "Scrivere ed eseguire unit test con pytest, in locale o con Databricks Connect", "Aggiungere un task di controllo di integrazione e deployare il pacchetto come wheel con un bundle", "Spiegare quando dbt su Databricks è adatto e come si deploya un dbt task", "Diagnosticare una query lenta con la Spark UI prima di cambiare configurazione"]
+skills: [pyspark, sql, testing, pytest, dbt, bundles, performance]
+badge: {en: "Transformation Tester", it: "Collaudatore di Trasformazioni"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: purgatorio
+book_order: 2
+book: {"en": "Book II, Purgatorio (albedo): the cleansing", "it": "Libro II, Purgatorio (albedo): la purificazione"}
+stage: albedo

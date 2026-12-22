@@ -1,0 +1,6 @@
+﻿# One entry per factual claim made in slides/theory/lab. Checked by the verifier (docs/VERIFICATION.md).
+- claim: "Example: a bundle is defined by a databricks.yml at the root."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: null        # ISO date you read the page
+  status: unchecked       # unchecked | confirmed | corrected | removed
+  note: ""

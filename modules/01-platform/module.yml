@@ -1,0 +1,30 @@
+# Module 01: Platform & Lakehouse. Independently reviewed 2026-12-22 (see REVIEW.md); lab not executed.
+track: {en: "Foundations", it: "Fondamenti"}
+track_order: 0
+order: 1
+title: {en: "Platform & Lakehouse: where your code runs", it: "Platform e Lakehouse: dove gira il tuo codice"}
+summary:
+  en: "After this module you can explain control plane vs compute plane, pick between serverless, classic compute and a SQL warehouse, find your way around the workspace, and explore a sample dataset with SQL."
+  it: "Dopo questo modulo sai spiegare control plane e compute plane, scegliere tra serverless, classic compute e SQL warehouse, orientarti nel workspace ed esplorare un dataset di esempio con SQL."
+duration_min: 45
+level: beginner
+prerequisites: ["00-welcome"]
+free_edition: partial     # UNVERIFIED for the CLI/bundle step; interactive SQL on serverless fits the documented Free Edition limits. See sources.yml
+status: verified
+verified_on: 2026-12-22
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission: {en: "Sara runs her first query at DataDevilAngel, and her manager asks where it ran and where the data lives. She needs a better answer than \"the cloud\".", it: "Sara lancia la prima query a DataDevilAngel e il manager le chiede dove è girata e dove stanno i dati. Le serve una risposta migliore di \"nel cloud\"."}
+use_case: {en: "DataDevilAngel: explore sample taxi-trip data with SQL, then package the same exploration as a serverless job.", it: "DataDevilAngel: esplorare con SQL dati di esempio di corse in taxi, poi impacchettare la stessa esplorazione come job serverless."}
+outcomes:
+  en: ["Explain control plane vs compute plane in your own words", "Choose between serverless, classic compute and a SQL warehouse, and name the main serverless limits", "Describe where notebooks, system data and Unity Catalog tables live", "Explore a sample dataset with SQL", "Run an exploration notebook as a serverless job defined in a bundle"]
+  it: ["Spiegare con parole tue control plane e compute plane", "Scegliere tra serverless, compute classic e SQL warehouse, e nominare i limiti principali del serverless", "Descrivere dove vivono notebook, system data e tabelle di Unity Catalog", "Esplorare un dataset di esempio con SQL", "Eseguire un notebook di esplorazione come job serverless definito in un bundle"]
+skills: [platform, serverless, compute, sql, notebooks]
+badge: {en: "Platform Navigator", it: "Navigatore della Platform"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: prologue
+book_order: 0
+book: {"en": "Prologue: the dark wood", "it": "Prologo: la selva oscura"}
+stage: prima materia

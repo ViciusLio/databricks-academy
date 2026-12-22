@@ -1,0 +1,33 @@
+resources:
+  jobs:
+    land_and_ingest:
+      name: ingestion_land_and_ingest
+      tasks:
+        - task_key: land_files
+          spark_python_task:
+            python_file: ../src/land_files.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --batch
+              - ${var.batch}
+          environment_key: default
+        - task_key: ingest_bronze
+          depends_on:
+            - task_key: land_files
+          spark_python_task:
+            python_file: ../src/ingest_bronze.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --mode
+              - ${var.evolution_mode}
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"

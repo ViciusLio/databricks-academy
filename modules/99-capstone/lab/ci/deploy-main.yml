@@ -1,0 +1,48 @@
+# READY TO COPY. Not active here: copy to <your-repo>/.github/workflows/deploy-main.yml.
+# Placeholders only. Per GitHub environment (dev and prod) set:
+#   variable  DATABRICKS_HOST       workspace URL of that environment's workspace
+#   secret    DATABRICKS_CLIENT_ID  application ID of that environment's service principal
+# prod environment only: turn on "Required reviewers" so the prod job waits for approval.
+# Federation policy subjects (one per service principal), exact match, see lab/README.md:
+#   ...:environment:dev   and   ...:environment:prod
+name: deploy-main
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: bundle-deploy   # one deployment at a time; the Databricks docs examples use a concurrency group too
+
+jobs:
+  deploy-dev:
+    name: Deploy and smoke-run (dev)
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@v1.32.0   # pin to a release tag you have tested
+      - run: databricks bundle deploy -t dev
+      - run: databricks bundle run great_work_run -t dev
+
+  deploy-prod:
+    name: Deploy (prod, waits for approval)
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment: prod   # protection rules (required reviewers) are enforced before this job starts
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@v1.32.0
+      - run: databricks bundle plan -t prod
+      - run: databricks bundle deploy -t prod

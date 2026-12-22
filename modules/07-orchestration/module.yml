@@ -1,0 +1,30 @@
+# Module 07: Lakeflow Jobs (orchestration).
+track: {en: "Build", it: "Build"}
+track_order: 1
+order: 7
+title: {en: "Lakeflow Jobs: orchestrate your pipeline", it: "Lakeflow Jobs: orchestra la tua pipeline"}
+summary:
+  en: "After this module you can define a multi-task job (dependencies, condition, for each, retries, notifications, schedule) as a bundle resource, run it and repair a failed run."
+  it: "Dopo questo modulo sai definire un job multi-task (dipendenze, condizione, for each, retry, notifiche, schedule) come risorsa di un bundle, eseguirlo e riparare una run fallita."
+duration_min: 55
+level: intermediate
+prerequisites: ["09-dabs-101"]
+free_edition: partial     # UNVERIFIED: Free Edition docs say nothing about CLI/bundles (docs/FACTS.md). Serverless jobs and the 5 concurrent task limit fit the lab; test before promising.
+status: draft
+verified_on: null
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission: {en: "Sara must get fresh sales numbers to managers by 6 a.m., but her four notebooks run by hand and fail silently. She builds one job that knows the order and who to tell.", it: "Sara deve portare numeri di vendita freschi ai manager entro le 6, ma i suoi quattro notebook partono a mano e falliscono in silenzio. Costruisce un job che conosce l'ordine e chi avvisare."}
+use_case: {en: "DataDevilAngel: a daily orders job with ingest, a branch on run mode, a per-region summary and an alert path.", it: "DataDevilAngel: un job giornaliero di ordini con ingest, un ramo sulla modalità di run, un riepilogo per regione e un percorso di alert."}
+outcomes:
+  en: ["Build a multi-task job with dependencies, if/else and for each", "Choose between retry and repair for a failed run", "Pass parameters and set up schedule and failure notifications", "Define the whole job as a bundle resource for dev and prod"]
+  it: ["Costruire un job multi-task con dipendenze, if/else e for each", "Scegliere tra retry e repair per una run fallita", "Passare parametri e configurare schedule e notifiche di fallimento", "Definire l'intero job come risorsa di un bundle per dev e prod"]
+skills: [lakeflow-jobs, orchestration, bundles, retries]
+badge: {en: "Orchestra Conductor", it: "Direttore d'Orchestra"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: purgatorio
+book_order: 2
+book: {"en": "Book II, Purgatorio (albedo): the cleansing", "it": "Libro II, Purgatorio (albedo): la purificazione"}
+stage: albedo

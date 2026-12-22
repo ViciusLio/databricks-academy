@@ -1,0 +1,30 @@
+# Team bundle created from the DataDevilAngel template. Synthetic training example.
+# No host, no profile, no secrets: pass --profile <your-profile> on the CLI.
+bundle:
+  name: {{.project_name}}
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog (must already exist).
+    default: {{.catalog}}
+  schema:
+    description: Schema for this bundle's tables.
+    default: {{.project_name}}_dev
+
+permissions:
+  - level: CAN_VIEW
+    group_name: users
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
+    variables:
+      schema: {{.project_name}}_prod
+    run_as:
+      user_name: ${workspace.current_user.userName}

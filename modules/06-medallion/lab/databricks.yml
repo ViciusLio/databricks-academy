@@ -1,0 +1,34 @@
+# Lab bundle for module 06 (Medallion in practice). Synthetic data only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI.
+bundle:
+  name: medallion_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the lab schema (must already exist).
+    default: main
+  schema:
+    description: Schema that holds the landing volume and all medallion tables of this lab.
+    default: medallion_dev
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: medallion_dev
+
+  prod:
+    mode: production
+    variables:
+      schema: medallion_prod
+    # In production mode the CLI validates that run_as and permissions are set.
+    # A service principal is the recommended identity; the lab uses your own user to stay simple.
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - level: CAN_VIEW
+        group_name: users

@@ -1,0 +1,110 @@
+resources:
+  jobs:
+    daily_orders:
+      name: orch_daily_orders
+      description: "Module 07 lab: ingest, branch on a parameter, fan out per region, publish."
+
+      # Job parameters: run-time values. Override them in "Run now with different parameters" or with bundle run --params.
+      parameters:
+        - name: run_mode
+          default: incremental
+        - name: regions
+          default: '["north", "south", "east", "west"]'
+        - name: rows
+          default: "500"
+
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      queue:
+        enabled: true
+
+      # Schedule is defined but PAUSED on purpose. Unpause it yourself when you want it to fire.
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+
+      # Job-level email. Note: job-level notifications are not sent for retried failures.
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
+
+      tasks:
+        - task_key: ingest
+          environment_key: default
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          spark_python_task:
+            python_file: ../src/ingest_orders.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --rows
+              - "{{job.parameters.rows}}"
+
+        - task_key: check_mode
+          depends_on:
+            - task_key: ingest
+          condition_task:
+            op: EQUAL_TO
+            left: "{{job.parameters.run_mode}}"
+            right: full
+
+        - task_key: full_reload_notice
+          depends_on:
+            - task_key: check_mode
+              outcome: "true"
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/notice.py
+            parameters:
+              - --message
+              - "run_mode=full: a real pipeline would rebuild history here"
+
+        - task_key: per_region
+          depends_on:
+            - task_key: ingest
+          for_each_task:
+            inputs: "{{job.parameters.regions}}"
+            concurrency: 2
+            task:
+              task_key: summarize_region
+              environment_key: default
+              spark_python_task:
+                python_file: ../src/summarize_region.py
+                parameters:
+                  - --catalog
+                  - ${var.catalog}
+                  - --schema
+                  - ${var.schema}
+                  - --region
+                  - "{{input}}"
+
+        - task_key: publish
+          depends_on:
+            - task_key: per_region
+          run_if: ALL_SUCCESS
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/notice.py
+            parameters:
+              - --message
+              - "all regions summarized: publish"
+
+        - task_key: alert_on_failure
+          depends_on:
+            - task_key: per_region
+          run_if: AT_LEAST_ONE_FAILED
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/notice.py
+            parameters:
+              - --message
+              - "at least one region failed: alert path"
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"

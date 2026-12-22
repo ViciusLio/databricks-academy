@@ -1,0 +1,33 @@
+# Lab bundle for module 13 (Security and cost). Synthetic only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI.
+bundle:
+  name: security_cost_lab
+  engine: direct   # the cluster_policy resource is only supported with the direct deployment engine (docs)
+
+include:
+  - resources/*.yml
+
+variables:
+  team_group:
+    description: Group that may use the compute policy (must already exist in your workspace).
+    default: data-engineers
+  cost_center:
+    description: Value of the cost_center tag set on the job.
+    default: datadevilangel-dev
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+    variables:
+      cost_center: datadevilangel-prod
+    # Production mode expects run_as and permissions. A service principal is the documented best choice for prod;
+    # the lab uses your own user so it runs without admin rights. See README step 11 to swap it.
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - level: CAN_VIEW
+        group_name: users

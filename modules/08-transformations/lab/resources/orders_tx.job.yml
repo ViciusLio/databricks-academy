@@ -1,0 +1,36 @@
+resources:
+  jobs:
+    orders_tx:
+      name: orders_tx
+      tasks:
+        - task_key: transform
+          python_wheel_task:
+            package_name: orders_tx
+            entry_point: transform
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --rows
+              - ${var.row_count}
+          environment_key: default
+        # Integration check: runs after the transform, on the real tables.
+        - task_key: check
+          depends_on:
+            - task_key: transform
+          python_wheel_task:
+            package_name: orders_tx
+            entry_point: check
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+            dependencies:
+              - ../dist/*.whl

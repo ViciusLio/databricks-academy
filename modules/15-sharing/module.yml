@@ -1,0 +1,43 @@
+# Module 15: Sharing. Product names and syntax read live on 2026-12-22 (the docs call Delta Sharing "OpenSharing" now; URL paths still say delta-sharing).
+track: {en: "Operate", it: "Operare"}
+track_order: 3
+order: 15
+title: {en: "Sharing: the data and the knowledge go back down", it: "Condividere: i dati e il sapere tornano giù"}
+summary:
+  en: "After this module you can share a gold table through a share and a recipient in SQL, document it so people trust it, point non-engineers to Genie and dashboards, and hand other teams a bundle template."
+  it: "Dopo questo modulo sai condividere una tabella gold con uno share e un recipient in SQL, documentarla perché ci si fidi, indirizzare i non ingegneri a Genie e dashboard, e dare agli altri team un template di bundle."
+duration_min: 50
+level: intermediate
+prerequisites: ["02-unity-catalog", "06-medallion", "09-dabs-101", "10-dabs-advanced", "14-genie-aibi"]
+free_edition: partial     # UNVERIFIED: the Free Edition limitations page says nothing about sharing; it only says Free accounts cannot become Marketplace providers. Test first.
+status: draft
+verified_on: null
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "A partner team at DataDevilAngel wants the gold orders table, and another team wants to start its own pipeline the way Sara did. Sara has been emailing CSVs and explaining the bundle layout by voice. She shares the table properly and writes the template down."
+  it: "Un team partner di DataDevilAngel vuole la tabella gold degli ordini, e un altro team vuole partire con la propria pipeline come ha fatto Sara. Lei manda CSV per email e spiega a voce la struttura del bundle. Condivide la tabella come si deve e mette il template per iscritto."
+use_case:
+  en: "DataDevilAngel: a documented, tagged gold table exposed through a share, plus a bundle template other teams can start from with bundle init."
+  it: "DataDevilAngel: una tabella gold documentata e taggata esposta con uno share, più un template di bundle da cui gli altri team partono con bundle init."
+outcomes:
+  en:
+    - "Explain what a share, a recipient and a provider are, and the difference between Databricks-to-Databricks and open sharing"
+    - "Create a share, add a table, create a recipient and grant SELECT, in SQL"
+    - "Document a data product with comments, tags and the certified status, as the docs describe them"
+    - "Say what a bundle can and cannot deploy for sharing, and point non-engineers to Genie and dashboards"
+    - "Publish a custom bundle template other teams start from with bundle init"
+  it:
+    - "Spiegare cosa sono share, recipient e provider, e la differenza tra sharing Databricks-to-Databricks e aperto"
+    - "Creare uno share, aggiungere una tabella, creare un recipient e dare SELECT, in SQL"
+    - "Documentare un data product con commenti, tag e stato certified, come descrivono i docs"
+    - "Dire cosa un bundle può e non può deployare per lo sharing, e indirizzare i non ingegneri a Genie e dashboard"
+    - "Pubblicare un template di bundle custom da cui gli altri team partono con bundle init"
+skills: [sharing, opensharing, unity-catalog, tags, templates, bundles]
+badge: {en: "Bridge Builder", it: "Costruttore di Ponti"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: ritorno
+book_order: 4
+book: {en: "Book IV, The Return (rubedo): descend and share", it: "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo

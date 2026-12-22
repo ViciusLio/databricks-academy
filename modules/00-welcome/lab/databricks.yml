@@ -1,0 +1,37 @@
+# Lab bundle for module 00 (hello job). Synthetic/no data. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI.
+bundle:
+  name: hello_academy
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catalog name printed by the hello job (the job does not write to it).
+    default: main
+  schema:
+    description: Schema name printed by the hello job (the job does not write to it).
+    default: hello_dev
+  greeting:
+    description: Text the job prints.
+    default: Hello from the Academy
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: hello_dev
+
+  prod:
+    mode: production
+    variables:
+      schema: hello_prod
+    # Production mode validates that run_as and permissions are set.
+    # A service principal is recommended for real work; the lab uses your own user to stay simple.
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - level: CAN_VIEW
+        group_name: users

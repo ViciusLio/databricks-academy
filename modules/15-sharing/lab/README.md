@@ -1,0 +1,41 @@
+# Lab: share a gold table and publish a team template
+
+You will build a **synthetic** DataDevilAngel gold table with a bundle job, document and tag it, share it with a share and a recipient (SQL), and
+turn a bundle layout into a template other teams start from with `databricks bundle init`. Nothing here is real data. Every command that talks to a
+workspace carries `--profile <your-profile>`: replace the placeholder with a profile you created yourself (module 00). Never commit a host, token,
+secret or workspace id.
+
+## Prerequisites
+- Databricks CLI and a profile (modules 00 and 09). Unity Catalog workspace, a catalog you may write to, and a SQL warehouse or compute for the SQL files.
+- Privileges: `CREATE SHARE` and `CREATE RECIPIENT` (or metastore admin) for steps 6 to 8, per the create-share and create-recipient pages.
+- A recipient: a **sharing identifier** from a colleague (they run `SELECT CURRENT_METASTORE();` in their workspace). Without one, stop after step 6
+  and read the docs for the recipient side. Whether you can share to your own metastore is not stated on the pages we read: UNVERIFIED.
+- Free Edition: the Free Edition limitations page does not mention sharing at all (silent), and says Free accounts cannot become Marketplace providers.
+  Whether `CREATE SHARE` works there is UNVERIFIED: test it, do not promise it.
+
+## Steps
+1. `cd modules/15-sharing/lab`. Read `databricks.yml`, `resources/gold_job.yml`, `src/build_gold.py`. Note the table and column `COMMENT`s.
+2. Validate: `databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: `Validation OK!`.
+3. Deploy: `databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: `Deployment complete!`.
+4. Run: `databricks bundle run build_gold -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected log line:
+   `Built gold_orders (500 rows) in <your-catalog>.sharing_lab_dev`. (Written from the code, not from a run.)
+5. Open `sql/01_document.sql`, replace `<catalog>` and `<schema>` (`sharing_lab_dev`), run it in the SQL editor. Then open the table in Catalog Explorer:
+   the comment and tags are visible. The certified tag may fail without `ASSIGN` on the governed tag: read the error, it is the docs' rule in action.
+6. Open `sql/02_share.sql`, replace the placeholders, run the first two statements (`CREATE SHARE`, `ALTER SHARE ... ADD TABLE`). Check the share in Catalog Explorer.
+7. With a colleague's sharing identifier, run `CREATE RECIPIENT` and `GRANT SELECT ON SHARE`.
+8. On the recipient's side, they run `sql/03_recipient_side.sql` (they replace `<provider-name>`). Expected: four rows (one per city) whose counts add up to 500.
+9. Try `REVOKE`, ask the recipient to query again, and read what the docs say about already issued cloud tokens (up to one hour).
+10. Template: `cd team-template`. Read `databricks_template_schema.json` and the `template/` folder. From an empty folder elsewhere run
+    `databricks bundle init <path-to-team-template> --profile <your-profile>`. Expected: it asks for `project_name` and `catalog` and prints the success message.
+    Then `databricks bundle validate --profile <your-profile>` inside the new folder.
+11. Put the template in its own Git repository, root = the folder with `databricks_template_schema.json` (the docs require it at the root for a Git URL),
+    and run `bundle init` with that URL. Add a short runbook to the generated README and open a pull request for review.
+12. Clean up: delete the share and the recipient (Catalog Explorer, or the SQL reference pages: the drop syntax is not on the pages we read), `databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`,
+    then `DROP SCHEMA <catalog>.sharing_lab_dev CASCADE;`.
+
+## Notes
+- "Expected" outputs come from the docs and the code, not from a real run. The job and the SQL were not executed.
+- Shares and recipients are not bundle resources (no such key in the resources page on 2026-12-22), so they live in `sql/`.
+- The template folder is not validated by `scripts/validate_bundles.py` (its files are Go templates, not valid YAML until rendered). The
+  lab bundle in this folder is.
+- Drop and delete syntax for shares and recipients is not taught from memory here: check the docs.

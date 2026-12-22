@@ -1,0 +1,57 @@
+resources:
+  # Schema and landing volume. The volume holds the raw JSON files the job drops, like an upstream system would.
+  schemas:
+    medallion:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Synthetic medallion lab (module 06)
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.medallion.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Raw synthetic files, one folder per source
+
+  # The pipeline: bronze, silver and gold are SQL files in src/transformations.
+  pipelines:
+    medallion_pipeline:
+      name: medallion_orders
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.medallion.name}
+      serverless: true
+      libraries:
+        - glob:
+            include: ../src/transformations/**
+      # Parameters are strings, read in the SQL files as :orders_path and :customers_path.
+      parameters:
+        orders_path: /Volumes/${var.catalog}/${resources.schemas.medallion.name}/landing/orders/
+        customers_path: /Volumes/${var.catalog}/${resources.schemas.medallion.name}/landing/customers/
+
+  # The job: land one batch of files, then refresh the pipeline. Run it twice (batch 1, then batch 2).
+  jobs:
+    medallion_run:
+      name: medallion_run
+      parameters:
+        - name: batch
+          default: "1"
+      tasks:
+        - task_key: land_files
+          spark_python_task:
+            python_file: ../src/land_files.py
+            parameters:
+              - --volume-path
+              - /Volumes/${var.catalog}/${resources.schemas.medallion.name}/landing
+              - --batch
+              - "{{job.parameters.batch}}"
+          environment_key: default
+        - task_key: refresh_pipeline
+          depends_on:
+            - task_key: land_files
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.medallion_pipeline.id}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"

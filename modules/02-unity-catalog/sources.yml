@@ -1,0 +1,187 @@
+# Claims for module 02. checked_on = date the page was read live (2026-12-22). 'removed' = not taught as fact.
+
+- claim: "Unity Catalog is the unified governance layer for data and AI; securable objects; three-level namespace for tables, views, metric views, volumes, functions, models, services."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Overview page, last updated 2026-12-13."
+
+- claim: "Storage credentials, external locations, connections and shares sit directly under the metastore."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Hierarchy in text: metastore, catalogs, schemas, then tables, views, volumes, functions, models."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/privileges
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Overview page has the hierarchy only as an image. 'One metastore per region' and metastore/account admin definitions were NOT found on the pages read: not taught."
+
+- claim: "Users initially have no data access; every object has an owner with all privileges; who can grant (owner, container owner, MANAGE, metastore admin)."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Last updated 2026-12-01. The /ownership URL serves the same page."
+
+- claim: "GRANT / REVOKE / SHOW GRANTS syntax and the finance-team examples; principals may be users, service principals, groups; backticks for special characters."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Examples copied from the page. Not executed."
+
+- claim: "Owner view and transfer: DESCRIBE <type> EXTENDED; ALTER <type> <name> OWNER TO <principal>; pipeline-created MVs/streaming tables cannot be transferred directly."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "USE CATALOG required to interact with any object inside a catalog; privilege names per object type (SELECT, MODIFY, CREATE TABLE, CREATE VOLUME, READ VOLUME, WRITE VOLUME, MANAGE)."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/privileges
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page title 'Unity Catalog privileges reference', updated 2026-12-15."
+
+- claim: "SELECT and MODIFY also need USE CATALOG and USE SCHEMA; grants inherit to current and future children; best practices (schema-level grants, EXECUTE per function, volumes instead of file privileges)."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/privileges
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Reviewer re-read 2026-12-22: SELECT requires USE CATALOG and USE SCHEMA; MODIFY also requires SELECT; granting on a schema can cover current and future tables; schema-level CREATE TABLE/CREATE VOLUME and per-function EXECUTE recommended; READ/WRITE FILES entries point to volumes."
+
+- claim: "Groups-not-users best practice."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
+  checked_on: 2026-12-22
+  status: removed
+  note: "No documented rule found (reviewer too). Kept only as our own habit, labelled as such in slides and theory."
+
+- claim: "Managed tables are the default and recommended type; data files live in the containing schema/catalog; 7-day default recovery after DROP; UNDROP TABLE."
+  url: https://docs.databricks.com/aws/en/tables/managed
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Updated 2026-12-16. Recovery period configuration is labelled Public Preview: mentioned only as 'exists'."
+
+- claim: "Dropping an external table removes metadata but not data files; LOCATION must be a registered external location."
+  url: https://docs.databricks.com/aws/en/tables/external
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Updated 2026-12-15."
+
+- claim: "Volume path format /Volumes/<catalog>/<schema>/<volume>/<path>/<file-name>; managed vs external lifecycle; 7-day default recovery for managed; files cannot be registered as tables; SQL warehouse or DBR 13.3 LTS+."
+  url: https://docs.databricks.com/aws/en/volumes/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "/volumes/managed-vs-external serves the same page. Updated 2026-12-03."
+
+- claim: "Row filter = SQL UDF returning boolean, one per table; column mask = SQL UDF, one per column."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Updated 2026-11-06."
+
+- claim: "SET ROW FILTER / SET MASK / DROP MASK syntax; DROP MASK before DROP FUNCTION; required privileges; compute requirements (SQL warehouse, standard DBR 12.2 LTS+, dedicated 15.4 LTS+); Python UDF must be wrapped; ANSI-mode NULL behaviour."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/manually-apply
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Updated 2026-10-08. Mask example in the lab follows the docs pattern (CASE WHEN is_account_group_member(..)); SQL not executed."
+
+- claim: "No filters or masks on views; other limitations."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Only a selection is taught; slides point to the page for the full list."
+
+- claim: "Docs recommend ABAC policies for consistent filtering and masking across many tables; ABAC sub-features (identity attributes, context attributes, metastore-level and DENY policies) are labelled Beta."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page has no overall GA/Beta label."
+
+- claim: "Tags syntax ALTER TABLE ... ALTER COLUMN ... SET TAGS; governed tags vs tags; APPLY TAG requirement; 50 tags per object; 256 chars."
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Updated 2026-12-21. /data-governance/unity-catalog/tags serves the same content. No explicit table-level SET TAGS example on the page, only column and catalog ones."
+
+- claim: "Lineage: automatic, column level, Catalog Explorer Lineage tab, BROWSE on parent catalog, system.access.table_lineage/column_lineage, nothing before 2024-09-01, renamed objects lose lineage, UDF table-level only."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Updated 2026-12-16."
+
+- claim: "Bundle schemas: keys catalog_name, name, comment, grants, properties, storage_root; schema owner is the deployment user; run_as ignored for schemas; top-level grants mapping not supported."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Read from the markdown source of the page (resources.md): the HTML page is cut off server-side before the schema/volume sections. YAML examples were paraphrased in the review notes, the lab YAML was checked against the CLI schema instead."
+
+- claim: "Bundle volumes: keys catalog_name, schema_name, name, volume_type (EXTERNAL or MANAGED), storage_location (omit for managed), comment, grants; volumes are not prefixed in development mode."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Same source as above."
+
+- claim: "Grant object: principal (user, group or service principal) and privileges (list)."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Reviewer: docs list example values (SELECT, MODIFY, CREATE, USAGE, READ_FILES, WRITE_FILES, EXECUTE, ALL_PRIVILEGES; example USE_CATALOG, CREATE_SCHEMA). USE_SCHEMA and READ_VOLUME are NOT on the page: UNVERIFIED, taught with a check-the-docs note."
+
+- claim: "lifecycle.prevent_destroy exists (Added in 0.268.0) and prevents the resource from being destroyed."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Not annotated for schemas or volumes specifically; theory says 'test it'."
+
+- claim: "resources.catalogs exists (needs the direct deployment engine, added in CLI 0.287.0)."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: removed
+  note: "Reviewer: the docs page does list a catalogs resource and says it is only supported with the direct deployment engine. Still not taught: the lab does not create a catalog."
+
+- claim: "Privilege and resource-key schema accepted by installed CLI v1.14.0 for schemas, volumes, grants."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Schema mismatch note: v1.14.0 is older than the docs (docs mention CLI 1.31.0 features); keys used here were all accepted. The shared scripts/validate_bundles.py crashes on this CLI schema under Python 3.15 (unsupported regex class p{L} in the 'pattern' keywords, python 're' does not support it). The author validated with an unmodified copy that rewrites p{L} and p{N} classes; the shared script was not touched."
+
+- claim: "Free Edition: one workspace and one metastore per account; serverless only; one 2X-Small SQL warehouse."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Updated 2026-11-16."
+
+- claim: "Free Edition supports Unity Catalog grants, masks, volumes, CLI and bundles."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "UNVERIFIED: the pages do not name them. module.yml uses free_edition: partial for that reason. Must be tested."
+
+- claim: "ANSI mode: docs warn that with ANSI mode disabled uncastable values silently become NULL and UDF parameter types must match column types; they do not recommend spark.sql.ansi.enabled."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/manually-apply
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Slide 14 note and theory best practice previously said the docs recommend spark.sql.ansi.enabled = true: removed."
+
+- claim: "Managed table files are deleted by an asynchronous purge after the recovery period expires."
+  url: https://docs.databricks.com/aws/en/tables/managed
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Backs the Managed column of the slide 3 table and quiz answer 2."
+
+- claim: "Free Edition accounts have no access to the account console or account-level APIs."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Relevant to creating the pii_readers account group in the lab."
+
+- claim: "SHOW GRANTS ON VOLUME works (lab README step 6)."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/security-show-grant
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "UNVERIFIED: the page gives 'SHOW GRANTS [principal] ON securable_object' and does not name VOLUME. Flagged in the lab README."
+
+- claim: "Bundles need Databricks CLI v0.218.0 or above; product name Declarative Automation Bundles (formerly Databricks Asset Bundles)."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The CLI install page does not state this (only 0.205+ for the install procedure)."

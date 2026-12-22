@@ -1,0 +1,27 @@
+﻿# Copy this folder to modules/NN-slug/ and fill everything. Keep all keys.
+track: {en: "Track name", it: "Nome track"}
+track_order: 1            # orders the tracks on the index page
+order: 1                  # orders modules inside the whole course
+title: {en: "Module title", it: "Titolo modulo"}
+summary: {en: "One sentence: what you will be able to do after this module.", it: "Una frase: cosa saprai fare dopo questo modulo."}
+duration_min: 45
+level: beginner           # beginner | intermediate | advanced
+prerequisites: []         # module ids, e.g. ["01-lakehouse"]
+free_edition: full        # full | partial | none  (can the lab run on Databricks Free Edition?)
+status: draft             # planned | draft | verified   (verified ONLY after the checklist in docs/VERIFICATION.md)
+verified_on: null         # ISO date of the last full check against live docs
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission: {en: "Sara needs X, but Y goes wrong. One realistic problem, one sentence.", it: "Sara deve fare X, ma Y va storto. Un problema realistico, una frase."}
+use_case: {en: "DataDevilAngel: the concrete business case of this module.", it: "DataDevilAngel: il caso d'uso concreto di questo modulo."}
+outcomes:                  # 3 to 5 items, each starts with a verb a hiring manager would recognise
+  en: ["Create a bundle and deploy it to dev and prod", "Explain what validate checks before deploy", "Parameterise a job with variables"]
+  it: ["Creare un bundle e deployarlo su dev e prod", "Spiegare cosa controlla validate prima del deploy", "Parametrizzare un job con le variabili"]
+skills: [bundles, cli, ci-cd]     # short lowercase tags, English
+badge: {en: "Bundle Builder", it: "Costruttore di Bundle"}
+
+# --- narrative frame (docs/NARRATIVE.md): pick the book of this module ---
+book_key: ritorno         # prologue | inferno | purgatorio | paradiso | ritorno
+book_order: 4             # prologue 0, inferno 1, purgatorio 2, paradiso 3, ritorno 4
+book: {en: "Book IV, The Return (rubedo): descend and share", it: "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo             # prima materia | nigredo | albedo | citrinitas | rubedo

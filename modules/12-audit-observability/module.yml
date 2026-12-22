@@ -1,0 +1,43 @@
+# Module 12: Audit & observability.
+track: {en: "Operate", it: "Operate"}
+track_order: 3
+order: 12
+title: {en: "Audit & observability: who did what, and what did it cost?", it: "Audit e observability: chi ha fatto cosa, e quanto è costato?"}
+summary:
+  en: "After this module you can answer audit questions with system tables (who changed it, what did it cost, where does it come from), add data quality checks to a pipeline, and get alerted when a job fails."
+  it: "Dopo questo modulo sai rispondere a domande di audit con le system tables (chi l'ha cambiato, quanto è costato, da dove arriva), aggiungere controlli di data quality a una pipeline e ricevere un alert quando un job fallisce."
+duration_min: 55
+level: intermediate
+prerequisites: ["02-unity-catalog", "05-pipelines", "07-orchestration", "09-dabs-101"]
+free_edition: partial     # UNVERIFIED: Free Edition pages do not mention system tables (checked 2026-12-22); pipeline with expectations fits the documented limits
+status: draft
+verified_on: null
+lab_tested: false
+
+mission:
+  en: "On Monday the DataDevilAngel margin table has wrong numbers and the cloud bill has a surprise: Sara must find who changed what, which job cost what, and make it impossible to ship bad rows silently."
+  it: "Lunedì la tabella dei margini di DataDevilAngel ha numeri sbagliati e la bolletta cloud ha una sorpresa: Sara deve scoprire chi ha cambiato cosa, quale job è costato quanto, e fare in modo che righe sbagliate non passino in silenzio."
+use_case:
+  en: "DataDevilAngel: audit, cost and lineage queries over system tables, plus a small pipeline with expectations and a job that emails on failure."
+  it: "DataDevilAngel: query di audit, costi e lineage sulle system tables, più una piccola pipeline con expectations e un job che manda una mail in caso di errore."
+outcomes:
+  en:
+    - "Query system tables for audit events, billing usage, lineage and job runs"
+    - "Explain how a system schema is enabled, who can read it and what it does not cover"
+    - "Add warn, drop and fail expectations to a pipeline and read their metrics from the event log"
+    - "Name the current data quality monitoring features (anomaly detection, data profiling)"
+    - "Set up job notifications and know when a SQL alert fits better"
+  it:
+    - "Interrogare le system tables per eventi di audit, consumi di billing, lineage ed esecuzioni dei job"
+    - "Spiegare come si abilita uno system schema, chi può leggerlo e cosa non copre"
+    - "Aggiungere expectations warn, drop e fail a una pipeline e leggerne le metriche dall'event log"
+    - "Nominare le funzioni correnti di data quality monitoring (anomaly detection, data profiling)"
+    - "Configurare le notifiche di un job e sapere quando conviene un alert SQL"
+skills: [system-tables, audit, lineage, billing, expectations, data-quality, monitoring, alerts]
+badge: {en: "Audit Detective", it: "Detective dell'Audit"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: ritorno
+book_order: 4
+book: {"en": "Book IV, The Return (rubedo): descend and share", "it": "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo

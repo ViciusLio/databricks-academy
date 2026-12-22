@@ -1,0 +1,35 @@
+resources:
+  jobs:
+    delta_lifecycle:
+      name: delta_lifecycle
+      tasks:
+        - task_key: create
+          spark_python_task:
+            python_file: ../src/lifecycle.py
+            parameters: [--step, create, --catalog, "${var.catalog}", --schema, "${var.schema}", --rows, "${var.row_count}"]
+          environment_key: default
+        - task_key: merge
+          depends_on:
+            - task_key: create
+          spark_python_task:
+            python_file: ../src/lifecycle.py
+            parameters: [--step, merge, --catalog, "${var.catalog}", --schema, "${var.schema}", --rows, "${var.row_count}"]
+          environment_key: default
+        - task_key: evolve
+          depends_on:
+            - task_key: merge
+          spark_python_task:
+            python_file: ../src/lifecycle.py
+            parameters: [--step, evolve, --catalog, "${var.catalog}", --schema, "${var.schema}", --rows, "${var.row_count}"]
+          environment_key: default
+        - task_key: inspect
+          depends_on:
+            - task_key: evolve
+          spark_python_task:
+            python_file: ../src/lifecycle.py
+            parameters: [--step, inspect, --catalog, "${var.catalog}", --schema, "${var.schema}", --rows, "${var.row_count}"]
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"

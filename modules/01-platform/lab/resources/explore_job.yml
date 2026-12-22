@@ -1,0 +1,13 @@
+resources:
+  jobs:
+    explore_trips:
+      name: platform101_explore_trips
+      tasks:
+        - task_key: explore
+          notebook_task:
+            notebook_path: ../src/explore_trips.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+      # No cluster is defined: for a notebook task this runs on serverless compute
+      # (see "Job that uses serverless compute" in the bundle resource examples).

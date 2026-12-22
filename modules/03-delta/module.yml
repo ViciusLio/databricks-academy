@@ -1,0 +1,30 @@
+# Module 03: Delta Lake. Track "Build" in docs/CURRICULUM.md.
+track: {en: "Build", it: "Build"}
+track_order: 3
+order: 3
+title: {en: "Delta Lake: the table lifecycle", it: "Delta Lake: il ciclo di vita di una tabella"}
+summary:
+  en: "After this module you can create a managed Delta table with liquid clustering, upsert with MERGE, evolve its schema, travel back in time, and keep it healthy with OPTIMIZE, VACUUM and predictive optimization."
+  it: "Dopo questo modulo sai creare una tabella Delta managed con liquid clustering, fare upsert con MERGE, far evolvere lo schema, tornare indietro nel tempo e tenerla in salute con OPTIMIZE, VACUUM e predictive optimization."
+duration_min: 55
+level: intermediate
+prerequisites: ["02-unity-catalog"]
+free_edition: partial     # UNVERIFIED: Free Edition pages do not name Delta, managed tables, OPTIMIZE, VACUUM, predictive optimization, CLI or bundles. Serverless-only fits the lab; test before promising.
+status: verified
+verified_on: 2026-12-22
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission: {en: "Sara's orders table was overwritten by a bad load at night: she needs to get it back, and make sure it never happens unnoticed again.", it: "La tabella degli ordini di Sara è stata sovrascritta da un caricamento sbagliato: deve recuperarla e fare in modo che non succeda più senza che nessuno se ne accorga."}
+use_case: {en: "DataDevilAngel: the orders table lives as a managed Delta table with liquid clustering, upserts, schema changes, history and maintenance.", it: "DataDevilAngel: la tabella degli ordini è una managed table Delta con liquid clustering, upsert, cambi di schema, history e manutenzione."}
+outcomes:
+  en: ["Create a managed Delta table with liquid clustering", "Upsert with MERGE and evolve the schema", "Travel back in time and RESTORE a table", "Maintain a table with OPTIMIZE, VACUUM and predictive optimization"]
+  it: ["Creare una tabella Delta managed con liquid clustering", "Fare upsert con MERGE e far evolvere lo schema", "Tornare indietro nel tempo e fare RESTORE di una tabella", "Mantenere una tabella con OPTIMIZE, VACUUM e predictive optimization"]
+skills: [delta-lake, liquid-clustering, merge, time-travel, optimize, vacuum]
+badge: {en: "Table Time Traveler", it: "Viaggiatore nel Tempo delle Tabelle"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: inferno
+book_order: 1
+book: {"en": "Book I, Inferno (nigredo): the raw", "it": "Libro I, Inferno (nigredo): il grezzo"}
+stage: nigredo

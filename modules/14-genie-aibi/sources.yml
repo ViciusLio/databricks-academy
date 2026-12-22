@@ -1,0 +1,133 @@
+# Module 14 sources. 'unchecked' = read only through an extracted summary or by absence: re-verify before teaching as fact.
+- claim: 'Genie is the Databricks AI experience; family: Genie One, Genie Agents, Genie Code (descriptions as on the page).'
+  url: https://docs.databricks.com/aws/en/genie/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Genie Spaces are now called Genie Agents (July 8, 2026); capabilities unchanged.
+  url: https://docs.databricks.com/aws/en/release-notes/product/2026/july
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Genie Agents pages say they were formerly known as Genie Spaces; an agent is curated with UC datasets, example SQL, SQL expressions, text instructions.
+  url: https://docs.databricks.com/aws/en/genie-agents/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'AI/BI section: built from AI/BI dashboards, Genie Agents, Unity Catalog semantics, Genie One; dashboards and Genie Agents are two complementary experiences.'
+  url: https://docs.databricks.com/aws/en/ai-bi/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Also ai-bi/concepts.
+- claim: Genie Agents require a pro or serverless SQL warehouse; serverless recommended for performance.
+  url: https://docs.databricks.com/aws/en/genie-agents/set-up
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'REVIEW: the serverless recommendation is on the set-up page, not best-practices.'
+- claim: End users need SELECT on attached tables and CAN VIEW or CAN RUN on the agent.
+  url: https://docs.databricks.com/aws/en/genie-agents/set-up
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Up to 50 tables, views or metric views per agent; five or fewer advised; limit columns; hide unneeded columns.
+  url: https://docs.databricks.com/aws/en/genie-agents/best-practices
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 50 is on set-up.
+- claim: Table and column descriptions in Unity Catalog are critical for accuracy; clear column names help; inspect AI-generated descriptions.
+  url: https://docs.databricks.com/aws/en/genie-agents/best-practices
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Agent-level edits do not overwrite Unity Catalog metadata.
+  url: https://docs.databricks.com/aws/en/genie-agents/tune-quality
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'REVIEW 2026-12-22: tune-quality says knowledge store configurations are scoped to the agent and do not affect Unity Catalog metadata; best-practices says the same.'
+- claim: Row filter excludes the whole table from prompt matching; column mask only the masked columns; prompt matching limits 120 columns, 1,024 values, 127 chars.
+  url: https://docs.databricks.com/aws/en/genie-agents/tune-quality
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'REVIEW 2026-12-22: read verbatim on tune-quality (row filter: entire table excluded; column mask: only masked columns; 120 columns, 1,024 values, 127 chars). Views over filtered tables and dynamic views are not excluded.'
+- claim: 'Limits per agent: 100 instructions, 200 knowledge store snippets (tune-quality page), 200,000 conversations, 10,000 messages per conversation (set-up page). The earlier claim of 500 benchmark questions was NOT found on any page read in review and was removed.'
+  url: https://docs.databricks.com/aws/en/genie-agents/set-up
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'REVIEW 2026-12-22: instructions/snippets are on tune-quality, conversations/messages on set-up, verbatim.'
+- claim: 'Readiness: at least five benchmark questions and 80% correct on the latest full run.'
+  url: https://docs.databricks.com/aws/en/genie-agents/set-up
+  checked_on: '2026-12-22'
+  status: unchecked
+  note: 'REVIEW 2026-12-22: verbatim on set-up (five benchmark questions, 80% on latest full run).'
+- claim: Genie One and Genie Agents usage by users is free through January 31, 2027; service principals excluded and billed; Genie Code pay-as-you-go; pricing after the date not stated.
+  url: https://docs.databricks.com/aws/en/genie/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: July 15, 2026 release-note entry says the same. Re-check before any rollout.
+- claim: Metric views separate measures from dimensions; defined once, queried by any grouping; under Unity Catalog semantics.
+  url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Create syntax CREATE VIEW ... WITH METRICS LANGUAGE YAML AS $$ ... $$; creating supported on DBR 16.4+; needs compute on DBR 17.3+ for CAN USE per create page.
+  url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/create
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Lab SQL not executed. Query-time joins and relationships between metric views are Beta: not used.'
+- claim: 'YAML top-level fields: version, comment, source, parameters, filter, joins, fields (alias dimensions), measures, materialization.'
+  url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/yaml-reference
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Page truncated during read, rest from extracted summary. Lab uses version 1.1 as the create page example does.
+- claim: Measures must be queried with MEASURE; SELECT * not supported; usable from SQL editor, notebooks, dashboards, Genie Agents, alerts, JDBC/ODBC.
+  url: https://docs.databricks.com/aws/en/uc-semantics/metric-views/query
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'AI/BI dashboards: AI-assisted authoring, draft collaboration, publishing; manageable with Declarative Automation Bundles.'
+  url: https://docs.databricks.com/aws/en/dashboards/
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Dashboard limits: 15 pages, 100 datasets, 100 widgets per page, 100,000 table rows rendered, most charts 15,000 rows.'
+  url: https://docs.databricks.com/aws/en/dashboards/limits
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Resources page lists dashboards, genie_spaces and genie_agents; genie_agents fields display_name, warehouse_id, definition; genie_spaces warehouse_id + serialized_space or file_path; direct engine
+    required.
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'REVIEW 2026-12-22: genie_agents (display_name, warehouse_id, definition required) and genie_spaces (serialized_space or file_path, warehouse_id) read verbatim.'
+- claim: 'Added in CLI: genie_agents 1.29.0, genie_spaces 1.3.0, dashboard fields 0.232.0.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'REVIEW 2026-12-22: read verbatim. genie_agents 1.29.0, genie_spaces 1.3.0, dashboard fields 0.232.0 (some 0.234.0, 0.283.0).'
+- claim: Which of genie_spaces / genie_agents is current or deprecated is not stated on the page.
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'REVIEW: no deprecation or Beta label in the verbatim sections; absence of evidence, taught as check-the-page.'
+- claim: bundle generate has dashboard and genie-space subcommands; outputs resource YAML plus .lvdash.json / .geniespace.json; flags --existing-id, --resource-dir, --dashboard-dir / --genie-space-dir,
+    --watch, --force, --bind (dashboard only; genie-space has no --bind, the page names `bundle deployment bind`).
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: CLI version for these subcommands not stated.
+- claim: Deploying generated config without binding creates a new resource; for dashboards --force overwrites workspace edits made after last deploy.
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Local CLI v1.14.0 schema accepts dashboards and genie_spaces but has no genie_agents key (checked by running `databricks bundle schema`).
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Our own offline check, not a docs claim.
+- claim: Free Edition lists Genie and dashboards as included; CLI/bundles on Free Edition not stated.
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Absence of CLI/bundles is UNVERIFIED; module free_edition: partial.'

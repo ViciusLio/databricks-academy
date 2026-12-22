@@ -1,0 +1,50 @@
+resources:
+  # Module 07: one job that lands a batch, refreshes the pipeline, then publishes the metric view and checks the gold tables.
+  jobs:
+    great_work_run:
+      name: great_work_run
+      parameters:
+        - name: batch
+          default: "1"
+
+      max_concurrent_runs: 1
+
+      # Defined but PAUSED on purpose: unpause it yourself when you want it to fire (module 07).
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+
+      tasks:
+        - task_key: land_files
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/land_files.py
+            parameters:
+              - --volume-path
+              - /Volumes/${var.catalog}/${resources.schemas.great_work.name}/landing
+              - --batch
+              - "{{job.parameters.batch}}"
+
+        - task_key: refresh_pipeline
+          depends_on:
+            - task_key: land_files
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.great_work_pipeline.id}
+
+        - task_key: publish_metrics
+          depends_on:
+            - task_key: refresh_pipeline
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/publish_metrics.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${resources.schemas.great_work.name}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"

@@ -1,0 +1,18 @@
+resources:
+  jobs:
+    build_gold:
+      name: genie_lab_build_gold
+      tasks:
+        - task_key: build
+          spark_python_task:
+            python_file: ../src/build_gold.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"

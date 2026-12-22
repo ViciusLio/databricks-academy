@@ -1,0 +1,41 @@
+track: {en: "DABs", it: "DABs"}
+track_order: 2
+order: 11
+title: {en: "CI/CD with GitHub Actions: ship bundles while you sleep", it: "CI/CD con GitHub Actions: rilascia bundle mentre dormi"}
+summary:
+  en: "After this module you can validate a bundle on every pull request and deploy it from main to dev and prod with GitHub Actions, authenticating as a service principal without storing a Databricks secret."
+  it: "Dopo questo modulo sai validare un bundle a ogni pull request e deployarlo da main su dev e prod con GitHub Actions, autenticandoti come service principal senza salvare un secret Databricks."
+duration_min: 55
+level: intermediate
+prerequisites: ["09-dabs-101"]
+free_edition: none        # UNVERIFIED: the Free Edition pages say nothing on CLI/bundles/service principals, and with no account console the OIDC federation policy cannot be created (see docs/FACTS.md, sources.yml). The local parts (pytest, validate) are fine.
+status: verified
+verified_on: 2026-12-22
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "Sara still deploys by hand from her laptop, and last Friday she deployed the wrong target. DataDevilAngel wants every change reviewed, tested and shipped by a robot with a limited key."
+  it: "Sara deploya ancora a mano dal portatile e venerdì scorso ha deployato sul target sbagliato. DataDevilAngel vuole che ogni modifica sia rivista, testata e rilasciata da un robot con una chiave limitata."
+use_case:
+  en: "DataDevilAngel: a pull request runs tests and bundle validate/plan; a merge to main deploys to dev, then to prod after approval."
+  it: "DataDevilAngel: una pull request lancia test e bundle validate/plan; un merge su main deploya su dev e poi su prod dopo approvazione."
+outcomes:
+  en:
+    - "Build a GitHub Actions workflow that tests, validates and plans a bundle on every pull request"
+    - "Deploy a bundle to dev and prod from main, with the CLI version pinned"
+    - "Set up a service principal with OIDC federation and write the subject that matches your repository"
+    - "Use GitHub environments to keep secrets and approvals apart per target"
+  it:
+    - "Costruire un workflow GitHub Actions che testa, valida e pianifica un bundle a ogni pull request"
+    - "Deployare un bundle su dev e prod da main, con la versione della CLI fissata"
+    - "Configurare un service principal con federazione OIDC e scrivere il subject giusto per il tuo repository"
+    - "Usare gli environment di GitHub per tenere separati secret e approvazioni per ogni target"
+skills: [ci-cd, github-actions, service-principals, oidc, testing]
+badge: {en: "Pipeline Pilot", it: "Pilota di Pipeline"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: ritorno
+book_order: 4
+book: {"en": "Book IV, The Return (rubedo): descend and share", "it": "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo

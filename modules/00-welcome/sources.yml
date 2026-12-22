@@ -1,0 +1,278 @@
+# One entry per factual claim (docs read live on 2026-12-22 via fetch agents; some long pages were summarised, see notes).
+
+- claim: "Free Edition is a no-cost version for students, educators and hobbyists."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Free Edition replaced Community Edition, retired in 2025."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Signup via the link on the Free Edition docs page; a new workspace is created."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Signup URL itself not quoted in slides; the docs page is linked."
+
+- claim: "Sign-in limited to email OTP, Google, Microsoft."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Serverless compute only; custom compute configurations not supported."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Free Edition is for non-commercial use."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Databricks may delete Free Edition accounts inactive for a prolonged period."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Over quota: compute shut down for the rest of the day (extreme cases the month); data and settings kept. No quota number given."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Docs silent on the quota value; none is taught."
+
+- claim: "Max 5 concurrent job tasks per account; one SQL warehouse limited to 2X-Small."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "'Databricks reserves the right to train on your data' (Free Edition terms)."
+  url: https://docs.databricks.com/aws/en/getting-started/free-trial-vs-free-edition
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page title shown as 'Sign up for Databricks'."
+
+- claim: "Free Edition pages are silent on CLI, bundles, PATs, OAuth, service principals, Unity Catalog and Python; no account console."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "UNVERIFIED: whether CLI and bundles work on Free Edition. Taught only as 'docs are silent, test it'. module.yml free_edition: partial."
+  also: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+
+- claim: "CLI install: winget install Databricks.DatabricksCLI (Windows); brew tap + brew install databricks (macOS); curl install.sh (Linux/WSL)."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/install
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Commands copied as documented, not executed here."
+
+- claim: "Homebrew 6.0.0+ also needs 'brew trust databricks/tap'."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/install
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Per FACTS.md and the install page read 2026-12-22."
+
+- claim: "Verify with 'databricks -v'."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/install
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Install page says 'version 0.205 or above'; bundles overview says 'v0.218.0 or above'."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/install
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Docs inconsistent with the 1.x line (see next entry)."
+  also: https://docs.databricks.com/aws/en/dev-tools/bundles/
+
+- claim: "CLI is on the 1.x line; releases are frequent (never hard-code a version)."
+  url: https://github.com/databricks/cli/releases
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "From docs/FACTS.md (v1.32.0 on 17 Dec 2026); re-checked via GitHub releases API on 2026-12-22: latest tag v1.32.0 (17 Dec 2026)."
+
+- claim: "First login may offer to install AI tools for coding agents; can be disabled."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/install
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Mentioned only in speaker notes."
+
+- claim: "OAuth U2M login: databricks auth login --host <workspace-url> (optionally --profile)."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "--profile on auth login follows the docs example for device-code login; plain login uses the suggested/own name prompt."
+
+- claim: "You can accept the suggested profile name or enter your own."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Profiles live in .databrickscfg (home folder); file holds non-secret configuration; token goes to OS secure storage."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Never open the file in this course."
+  also: https://docs.databricks.com/aws/en/dev-tools/auth/config-profiles
+
+- claim: "OAuth tokens expire after one hour."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "PATs are 'legacy'; Databricks recommends OAuth instead for user authentication."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Auth overview: OAuth token federation (recommended), OAuth M2M for service principals, OAuth U2M."
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Without a profile name the tools use DEFAULT; --profile flag; DATABRICKS_CONFIG_PROFILE env var."
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/config-profiles
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Precedence between flag and env var is NOT stated: UNVERIFIED, not taught."
+  also: https://docs.databricks.com/aws/en/dev-tools/auth/env-vars
+
+- claim: "List profiles: databricks auth profiles."
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/config-profiles
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Docs show it with '-o text' on some pages."
+
+- claim: "'databricks configure' and 'databricks current-user me' are not documented on the pages read."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication
+  checked_on: 2026-12-22
+  status: removed
+  note: "Left out of the module."
+
+- claim: "Bundle needs exactly one databricks.yml at the root; other YAML via include."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "databricks bundle init [TEMPLATE_PATH]; without a template name it prompts with the default templates."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+  also: https://docs.databricks.com/aws/en/dev-tools/bundles/templates
+
+- claim: "Default templates: default-minimal, default-python (needs uv), default-scala, default-sql, dbt-sql, mlops-stacks, pydabs, with the short descriptions used on slide 12."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/templates
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Descriptions condensed."
+
+- claim: "Prompts and generated tree of the default templates are not documented."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/templates
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "UNVERIFIED: slides tell learners to read the prompts on screen."
+
+- claim: "Lifecycle: validate, deploy, run, destroy."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/work-tasks
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Default root_path is ~/.bundle/${bundle.name}/${bundle.target}."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "'Destroying a bundle permanently deletes a bundle's previously-deployed jobs, pipelines, and artifacts.'"
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "'databricks bundle run' runs a job, pipeline, app or script."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Variables: ${var.name}, defined under variables with default."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/variables
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Databricks Asset Bundles was renamed Declarative Automation Bundles (March 2026)."
+  url: https://docs.databricks.com/aws/en/release-notes/product/2026/march#databricks-asset-bundles-is-now-declarative-automation-bundles
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Lab: spark_python_task + serverless environments (environment_version '2') and run_as/permissions in prod mode are accepted by the CLI schema v1.14.0."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Schema check only. NOT executed against a workspace; Free Edition result UNVERIFIED. Docs latest CLI is newer than the installed v1.14.0: no schema mismatch found, but keys not tested on newer schema."
+
+- claim: "Tooling note: scripts/validate_bundles.py crashes on Python 3.15 re (schema pattern using a Go-style Unicode class); validated with a patched copy outside the repo."
+  url: (n/a)
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "UNVERIFIED. Not a docs claim. Reported in the PR as a follow-up for scripts/."
+
+# --- added by independent review 2026-12-22 ---
+- claim: "OAuth login: docs show plain 'databricks auth login --host <workspace-url>'; '--profile' appears with auth login only in the --use-device-code example (CLI 1.29.0+)."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "UNVERIFIED that plain 'auth login --profile' is documented; taught with a check-the-help note in theory."
+
+- claim: "Token storage: by default since CLI 1.0.0 U2M tokens go to OS-native secure storage; systems without it can fall back to plaintext."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Slides/theory said the token goes to secure storage; now 'by default, CLI 1.0.0+'."
+
+- claim: "Brew install: tap, trust, install databricks (quick install)."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/install
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Slide table omitted brew trust; added."
+
+- claim: "Development mode prefixes resources with [dev <short_name>]; production mode validates run_as and permissions; service principals recommended."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Covers the lab dev prefix and the prod target comments. The settings page does not explain mode."
+
+- claim: "Lab: spark_python_task python_file path relative to declaring file; environment_key required for Python script tasks on serverless; parameters; ${bundle.target}, ${workspace.current_user.userName}; --var=\"k=v\"; permissions keys level/group_name."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "also: variables, reference, run-as pages. environment_version '2' appears only in a doc example (not explained); that the 'users' group exists and that a job with no compute runs serverless: UNVERIFIED, not read on a page."
+  also: https://docs.databricks.com/aws/en/dev-tools/bundles/reference
+
+- claim: "SQL current_user() returns the user executing the statement."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/functions/current_user
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+
+- claim: "Limits page: one workspace and one metastore per account; no account console or account-level APIs."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Replaces the claim that Unity Catalog is 'not named'."

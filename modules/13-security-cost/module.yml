@@ -1,0 +1,43 @@
+# Module 13: Security and cost for data engineers.
+track: {en: "Operate", it: "Operate"}
+track_order: 3
+order: 13
+title: {en: "Security and cost: who may do what, and who pays", it: "Sicurezza e costi: chi può fare cosa, e chi paga"}
+summary:
+  en: "After this module you can restrict compute with a policy, tag usage, answer a cost question with billing system tables, and run jobs with a least-privilege identity."
+  it: "Dopo questo modulo sai limitare il compute con una policy, taggare l'uso, rispondere a una domanda di costo con le system table di billing e eseguire i job con un'identità a privilegi minimi."
+duration_min: 55
+level: intermediate
+prerequisites: ["02-unity-catalog", "09-dabs-101"]
+free_edition: partial     # UNVERIFIED: Free Edition pages do not mention policies, budgets, usage policies, system tables, service principals or secrets, and there is no account console. See sources.yml
+status: verified
+verified_on: 2026-12-22
+lab_tested: false
+
+mission:
+  en: "DataDevilAngel's cloud bill doubled after Sara's team grew, and nobody can say which job did it, who ran it, or whose password sits in a notebook."
+  it: "La bolletta cloud di DataDevilAngel è raddoppiata dopo che il team di Sara è cresciuto, e nessuno sa dire quale job sia stato, chi lo abbia lanciato, o di chi sia la password finita in un notebook."
+use_case:
+  en: "DataDevilAngel: a compute policy with a mandatory cost tag, a billing query per job, and a prod job that runs as a service principal."
+  it: "DataDevilAngel: una compute policy con un tag di costo obbligatorio, una query di billing per job e un job di prod che gira come service principal."
+outcomes:
+  en:
+    - "Explain what a compute policy controls and define one as a bundle resource"
+    - "Choose between serverless and classic compute for a job, using the criteria in the docs"
+    - "Answer 'what did this cost and who ran it' with system.billing.usage, handling correction rows"
+    - "Store a secret in a secret scope and explain why redaction is not a security boundary"
+    - "Set run_as and permissions in a bundle for least privilege"
+  it:
+    - "Spiegare cosa controlla una compute policy e definirne una come risorsa di bundle"
+    - "Scegliere tra serverless e classic per un job, con i criteri della documentazione"
+    - "Rispondere a 'quanto è costato e chi lo ha lanciato' con system.billing.usage, gestendo le righe di correzione"
+    - "Salvare un secret in uno secret scope e spiegare perché la redaction non è un confine di sicurezza"
+    - "Impostare run_as e permissions in un bundle per il minimo privilegio"
+skills: [cost, compute-policies, system-tables, secrets, service-principals, run-as]
+badge: {en: "Budget Guardian Angel", it: "Angelo Custode del Budget"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: ritorno
+book_order: 4
+book: {"en": "Book IV, The Return (rubedo): descend and share", "it": "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo

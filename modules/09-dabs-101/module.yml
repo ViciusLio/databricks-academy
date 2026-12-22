@@ -1,0 +1,42 @@
+# Module 09: DABs 101. Pilot module: its lab conventions are reused by the other modules.
+track: {en: "DABs", it: "DABs"}
+track_order: 2
+order: 9
+title: {en: "DABs 101: your first bundle", it: "DABs 101: il tuo primo bundle"}
+summary:
+  en: "After this module you can read a databricks.yml, deploy a small job to a dev and a prod target with variables, run it, and destroy it."
+  it: "Dopo questo modulo sai leggere un databricks.yml, fare il deploy di un piccolo job su un target dev e uno prod con le variabili, eseguirlo e distruggerlo."
+duration_min: 50
+level: beginner
+prerequisites: []
+free_edition: partial     # docs are silent on CLI/bundles for Free Edition (UNVERIFIED), see sources.yml; serverless job itself fits the documented limits
+status: verified
+verified_on: 2026-12-22
+lab_tested: false     # independent review 2026-12-22: lab NOT executed against a workspace (see REVIEW.md)
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "DataDevilAngel needs Sara's nightly orders job in a second workspace by Friday, but she built it by clicking and only Gigi, the old script, knows how it works."
+  it: "DataDevilAngel vuole il job notturno degli ordini di Sara in un secondo workspace entro venerdì, ma lei lo ha costruito cliccando e solo Gigi, il vecchio script, sa come funziona."
+use_case:
+  en: "DataDevilAngel: deploy a small orders-generator job to dev and prod from one Git folder."
+  it: "DataDevilAngel: deployare un piccolo job generatore di ordini su dev e prod da un'unica cartella Git."
+outcomes:
+  en:
+    - "Read a databricks.yml and name its main parts (bundle, include, variables, resources, targets)"
+    - "Deploy, run and destroy a job on a dev and a prod target with the Databricks CLI"
+    - "Explain what development and production mode change"
+    - "Parameterise a bundle with variables and explain which value wins"
+  it:
+    - "Leggere un databricks.yml e nominarne le parti principali (bundle, include, variables, resources, targets)"
+    - "Deployare, eseguire e distruggere un job su un target dev e uno prod con la Databricks CLI"
+    - "Spiegare cosa cambiano il development e il production mode"
+    - "Parametrizzare un bundle con le variabili e spiegare quale valore vince"
+skills: [bundles, cli, variables, deployment-modes]
+badge: {en: "Bundle Builder", it: "Costruttore di Bundle"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: ritorno
+book_order: 4
+book: {"en": "Book IV, The Return (rubedo): descend and share", "it": "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo

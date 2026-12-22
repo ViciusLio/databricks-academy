@@ -1,0 +1,30 @@
+# Module 00: Welcome & setup.
+track: {en: "Foundations", it: "Fondamenta"}
+track_order: 0
+order: 0
+title: {en: "Welcome & setup: workspace, CLI, profiles", it: "Benvenuto e setup: workspace, CLI, profili"}
+summary:
+  en: "After this module you can sign up for Free Edition, install the Databricks CLI, log in with OAuth using a named profile, and deploy and run a hello job from a bundle."
+  it: "Dopo questo modulo sai registrarti a Free Edition, installare la Databricks CLI, fare login con OAuth usando un profilo con nome, e fare deploy e run di un hello job da un bundle."
+duration_min: 45
+level: beginner
+prerequisites: []
+free_edition: partial     # UNVERIFIED: the Free Edition docs do not mention CLI or bundles (checked 2026-12-22). Serverless job fits the documented limits. Test before promising.
+status: draft
+verified_on: null
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission: {en: "Sara joins DataDevilAngel and must prove her setup works by deploying a hello job before lunch, without clicking through the UI.", it: "Sara entra in DataDevilAngel e deve dimostrare che il suo setup funziona facendo il deploy di un hello job prima di pranzo, senza cliccare nella UI."}
+use_case: {en: "DataDevilAngel: a new engineer's day one, from empty laptop to a first deployed job.", it: "DataDevilAngel: il primo giorno di una nuova engineer, dal laptop vuoto al primo job deployato."}
+outcomes:
+  en: ["Sign up for Free Edition and name its documented limits", "Install the Databricks CLI and check its version", "Log in with OAuth and a named profile", "Validate, deploy, run and destroy a hello job from a bundle"]
+  it: ["Registrarti a Free Edition e citarne i limiti documentati", "Installare la Databricks CLI e controllarne la versione", "Fare login con OAuth e un profilo con nome", "Fare validate, deploy, run e destroy di un hello job da un bundle"]
+skills: [cli, authentication, profiles, bundles]
+badge: {en: "Day-One Deployer", it: "Deployer del Primo Giorno"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: prologue
+book_order: 0
+book: {"en": "Prologue: the dark wood", "it": "Prologo: la selva oscura"}
+stage: prima materia

@@ -1,0 +1,152 @@
+# One entry per factual claim in slides/theory/lab. checked_on = date the page was read live (2026-12-22).
+- claim: "Lakeflow Jobs is workflow automation; concepts job, task, trigger; tasks+dependencies form a DAG; job properties trigger, parameters, notifications, Git."
+  url: https://docs.databricks.com/aws/en/jobs/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Full text read."
+- claim: "Limits on Jobs page: 2000 concurrent task runs/workspace, 12000 saved jobs, 1000 tasks per job, job parameters 10,000 chars with dynamic values."
+  url: https://docs.databricks.com/aws/en/jobs/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Verbatim in the Limitations section."
+- claim: "Task type list (notebook, Python script, wheel, SQL, pipeline, dbt, JAR, Spark Submit, Run Job, If/else, For each...) with Beta/Public Preview labels on some."
+  url: https://docs.databricks.com/aws/en/jobs/configure-task
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "First ~40k of 58k chars verbatim, rest via summary. Slides say 'check the page for the current list'."
+- claim: "Run if rule names: All succeeded, At least one succeeded, None failed, All done, At least one failed, All failed."
+  url: https://docs.databricks.com/aws/en/jobs/control-flow
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Verbatim."
+- claim: "Bundle enum values ALL_SUCCESS (default), AT_LEAST_ONE_SUCCESS, NONE_FAILED, ALL_DONE, AT_LEAST_ONE_FAILED, ALL_FAILED."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "From a model-extracted summary of the page, not verbatim. Also accepted by the CLI v1.14 schema. Reviewer: re-check."
+- claim: "condition_task keys left/op/right; ops EQUAL_TO, NOT_EQUAL, GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, LESS_THAN_OR_EQUAL; depends_on outcome 'true'/'false'; condition task does not support retries or notifications."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Example verbatim in substance; op names also match the CLI schema."
+- claim: "If/else operators and operands (task values, job parameters, dynamic values)."
+  url: https://docs.databricks.com/aws/en/jobs/control-flow
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Operator symbols verbatim; outcome labels not on this page."
+- claim: "For each: nested task, no nested For each, default concurrency 1, inputs from JSON array / task value / job parameter, {{input}} and {{input.<key>}}, downstream depends on For each task, limits 5,000 chars UI / 48 KB task values / 10,000 job parameters, fails if upstream input task disabled, cannot repair single iterations."
+  url: https://docs.databricks.com/aws/en/jobs/for-each
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page last updated Nov 13, 2026. Read via a fetch tool summary: reviewer re-open."
+- claim: "for_each_task bundle keys inputs, concurrency, task."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "From summary; also accepted by CLI v1.14 schema."
+- claim: "Task values: dbutils.jobs.taskValues.set, JSON only, under 48 KiB, reference {{tasks.<task_name>.values.<value_name>}} recommended over get."
+  url: https://docs.databricks.com/aws/en/jobs/task-values
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Summary-based; reviewer re-open. Lab does not use task values (not executed)."
+- claim: "Job parameter key characters, pushdown rule (job parameter wins), overrides on manual run/trigger/repair."
+  url: https://docs.databricks.com/aws/en/jobs/job-parameters
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Read live."
+- claim: "Dynamic value references list ({{job.id}}, {{job.run_id}}, {{job.parameters.x}}, {{job.start_time.iso_date}}, {{job.trigger.type}}, {{tasks.x.values.y}}); unknown syntax kept as literal text; date arithmetic Beta."
+  url: https://docs.databricks.com/aws/en/jobs/dynamic-value-references
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Read live."
+- claim: "Trigger types: scheduled, table update, file arrival, continuous, manual; model update and job completion Beta; up to 5 triggers per job; continuous cannot be combined; by default one active run; pause keeps current runs."
+  url: https://docs.databricks.com/aws/en/jobs/triggers
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page last updated Dec 16, 2026. Quartz cron only shown in an API example; cron syntax lives on /jobs/scheduled, NOT read."
+- claim: "Bundle schedule keys quartz_cron_expression, timezone_id, pause_status (PAUSED/UNPAUSED); job keys max_concurrent_runs, queue.enabled, timeout_seconds, email_notifications, parameters, run_as, environments."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Job section read partly via summary. Keys also accepted by CLI v1.14 schema (0 errors on merged lab config)."
+- claim: "Repair run: reruns unsuccessful tasks and dependents with current settings, from the beginning; graph must match; needs 2+ tasks; no single For each iteration; idempotency warning (overwrite/merge)."
+  url: https://docs.databricks.com/aws/en/jobs/repair-job-failures
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page last updated Dec 10, 2026. Number-of-repairs limit and cost: NOT ON PAGE, not claimed."
+- claim: "Notifications: events, email + system destinations (Slack, Teams, PagerDuty, webhooks), max 3 system destinations per event type, job-level not sent for retried failures, 'Succeeded with failures' counts as success."
+  url: https://docs.databricks.com/aws/en/jobs/notifications
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Read live."
+- claim: "Retry: most configurations do not retry by default; with Timeout and Retries the timeout applies to each retry."
+  url: https://docs.databricks.com/aws/en/jobs/configure-task
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "From the part of the page read via summary. Max retries number and interval unit: NOT ON PAGE."
+- claim: "Bundle keys max_retries and min_retry_interval_millis on a task."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Reviewer 2026-12-22: max_retries, min_retry_interval_millis and retry_on_timeout are listed verbatim on the job-task-types page (milliseconds; not retried on classic compute if max_retries unset)."
+- claim: "Serverless jobs: supported task types, requirements (Unity Catalog, standard access mode), explicit environment version recommended, performance-optimized default, standard mode 4 to 6 minutes start."
+  url: https://docs.databricks.com/aws/en/jobs/run-serverless-jobs
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Read live. Valid environment_version values: check the serverless docs; lab uses '2' like module 09 (not executed)."
+- claim: "run_as in a bundle takes one of user_name, service_principal_name, group_name; defaults to creator."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "From summary; reviewer re-open. Lab uses user_name in prod like module 09."
+- claim: "Production mode recommends a service principal as run_as; development mode pauses schedules and triggers."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "As in docs/FACTS.md section 3."
+- claim: "Bundle variables are deploy-time; use job parameters for run time."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/variables
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "As in docs/FACTS.md section 3."
+- claim: "bundle run supports --params; deploy/validate/destroy flags."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "--params existence from module 09 sources; exact key=value syntax for job parameters: NOT verified, check the page. Lab not executed."
+- claim: "Free Edition: serverless only, max 5 concurrent job tasks; CLI/bundles not mentioned."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "module.yml free_edition: partial because CLI/bundles support is UNVERIFIED."
+- claim: "Local schema check: merged lab config accepted by CLI v1.14.0 schema, 0 errors."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Installed CLI (1.14.0) is older than the docs' latest (FACTS: v1.32.0). scripts/validate_bundles.py (fixed on main) reports ok on the merged lab config. No schema mismatch found."
+- claim: "Removed from the module: concrete retry maximums, timeout units, repair count limits and any cost statements (not on the pages read)."
+  url: https://docs.databricks.com/aws/en/jobs/repair-job-failures
+  checked_on: 2026-12-22
+  status: removed
+  note: "Never taught as fact."
+
+- claim: "For each default concurrency: the For each page says 1, the bundle job-task-types page says that if not set all iterations may run in parallel."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Reviewer: pages disagree. Slides/theory now say set concurrency explicitly (the lab does)."
+- claim: "Queue off: runs from most trigger types are skipped; job completion triggers retain completions."
+  url: https://docs.databricks.com/aws/en/jobs/triggers
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Slide 14 said 'extra runs are skipped' without 'most trigger types'."
+- claim: "Job parameters 10,000 characters: only when tasks use dynamic values (Jobs page); for-each page states 10,000 for job parameter value."
+  url: https://docs.databricks.com/aws/en/jobs/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Reviewer: earlier note 'verbatim, flat limit' was imprecise."
+- claim: "UNVERIFIED: environment_version '2' valid; run_as key names, max_concurrent_runs, timeout_seconds, environments only read as page summary."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: unchecked
+  note: "Reviewer could not read these table rows verbatim. CLI schema accepts them."

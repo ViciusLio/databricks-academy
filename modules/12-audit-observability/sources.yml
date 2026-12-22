@@ -1,0 +1,121 @@
+# One entry per factual claim. checked_on = date the page was read live (2026-12-22).
+- claim: "Systems tables are free to use; you pay for the compute that queries them. Account admins read by default; others need USE CATALOG, USE SCHEMA, SELECT."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "system_by_principal views open to every account user, need DBR 19+ on ABAC-compatible compute."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Review: the page defines system views as <schema>_by_principal, every account user has access by default; DBR 19+ is stated on the billing page for billing_by_principal.usage."
+- claim: "Default retention 395 days for most tables; some indefinite; setting range 30 to 3650 days (st_retention)."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "retention-setting details from a summarised part of the page"
+- claim: "Labels: audit logs Public Preview; cost and attributed_cost Beta."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Page does not name which schemas are enabled by default, nor a REST endpoint; CLI group system-schemas exists with enable/disable/list METASTORE_ID SCHEMA_NAME, caller must be account admin or metastore admin."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/reference/system-schemas-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Which schemas are on by default: UNVERIFIED, not taught. Review: the CLI page example writes system.audit but the audit table is system.access.audit; slides now say run list and copy the exact schema name."
+- claim: "system.access.audit columns (event_time, event_date, user_identity, service_name, action_name, request_params, response, identity_metadata), workspace_id 0 for account events, filter on event_date, Public Preview, region limit, hidden request_params keys."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/audit-logs
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "action_name values and user_identity sub-fields NOT verified, not taught; lab SQL not executed"
+- claim: "system.billing.usage columns, usage_metadata fields, billing_origin_product, record_type ORIGINAL/RETRACTION/RESTATEMENT, ~12 hours latency, correction rows."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/billing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "billing_origin_product value DATA_QUALITY_MONITORING exists in the usage reference."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/billing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Jobs on shared all-purpose compute have approximate costs."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/billing
+  checked_on: 2026-12-22
+  status: removed
+  note: "Review 2026-12-22: the billing page has no such sentence (job_id is simply not populated for jobs on all-purpose compute). Removed from slides."
+- claim: "list_prices columns: price_start_time, price_end_time, sku_name, currency_code, pricing struct (default, promotional, effective_list)."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/pricing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "page last updated Feb 2025; other docs examples use pricing.default and pricing.effective_list.default"
+- claim: "table_lineage and column_lineage columns (incl. source_column_name, target_column_name, entity_type, statement_id), subset of events, 395 days rolling, lineage after 1 Sep 2024 kept in Catalog Explorer/API."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/lineage
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "system.lakeflow tables, SCD2 handling, immutable timelines, result_state only on ending row, formerly workflow."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/jobs
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Compute tables hold classic all-purpose, jobs and Lakeflow pipelines compute; no serverless or SQL warehouses (corrected in review: pipelines compute was missing)."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/compute
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "system.query.history covers SQL warehouses, serverless compute for notebooks/jobs and pipelines; statement_text redacted by default; default access account admins only."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/query-history
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Expectation actions warn/drop/fail with SQL and Python forms, supported dataset types, constraints limits, metrics shown for warn and drop only, AUTO CDC FROM SNAPSHOT not supported."
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Event log: event_log(<pipeline-id>), data quality in details:flow_progress.data_quality.expectations of flow_progress events; run-as user only by default; pipeline_events system table exists."
+  url: https://docs.databricks.com/aws/en/ldp/monitor-event-logs
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "exact query not executed; pipeline_events table not read in detail"
+- claim: "Pipeline monitoring UI: Tables tab, View data quality."
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Pipeline observability layers (jobs list, monitoring UI, event log, pipeline_events)."
+  url: https://docs.databricks.com/aws/en/ldp/observability
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Data quality monitoring: anomaly detection and data profiling (formerly Lakehouse Monitoring); serverless; billed under DATA_QUALITY_MONITORING."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-quality-monitoring/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "subpages not read: setup and output location UNVERIFIED, not taught"
+- claim: "Job notifications: events, destinations, retries not notified at job level, max 3 system destinations."
+  url: https://docs.databricks.com/aws/en/jobs/notifications
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Job run monitoring: run history kept 60 days, status values, expected completion time warning."
+  url: https://docs.databricks.com/aws/en/jobs/monitor
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "SQL alerts: query on schedule, states OK/TRIGGERED/ERROR, can run as job task, own their query."
+  url: https://docs.databricks.com/aws/en/sql/user/alerts/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "bundle resource 'alerts' not confirmed on this page, not taught"
+- claim: "Free Edition pages do not mention system tables, system catalog, audit logs or Unity Catalog; serverless-only; no account console."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Free Edition x system tables: UNVERIFIED"
+- claim: "Pipeline resource and job pipeline_task / email_notifications keys in the lab bundle."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Review: catalog, schema, serverless, libraries read on the resources page; libraries.file.path, job email_notifications.on_failure and pipeline_task.pipeline_id confirmed only via model summaries of long pages. UNVERIFIED verbatim, not executed."

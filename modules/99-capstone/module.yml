@@ -1,0 +1,43 @@
+# Module 99: Capstone, the Great Work. The final project of the Academy: reuse the patterns of modules 00-15.
+track: {en: "Hero", it: "Hero"}
+track_order: 4
+order: 99
+title: {en: "The Great Work: your end-to-end data product", it: "La Grande Opera: il tuo data product end to end"}
+summary:
+  en: "After this module you can deliver one bundle that lands files, builds bronze, silver and gold with expectations, orchestrates it, serves it, deploys it with CI, watches it, and explains it to a colleague."
+  it: "Dopo questo modulo sai consegnare un unico bundle che fa atterrare file, costruisce bronze, silver e gold con le expectations, lo orchestra, lo serve, lo deploya con la CI, lo tiene d'occhio e lo spiega a un collega."
+duration_min: 180
+level: advanced
+prerequisites: ["00-welcome", "01-platform", "02-unity-catalog", "03-delta", "04-ingestion", "05-pipelines", "06-medallion", "07-orchestration", "08-transformations", "09-dabs-101", "10-dabs-advanced", "11-cicd", "12-audit-observability", "13-security-cost", "14-genie-aibi", "15-sharing"]
+free_edition: partial      # UNVERIFIED for CLI and bundles (the docs are silent), see sources.yml; serverless, dashboards and Genie are named on the Free Edition page
+status: draft
+verified_on: null
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "DataDevilAngel wants the orders data product in production, watched and documented, and Sara must deliver it alone, then teach a colleague to run it."
+  it: "DataDevilAngel vuole il data product degli ordini in produzione, sorvegliato e documentato, e Sara deve consegnarlo da sola, poi insegnare a un collega a farlo girare."
+use_case:
+  en: "DataDevilAngel: one bundle from synthetic order files to gold tables, a metric view and a CI workflow template, for dev and prod."
+  it: "DataDevilAngel: un bundle dai file sintetici di ordini alle tabelle gold, a una metric view e a un template di workflow CI, per dev e prod."
+outcomes:
+  en:
+    - "Assemble an end-to-end data product as one bundle with a dev and a prod target"
+    - "Combine ingestion, a pipeline with expectations, a job and a metric view by reusing the patterns of the earlier modules"
+    - "Wire a CI workflow template that validates on pull requests and deploys from main"
+    - "Watch the product with audit, failed-run and cost queries"
+    - "Document the product and teach it to a colleague"
+  it:
+    - "Assemblare un data product end to end come un unico bundle con un target dev e uno prod"
+    - "Combinare ingestion, una pipeline con expectations, un job e una metric view riusando i pattern dei moduli precedenti"
+    - "Collegare un template di workflow CI che valida sulle pull request e fa il deploy da main"
+    - "Sorvegliare il prodotto con query di audit, di run falliti e di costo"
+    - "Documentare il prodotto e insegnarlo a un collega"
+skills: [capstone, bundles, pipelines, jobs, ci-cd, observability, teaching]
+badge: {en: "Magnum Opus", it: "Magnum Opus"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: ritorno
+book_order: 4
+book: {"en": "Book IV, The Return (rubedo): descend and share", "it": "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo

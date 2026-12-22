@@ -1,0 +1,300 @@
+- claim: Medallion architecture = a series of data layers that denote the quality of data in the lakehouse; bronze (raw), silver (validated), gold (enriched).
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: It is a data design pattern that incrementally and progressively improves structure and quality (Bronze > Silver > Gold); also called multi-hop.
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Following the medallion architecture is a recommended best practice but not a requirement.
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Docs table: bronze = raw data ingestion (users: data engineers, data operations, compliance and audit); silver = cleaning and validation (data engineers, analysts, data scientists); gold = dimensional
+    modeling and aggregation (business analysts, BI, data scientists/ML, executives, operational teams).'
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Docs example: each layer is a different schema of one catalog (ops.bronze, ops.silver, ops.gold).'
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Naming in the lab (bronze_/silver_/gold_ prefixes in one schema) is OUR design choice, not a docs rule.
+- claim: Bronze keeps the raw state of the source, is appended incrementally, is meant for workloads that enrich silver (not analysts), is the single source of truth and enables reprocessing and auditing.
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Bronze: minimal validation; store most fields as string, VARIANT or binary to survive schema changes; add metadata columns such as _metadata.file_name.'
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Databricks does not recommend writing to silver tables directly from ingestion (schema changes and corrupt records cause failures).
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Silver reads from bronze as streaming reads when sources are append-only; batch reads are for small datasets.
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Silver always includes at least one validated, non-aggregated representation of each record; aggregates typically live in gold.
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Silver operations listed: schema enforcement, nulls, deduplication, late and out-of-order data, quality checks, schema evolution, type casting, joins.'
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Data modeling often starts in silver (VARIANT, JSON strings, structs/maps/arrays, flatten or normalize).
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Gold is modeled with a dimensional model (relationships, measures); some customers create several gold layers (HR, finance, IT).
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Gold example: a materialized view weekly_bookings pre-aggregates frequently used results.'
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Doc example uses samples.wanderbricks.bookings; the lab uses its own synthetic data.
+- claim: Gold is optimized for query and dashboard performance; large amounts of history are typically accessed in silver, not materialized in gold.
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Ingestion frequency trades cost against latency: continuous = higher cost, lower latency; triggered = lower cost, higher latency.'
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: AUTO CDC APIs replace APPLY CHANGES and have the same syntax; APPLY CHANGES still works but AUTO CDC is recommended.
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: FACTS section 7 lists the same.
+- claim: AUTO CDC is for sources with a CDC feed; AUTO CDC FROM SNAPSHOT is for sources that only give snapshots; both in SQL and Python pipeline interfaces.
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: SCD Type 1 updates records directly (no history); SCD Type 2 keeps history; bitemporal is supported by AUTO CDC only.
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Bitemporal is mentioned, not taught, in this module.
+- claim: CDC APIs need serverless pipelines or the Pro or Advanced editions.
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'SQL shape of an AUTO CDC flow: CREATE FLOW <name> AS AUTO CDC INTO <target> FROM STREAM(<source>) KEYS (...) APPLY AS DELETE WHEN ... SEQUENCE BY ... COLUMNS * EXCEPT (...) STORED AS SCD TYPE
+    1|2.'
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Lab SQL copies the shape of the docs example. Not executed.
+- claim: SCD Type 2 adds __START_AT and __END_AT; the current version has __END_AT = NULL. The docs' example target keeps sequence values in these columns.
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Out-of-order handling: in the SCD1 example the late updates (sequence 5) are dropped because sequence 6 was already applied.'
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: The lab batch 2 reproduces this with the stale 'shipped' update of order 9.
+- claim: 'AUTO CDC limitations: sequencing column must be sortable, NULL sequencing values not supported; NOT NULL columns of the target become nullable unless in a PRIMARY KEY; expectations are evaluated
+    on the resulting target row, not on the incoming change record.'
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Reason why the lab checks quality BEFORE the AUTO CDC flow.
+- claim: 'Sequencing on several columns: use a STRUCT (SEQUENCE BY STRUCT(a, b)).'
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Mentioned in theory only.
+- claim: SCD Type 1 fits when you only need current state, want downstream materialized views to refresh incrementally, or need stable surrogate keys; SCD Type 2 fits auditability, point-in-time reporting,
+    trend analysis.
+  url: https://docs.databricks.com/aws/en/ldp/what-is-change-data-capture
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: CDC records carry an operation and a sequence number so late or out-of-order arrivals are applied correctly; one distinct update per key at each sequencing value.
+  url: https://docs.databricks.com/aws/en/ldp/what-is-change-data-capture
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Consequence for the lab: no two events of the same key share a seq.'
+- claim: Historically teams used custom MERGE INTO logic for CDC, described as complex and error-prone.
+  url: https://docs.databricks.com/aws/en/ldp/what-is-change-data-capture
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: AUTO CDC FROM SNAPSHOT compares consecutive snapshots to derive changes; snapshots must be processed in ascending version order.
+  url: https://docs.databricks.com/aws/en/ldp/what-is-change-data-capture
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Not used in the lab (the feed has an operation column).
+- claim: 'Expectation actions: warn (default, keep rows), drop (EXPECT ... ON VIOLATION DROP ROW), fail (ON VIOLATION FAIL UPDATE).'
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Expectation constraints cannot contain custom Python functions, external service calls or subqueries referencing other tables.
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Metrics for warn and drop are shown in the pipeline UI (Tables tab, data quality); fail records no metrics.
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Expectations are supported on streaming tables, materialized views and temporary views only.
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Quarantine pattern: combine expectations with private tables and views to separate valid and invalid records.'
+  url: https://docs.databricks.com/aws/en/ldp/expectation-patterns
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Lab uses a simpler inverse-filter table; the doc pattern uses expectations on a private table. Both keep the bad rows.
+- claim: 'In a pipeline SQL file: CREATE OR REFRESH STREAMING TABLE t AS SELECT * FROM STREAM read_files(''<volume path>'', format => ''json'').'
+  url: https://docs.databricks.com/aws/en/ldp/load
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: read_files in a streaming table needs the STREAM keyword and uses Auto Loader; the schema option takes a DDL string; a rescued data column is on by default; _metadata is not in SELECT * and must
+    be selected explicitly.
+  url: https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Lab passes the path through a named parameter and sets schema => ''...'' inside STREAM read_files: each part is documented, the combination is NOT executed.'
+- claim: Databricks recommends streaming tables for most ingestion use cases and Auto Loader for files in cloud storage or a UC volume; land files in a UC volume rather than an ungoverned path.
+  url: https://docs.databricks.com/aws/en/ldp/load
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: CREATE OR REFRESH MATERIALIZED VIEW name AS query is the pipeline SQL syntax; CREATE OR REFRESH STREAMING TABLE with FLOW AUTO CDC / AS query for streaming tables.
+  url: https://docs.databricks.com/aws/en/ldp/developer/ldp-sql-ref-create-materialized-view
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Pipeline parameters: SQL source only, values are strings, referenced with a colon prefix (:name); defined under parameters: of the pipeline in a bundle.'
+  url: https://docs.databricks.com/aws/en/ldp/parameters
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Docs show parameters in table position (FROM :cat.sales.t) and in WHERE; as the path argument of read_files it is not shown: UNVERIFIED in combination.'
+- claim: try_cast(expr AS type) returns NULL instead of an error when the cast is supported but the value is invalid.
+  url: https://docs.databricks.com/aws/en/sql/language-manual/functions/try_cast
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Pipelines publish to the catalog and schema set on the pipeline; source code can use fully qualified names to write to other schemas and catalogs.
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Key 'catalog' and 'schema' of the pipeline resource.
+- claim: 'Bundle pipeline resource keys used: name, catalog, schema, serverless, libraries (glob: include), parameters.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Local CLI v1.14.0 JSON schema accepted all of them.
+- claim: Bundle schema resource (catalog_name, name, comment) and volume resource (catalog_name, schema_name, name, volume_type, comment). Volumes are NOT prefixed in development mode.
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'The docs say nothing about a dev prefix for schemas: the lab README tells the learner to check.'
+- claim: 'A job pipeline_task refreshes a pipeline (pipeline_id: ${resources.pipelines.<key>.id}).'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Shown in the docs' synced-table example; used the same way in the lab.
+- claim: databricks bundle run runs a job or pipeline; job parameters are passed with --params key=value.
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Dynamic value reference {{job.parameters.<name>}} injects a job parameter into a task parameter.
+  url: https://docs.databricks.com/aws/en/jobs/dynamic-value-references
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Serverless pipelines: recommended for new pipelines; need Unity Catalog and the ADVANCED edition.'
+  url: https://docs.databricks.com/aws/en/ldp/serverless
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Volumes expose POSIX-style paths (/Volumes/<catalog>/<schema>/<volume>/...) and the Python os module can write there.
+  url: https://docs.databricks.com/aws/en/volumes/volume-files
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Docs tutorial for a pipeline bundle requires Databricks CLI 0.283.0 or above (local CLI of the author is older: v1.14.0).'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/pipelines-tutorial
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Schema check done on 1.14.0 only.
+- claim: 'Free Edition: serverless only, Lakeflow pipelines limited to one active pipeline per pipeline type, jobs max 5 concurrent tasks. CLI and bundles are not mentioned on the Free Edition pages.'
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'module.yml free_edition: partial, CLI/bundles part UNVERIFIED.'
+- claim: Expectation fail in a continuous pipeline stops the flow, dependent flows and the pipeline; in a triggered pipeline one failing flow does not fail parallel flows; split validation into a separate
+    pipeline for more control.
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Changing a pipeline's default catalog or schema without fully qualified names creates the tables in the new place on the next run and marks the old ones inactive.
+  url: https://docs.databricks.com/aws/en/ldp/unity-catalog
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Filtering a parameterized pipeline on both sides of a date range invalidates incremental processing of materialized views and triggers a full refresh at each update.
+  url: https://docs.databricks.com/aws/en/ldp/parameters
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'scripts/validate_bundles.py crashes on Python 3.15.1 while validating this bundle: the CLI v1.14.0 JSON schema contains Go-style \p{L} / \p{N} regex classes that Python''s re rejects (re.PatternError:
+    bad escape \p).'
+  url: https://github.com/databricks/cli/releases
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Tooling finding, shared script not touched. Workaround used: same schema with \p{L} -> [A-Za-z] and \p{N} -> [0-9]; databricks.yml and the merged databricks.yml + resources/medallion.yml gave 0
+    errors. Not a schema mismatch.'
+- claim: 'Schema mismatches vs the docs: none found for the keys used. The local CLI (v1.14.0) schema accepted schemas, volumes, pipelines (catalog, schema, serverless, libraries.glob, parameters), jobs
+    (parameters, pipeline_task, environments). Docs keys added after 1.14.0 are not used.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: bundle validate was NOT run (no workspace). The lab was not executed.
+- claim: 'UNVERIFIED, not taught as fact: whether the Free Edition can run the CLI, bundles and this pipeline; whether read_files(:param, ...) with schema => works inside STREAM in a pipeline; whether the
+    dev-mode prefix applies to the schema resource.'
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: '2026-12-22'
+  status: unchecked
+  note: 'Listed in the PR body. Run the lab once on a real workspace before setting status: verified.'
+- claim: 'Independent review 2026-12-22: pipeline SQL has CREATE TEMPORARY VIEW (batch examples only); a TEMPORARY VIEW over STREAM(bronze) used as AUTO CDC source (lab customers_typed) is not shown in SQL on the page'
+  url: https://docs.databricks.com/aws/en/ldp/developer/ldp-sql-ref-create-temporary-view
+  checked_on: '2026-12-22'
+  status: unchecked
+  note: UNVERIFIED. The CDC page shows the Python equivalent (temporary_view over readStream). Lab only, not taught on slides as fact.
+- claim: 'Independent review 2026-12-22: pipeline parameters in SQL: colon prefix in table, WHERE and (via IDENTIFIER()) identifier positions; a parameter as the read_files path is not shown'
+  url: https://docs.databricks.com/aws/en/ldp/parameters
+  checked_on: '2026-12-22'
+  status: unchecked
+  note: UNVERIFIED in combination; now flagged in the slide 3 speaker note (EN and IT).

@@ -1,0 +1,22 @@
+resources:
+  jobs:
+    hello_job:
+      name: academy_hello_job
+      tasks:
+        - task_key: hello
+          spark_python_task:
+            python_file: ../src/hello.py
+            parameters:
+              - --greeting
+              - ${var.greeting}
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --target
+              - ${bundle.target}
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"

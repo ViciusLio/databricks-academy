@@ -1,0 +1,36 @@
+# Lab bundle for module 14 (Genie & AI/BI). Synthetic data only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI.
+# The job builds the gold tables and a metric view. The dashboard and the Genie resource files are added in the lab
+# steps with `databricks bundle generate`, and land in resources/ (picked up by the include below).
+bundle:
+  name: genie_aibi_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the lab schema (must already exist).
+    default: main
+  schema:
+    description: Schema created by the job for the gold tables and the metric view.
+    default: genie_lab_dev
+
+# Top-level permissions: accepted by older and newer CLI schemas (see module 09).
+permissions:
+  - level: CAN_VIEW
+    group_name: users
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: genie_lab_dev
+
+  prod:
+    mode: production
+    variables:
+      schema: genie_lab_prod
+    run_as:
+      user_name: ${workspace.current_user.userName}

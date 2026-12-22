@@ -1,0 +1,30 @@
+# Module 02: Unity Catalog and governance.
+track: {en: "Foundations", it: "Fondamenta"}
+track_order: 1
+order: 2
+title: {en: "Unity Catalog and governance", it: "Unity Catalog e governance"}
+summary:
+  en: "After this module you can explain the metastore, catalog, schema, table and volume model, grant least-privilege access, define a schema, a volume and grants as bundle resources, and protect a column with a mask."
+  it: "Dopo questo modulo sai spiegare il modello metastore, catalog, schema, tabella e volume, dare accessi con il minimo privilegio, definire schema, volume e grant come risorse di un bundle e proteggere una colonna con una mask."
+duration_min: 55
+level: beginner
+prerequisites: ["01-platform"]
+free_edition: partial     # UNVERIFIED: the Free Edition pages do not name Unity Catalog, grants, masks or bundles (only "one metastore per account"). Test before promising. See sources.yml.
+status: verified
+verified_on: 2026-12-22
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission: {en: "DataDevilAngel has grown: analysts keep private copies of tables, nobody knows who can read customer emails, and an auditor wants to know where a revenue number comes from. Sara has to fix it before Friday.", it: "DataDevilAngel è cresciuta: gli analisti tengono copie private delle tabelle, nessuno sa chi legge le email dei clienti e un auditor vuole sapere da dove arriva un numero di fatturato. Sara deve sistemare tutto prima di venerdì."}
+use_case: {en: "DataDevilAngel: one governed schema with a volume for raw files, group-based grants, and a masked customer email column.", it: "DataDevilAngel: uno schema governato con un volume per i file grezzi, grant a gruppi e una colonna email dei clienti mascherata."}
+outcomes:
+  en: ["Explain the metastore, catalog, schema, table and volume model", "Grant least-privilege access with GRANT and read ownership", "Define a schema, a volume and grants as bundle resources", "Protect a column with a mask and find its lineage"]
+  it: ["Spiegare il modello metastore, catalog, schema, tabella e volume", "Dare accessi con il minimo privilegio con GRANT e leggere l'ownership", "Definire schema, volume e grant come risorse di un bundle", "Proteggere una colonna con una mask e trovarne il lineage"]
+skills: [unity-catalog, governance, grants, column-masks, lineage, bundles]
+badge: {en: "Governance Guardian", it: "Guardiano della Governance"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: prologue
+book_order: 0
+book: {"en": "Prologue: the dark wood", "it": "Prologo: la selva oscura"}
+stage: prima materia

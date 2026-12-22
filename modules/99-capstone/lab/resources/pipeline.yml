@@ -1,0 +1,14 @@
+resources:
+  # Modules 05 and 06: bronze, silver and gold are SQL files with expectations, AUTO CDC and materialized views.
+  pipelines:
+    great_work_pipeline:
+      name: great_work_orders
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.great_work.name}
+      serverless: true
+      libraries:
+        - glob:
+            include: ../src/transformations/**
+      parameters:
+        orders_path: /Volumes/${var.catalog}/${resources.schemas.great_work.name}/landing/orders/
+        customers_path: /Volumes/${var.catalog}/${resources.schemas.great_work.name}/landing/customers/

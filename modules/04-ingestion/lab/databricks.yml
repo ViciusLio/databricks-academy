@@ -1,0 +1,39 @@
+# Lab bundle for module 04 (Ingestion). Synthetic data only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI.
+bundle:
+  name: ingestion_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the lab schema (must already exist).
+    default: main
+  schema:
+    description: Schema created by the job (landing volume and bronze table live here).
+    default: ingestion_dev
+  batch:
+    description: Which synthetic batch to land (1, 2 or 3). Batch 2 adds a column, batch 3 adds another.
+    default: "1"
+  evolution_mode:
+    description: Auto Loader cloudFiles.schemaEvolutionMode (addNewColumns, rescue, failOnNewColumns or none).
+    default: addNewColumns
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: ingestion_dev
+
+  prod:
+    mode: production
+    variables:
+      schema: ingestion_prod
+    # Production mode validates that run_as and permissions are set (same convention as module 09).
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - level: CAN_VIEW
+        group_name: users

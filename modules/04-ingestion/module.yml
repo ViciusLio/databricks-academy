@@ -1,0 +1,34 @@
+# Module 04: Ingestion and connectors.
+track: {en: "Build", it: "Build"}
+track_order: 1
+order: 4
+title: {en: "Ingestion and connectors", it: "Ingestion e connettori"}
+summary:
+  en: "After this module you can pick the right ingestion tool (Auto Loader, COPY INTO, streaming tables, Lakeflow Connect, federation), and land files from a volume into a bronze table with Auto Loader, handling new columns and bad data."
+  it: "Dopo questo modulo sai scegliere lo strumento di ingestion giusto (Auto Loader, COPY INTO, streaming table, Lakeflow Connect, federation) e caricare file da un volume in una tabella bronze con Auto Loader, gestendo colonne nuove e dati sporchi."
+duration_min: 55
+level: intermediate
+prerequisites: ["02-unity-catalog"]
+free_edition: partial     # UNVERIFIED: Free Edition pages do not mention Auto Loader, volumes, Kafka or SFTP; they only exclude CDC database connectors of Lakeflow Connect. See sources.yml.
+status: verified
+verified_on: 2026-12-22
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "Sara at DataDevilAngel must load partner order files every night without reprocessing them, and survive the day a column is renamed."
+  it: "Sara a DataDevilAngel deve caricare ogni notte i file ordini del partner senza rielaborarli, e sopravvivere al giorno in cui una colonna viene rinominata."
+use_case:
+  en: "DataDevilAngel: synthetic order files land in a Unity Catalog volume and are ingested incrementally into a bronze table."
+  it: "DataDevilAngel: file ordini sintetici arrivano in un volume Unity Catalog e vengono caricati in modo incrementale in una tabella bronze."
+outcomes:
+  en: ["Choose between Auto Loader, COPY INTO, streaming tables, Lakeflow Connect and federation", "Ingest files from a volume into a bronze table with Auto Loader", "Choose a schema evolution mode and explain what each one does", "Find and read data that did not fit the schema in _rescued_data"]
+  it: ["Scegliere tra Auto Loader, COPY INTO, streaming table, Lakeflow Connect e federation", "Caricare file da un volume in una tabella bronze con Auto Loader", "Scegliere una modalità di schema evolution e spiegare cosa fa ciascuna", "Trovare e leggere in _rescued_data i dati che non entrano nello schema"]
+skills: [ingestion, auto-loader, schema-evolution, unity-catalog-volumes]
+badge: {en: "Ingestion Wrangler", it: "Domatore di Ingestion"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: inferno
+book_order: 1
+book: {"en": "Book I, Inferno (nigredo): the raw", "it": "Libro I, Inferno (nigredo): il grezzo"}
+stage: nigredo

@@ -1,0 +1,34 @@
+# Module 06: Medallion in practice.
+track: {en: "Build", it: "Costruire"}
+track_order: 1
+order: 6
+title: {en: "Medallion in practice: bronze, silver, gold", it: "Medallion in pratica: bronze, silver, gold"}
+summary:
+  en: "After this module you can design bronze, silver and gold layers for a real feed, apply changes with AUTO CDC (SCD Type 1 and 2), model a small gold star, and spot the common anti-patterns."
+  it: "Dopo questo modulo sai progettare i livelli bronze, silver e gold per un flusso reale, applicare le modifiche con AUTO CDC (SCD Type 1 e 2), modellare una piccola gold a stella e riconoscere gli anti-pattern più comuni."
+duration_min: 55
+level: intermediate
+prerequisites: ["02-unity-catalog", "03-delta", "05-pipelines"]
+free_edition: partial     # UNVERIFIED: Free Edition docs list Lakeflow pipelines (1 active per type) and serverless, but say nothing about CLI/bundles. See sources.yml.
+status: draft
+verified_on: null
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "Sara's revenue dashboard changes overnight because cancelled orders, deleted rows and bad quantities leak in from raw files. She builds bronze, silver and gold to stop it."
+  it: "La dashboard del fatturato di Sara cambia nella notte perché ordini annullati, righe cancellate e quantità sbagliate arrivano dai file grezzi. Costruisce bronze, silver e gold per fermarlo."
+use_case:
+  en: "DataDevilAngel: a synthetic orders feed with updates, deletes, late events and bad rows, taken from raw JSON files to dashboard-ready gold tables."
+  it: "DataDevilAngel: un flusso sintetico di ordini con aggiornamenti, cancellazioni, eventi in ritardo e righe sbagliate, portato dai file JSON grezzi a tabelle gold pronte per la dashboard."
+outcomes:
+  en: ["Design bronze, silver and gold layers and say who reads each one", "Apply a change feed with AUTO CDC as SCD Type 1 and Type 2", "Quarantine bad rows with expectations instead of losing them", "Model a small gold star with materialized views", "Spot the common medallion anti-patterns"]
+  it: ["Progettare i livelli bronze, silver e gold e dire chi legge ciascuno", "Applicare un change feed con AUTO CDC come SCD Type 1 e Type 2", "Mettere in quarantena le righe sbagliate con le expectation invece di perderle", "Modellare una piccola gold a stella con le materialized view", "Riconoscere gli anti-pattern più comuni del medallion"]
+skills: [medallion, auto-cdc, scd, expectations, data-modeling]
+badge: {en: "Medallion Maker", it: "Maestro del Medallion"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: paradiso
+book_order: 3
+book: {"en": "Book III, Paradiso (citrinitas): the gold", "it": "Libro III, Paradiso (citrinitas): l'oro"}
+stage: citrinitas

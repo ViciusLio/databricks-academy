@@ -1,0 +1,118 @@
+# One entry per factual claim. checked_on = date the page was read live (via fetch tool).
+- claim: Product renamed DLT -> Lakeflow Declarative Pipelines -> Lakeflow Spark Declarative Pipelines; landing page title 'Spark Declarative Pipelines on Lakeflow'
+  url: https://docs.databricks.com/aws/en/release-notes/product/2025/november
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: From FACTS (reviewed); DLT -> Lakeflow step OK (summary)
+- claim: 'Python reference: dlt module replaced by pyspark.pipelines (imported as dp); dlt may still be used; DLT-to-SDP syntax mapping'
+  url: https://docs.databricks.com/aws/en/ldp/developer/python-ref
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Page lists @dp.expect(...) and dp.expect(...) inconsistently; slides copy the examples from the expectations page
+- claim: 'Concepts: pipeline, streaming table, materialized view, view (temporary_view), flow, sink definitions and when to use'
+  url: https://docs.databricks.com/aws/en/ldp/concepts
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Read via fetch tool; paraphrased
+- claim: SQL syntax CREATE [OR REFRESH] [PRIVATE] STREAMING TABLE with STREAM read_files; query must be streaming; ALTER TABLE disallowed
+  url: https://docs.databricks.com/aws/en/ldp/developer/ldp-sql-ref-create-streaming-table
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: SQL syntax CREATE [OR REFRESH] [PRIVATE] MATERIALIZED VIEW ... AS query
+  url: https://docs.databricks.com/aws/en/ldp/developer/ldp-sql-ref-create-materialized-view
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'SQL statement list: AUTO CDC INTO, CREATE FLOW, CREATE MATERIALIZED VIEW, CREATE STREAMING TABLE, CREATE TEMPORARY VIEW'
+  url: https://docs.databricks.com/aws/en/ldp/developer/sql-ref
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Names only; syntax pages read separately
+- claim: Python dataset functions must return a DataFrame; collect/count/toPandas/save/saveAsTable/start/toTable not to be called inside
+  url: https://docs.databricks.com/aws/en/ldp/developer/python-ref
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Python Auto Loader streaming table, append_flow, materialized_view decorator examples; mixed Python/SQL files in one pipeline
+  url: https://docs.databricks.com/aws/en/ldp/tutorial-pipelines
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Python reference sub-pages for table and materialized_view returned 404; decorator parameter lists NOT taught
+- claim: 'Expectations: warn/drop/fail actions with SQL and Python forms, _all variants (Python only), constraint limits, supported dataset types, metrics location, fail records no metrics'
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Event log query details page not read
+- claim: AUTO CDC replaces APPLY CHANGES, same syntax; SQL and Python examples; SCD 1 vs 2 with __START_AT/__END_AT; NULL sequence unsupported; serverless or Pro/Advanced required
+  url: https://docs.databricks.com/aws/en/ldp/cdc
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Full create_auto_cdc_flow signature and full SQL grammar reference not read: only the page examples are used'
+- claim: Triggered (default) vs continuous; docs recommend running continuous pipelines with a continuous job rather than the pipeline's own continuous mode (not 'for production' in general)
+  url: https://docs.databricks.com/aws/en/ldp/concepts/pipeline-mode
+  checked_on: '2026-12-22'
+  status: corrected
+  note: 'Reviewed 2026-12-22: earlier wording said a continuous job is recommended for production; the page says continuous job over built-in continuous mode.'
+- claim: Fast-start behaviour for UI/editor runs, automatic retry for Jobs/API runs; refresh vs full refresh vs reset checkpoints; pipelines.reset.allowed
+  url: https://docs.databricks.com/aws/en/ldp/updates
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: The docs do not define a 'development mode' setting for pipelines on this page; slides describe the documented behaviour by trigger origin
+- claim: 'Bundle target mode development marks pipelines development: true; production validates development: false'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'Bundle pipeline resource keys: name, catalog, schema, target (legacy), serverless, libraries, configuration, channel, edition, run_as'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'development and continuous appear only in an example, not in the key table: lab does not use them. libraries sub-keys (file/notebook/glob) read via summary; lab uses file.path and validates against
+    the CLI schema'
+- claim: Serverless pipelines require Unity Catalog and ADVANCED edition; recommended for new pipelines
+  url: https://docs.databricks.com/aws/en/ldp/serverless
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: Configuration keys read with spark.conf.get in Python and ${key} in SQL
+  url: https://docs.databricks.com/aws/en/ldp/parameters
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Read via fetch tool summary
+- claim: Pipeline tutorial for bundles; bundle validate/deploy; pipelines run
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/pipelines-tutorial
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: databricks bundle run [flags] [KEY]; pipeline flags --refresh-all, --full-refresh-all (and --refresh, --full-refresh, --validate-only)
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: '2026-12-22'
+  status: corrected
+  note: 'Flag list from a summary of the page: slide notes tell learners to confirm with ''databricks bundle run --help''. Installed CLI v1.14.0 is older than docs (v1.32.0 in FACTS)'
+- claim: 'Free Edition: serverless only; ''One active pipeline per pipeline type'''
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: ''
+- claim: 'UNVERIFIED: CLI and bundles work on Free Edition (docs silent). Module marked free_edition: partial'
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition
+  checked_on: '2026-12-22'
+  status: unchecked
+  note: Absence of evidence; test before promising
+- claim: 'Schema mismatch: with CLI v1.14.0 ''databricks bundle schema'', target-level ''permissions'' ([level: CAN_VIEW, group_name: users], same shape as module 09) is rejected by a local jsonschema check;
+    without it the bundle validates. Docs CLI is newer (v1.32.0)'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: '2026-12-22'
+  status: unchecked
+  note: 'Kept the key to stay aligned with module 09. Also scripts/validate_bundles.py crashes on this machine (Python 3.15: schema regex with \\p{L}); checked with a copy that drops those patterns'
+- claim: 'Independent review 2026-12-22: full refresh can drop records whose source files are gone (replaces the earlier "our reading" note)'
+  url: https://docs.databricks.com/aws/en/ldp/updates
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: 'Page: "can result in dropped records if input data is no longer available"; table row Files in object storage: data files no longer present are dropped from the target table.'
+- claim: 'Independent review 2026-12-22: Auto Loader adds _rescued_data when it infers the schema (lab SQL excludes it from the AUTO CDC target)'
+  url: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
+  checked_on: '2026-12-22'
+  status: confirmed
+  note: Lab not executed.

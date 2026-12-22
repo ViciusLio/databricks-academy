@@ -1,0 +1,151 @@
+# One entry per factual claim in slides/theory/lab. checked_on = date the page was read live.
+- claim: "Bundles are 'formerly known as Databricks Asset Bundles'; a bundle is an end-to-end project definition; CLI v0.218.0 or above."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "A bundle has one and only one databricks.yml at the project root."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "bundle.name is required; top-level keys: bundle, include, scripts, sync, artifacts, variables, workspace, permissions, resources, targets (run_as also listed)."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Settings page spec read; run_as shown at top level too."
+- claim: "include is a list of paths/globs of more YAML files."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Example uses '*.yml'. The lab uses resources/*.yml (same form)."
+- claim: "Only one target may be default: true; targets accept mode, default, workspace, variables, resources, presets, run_as, permissions."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "presets are set under a target (settings page), and the configuration reference ALSO has a top-level `presets` mapping (CLI schema accepts both)."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/reference
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Reviewer: earlier claim 'presets live only inside a target, not at the top level' removed. Reference page has a section 'presets' (Type: Map, 'Defines bundle deployment presets') and 'targets.name.presets'; `databricks bundle schema` (v1.14.0) lists presets at top level too."
+- claim: "Development mode effects: [dev <short_name>] prefix, dev tag, pipelines development true, pauses schedules/triggers, concurrent runs on, deployment lock off."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Production mode: pipelines must be development false, Git branch check if the target sets git.branch (--force overrides), no cluster override; if run_as is NOT a service principal, run_as and permissions must be specified and artifact_path/file_path/root_path/state_path must not be overridden to a user."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Reviewer: run_as/permissions validation is conditional on not using a service principal (page wording). Also: page also recommends service principals for run_as. Lab uses the current user for simplicity (stated in README and slides)."
+- claim: "Preset names shown: name_prefix, pipelines_development, trigger_pause_status, jobs_max_concurrent_runs, tags; presets override mode, resource settings override presets; full list not on the page."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Which preset controls the dev prefix: NOT ON PAGE, not claimed."
+- claim: "Variable definition keys: description, default, type (complex), lookup; used as ${var.name}; default type is string."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/variables
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Variable precedence: --var, BUNDLE_VAR_ env, variable-overrides.json, target variables, top-level default."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/variables
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Exact order read verbatim from the page."
+- claim: "Variables are deploy-time; use the same method for deploy and run."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/variables
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Paraphrase of the page's note; reread before quoting."
+- claim: "Common substitutions: bundle.name, bundle.target, workspace.current_user.userName/short_name, workspace.file_path, workspace.root_path, resources.jobs.<name>.id."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/variables
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Default root_path is ~/.bundle/${bundle.name}/${bundle.target} and determines the bundle identity."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Verbatim from the bundle deploy section. The settings and deployment-modes pages do not restate it."
+- claim: "Source files appear in a 'files' folder under .bundle/<project>/dev in the workspace UI."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/jobs-tutorial
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Tutorial gives a UI breadcrumb; the /Workspace/Users/ prefix is inferred, not claimed in slides."
+- claim: "Subcommands: init, validate, plan, deploy, run, summary, destroy, generate (app, dashboard, genie-space, job, pipeline), open, sync, schema."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "plan, generate, deploy, destroy, init, run, open read verbatim; validate and summary descriptions also read in a second full read. plan has no preview label in the text read; its minimum CLI version is NOT ON PAGE (README says use a recent release)."
+- claim: "deploy uses the default target when no target is given; deploy flags --auto-approve, --force, --fail-on-active-runs, --force-lock; destroy --auto-approve."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Default-target sentence is in the deploy section only."
+- claim: "bundle run prints a Run URL; --params, --no-wait, --restart exist."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Run URL is from the jobs tutorial text; whether the CLI streams task output is NOT ON PAGE and not claimed."
+- claim: "bundle init templates: default-minimal, default-python, default-scala, default-sql, dbt-sql, mlops-stacks, pydabs."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/templates
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "destroy permanently deletes previously deployed jobs, pipelines, other resources and artifacts (bundle-commands: 'Delete jobs, pipelines, other resources, and artifacts'), cannot be undone, asks for confirmation by default; lifecycle can prevent destroying a resource."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Reviewer: added 'other resources' (bundle-commands destroy section). Effect on tables/schemas created by the job: NOT ON PAGE (UNVERIFIED). Lab drops the schemas manually."
+- claim: "Serverless Python job: task environment_key + job environments list with spec.environment_version '2'; environment_key required for Python script tasks."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resource-examples
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Reviewer: resources page, job.environments.spec: environment_version is 'Required'. '2' is the docs example; release-notes/serverless/environment-version lists newer versions (and end-of-support dates). Lab not executed against a workspace."
+- claim: "Serverless docs recommend explicitly selecting an environment version."
+  url: https://docs.databricks.com/aws/en/jobs/run-serverless-jobs
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Free Edition: serverless only, max 5 concurrent job tasks. Bundles/CLI support is not mentioned."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "UNVERIFIED whether CLI/bundles work on Free Edition; module.yml sets free_edition: partial for that reason."
+- claim: "Terraform engine removed in CLI 1.20.0; direct engine default since 1.3.0."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/direct
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Reviewer re-read the direct page: 'In Databricks CLI version 1.20.0, the Terraform deployment engine was removed'; new bundles on CLI 1.3.0+ use direct by default; 1.14+ auto-migrates."
+- claim: "validate only checks configuration and does not change the workspace."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Page says validate checks that config is syntactically correct; 'changes nothing in the workspace' is our inference, used only in the quiz answer."
+- claim: "Local schema check: lab databricks.yml and resources/generate_job.yml accepted by CLI v1.14.0 schema (merged config, 0 errors)."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "scripts/validate_bundles.py crashes on this machine (Python 3.15 re: schema patterns use the Unicode class p{L}); validated with a local helper that rewrites that class. Also the script does not merge include files. See PR body."
+- claim: "Terminal outputs on the slides and in the lab README are illustrative. 'Validation OK!' is shown on the validate page and 'Run URL' in the jobs tutorial; the literal 'Deployment complete!' was NOT found on any page read and was removed from the lab README."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Task log line comes from our own script. Lab was not run."
+- claim: "Lab keeps `permissions` at top level (documented; Databricks recommends the top-level mapping, levels CAN_VIEW, CAN_MANAGE, CAN_RUN). Target-level `permissions` also exists."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/permissions
+  checked_on: 2026-12-22
+  status: corrected
+  note: "Reviewer: the old claim 'target-level permissions is rejected by the CLI v1.14.0 schema' is FALSE: `databricks bundle schema` (v1.14.0) lists permissions among target properties. Comment in lab/databricks.yml fixed. Whether production mode accepts top-level permissions as 'specified': assumed from the docs wording, not tested in a workspace."
+- claim: "Settings page recommends the `host` mapping for portability; the Academy rule 'no host in YAML' is ours, not a docs rule."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Added by reviewer; slide 13 note now says the secrets card is an Academy rule."
+- claim: "Bundle-commands note: to use a different profile from inside a bundle folder, pass --profile and do not specify --target."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Added by reviewer. The lab passes both -t and --profile (bundle has no host/profile in YAML). Not executed: UNVERIFIED whether the CLI objects."

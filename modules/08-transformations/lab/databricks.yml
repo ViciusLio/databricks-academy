@@ -1,0 +1,43 @@
+# Lab bundle for module 08 (Transformations & testing). Synthetic data only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI. Layout follows the module 09 pilot lab.
+bundle:
+  name: orders_tx_lab
+
+include:
+  - resources/*.yml
+
+artifacts:
+  python_artifact:
+    type: whl
+    build: uv build --wheel
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the lab schema (must already exist).
+    default: main
+  schema:
+    description: Schema created by the job for the lab tables.
+    default: orderstx_dev
+  row_count:
+    description: How many synthetic raw rows to generate.
+    default: "1000"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: orderstx_dev
+
+  prod:
+    mode: production
+    variables:
+      schema: orderstx_prod
+      row_count: "5000"
+    # In production mode the CLI validates that run_as and permissions are set.
+    # A service principal is the recommended identity; the lab uses your own user to stay simple.
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - level: CAN_VIEW
+        group_name: users

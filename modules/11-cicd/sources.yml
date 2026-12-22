@@ -1,0 +1,171 @@
+# One entry per factual claim in slides/theory/lab. checked_on = date the page was read live (2026-12-22).
+- claim: Declarative Automation Bundles are the recommended approach to CI/CD on Databricks; deploy with tools like Azure DevOps, GitHub Actions or Jenkins.
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: 'High-level CI/CD flow: version, code, build, deploy, test, run, monitor; tests with tools like pytest; run bundle resources with databricks bundle run.'
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: 'Principles: version control everything, automate testing (unit tests, bundle validate), IaC, isolate environments (separate dev/staging/prod workspaces), parameterize instead of hardcoding.'
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/flows
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: 'Databricks recommends workload identity federation for CI/CD authentication: it removes the need for Databricks secrets.'
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/flows
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: 'Recommended bundle workflow: compile and test on PR/commit to main, then bundle validate, then bundle deploy. Databricks recommends trunk-based branching and versioned artifacts (e.g. Git commit
+    hashes).'
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/flows
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: The GitHub Actions page is labelled Public Preview; the only Databricks-developed action listed is databricks/setup-cli (composite action); workflow files go in .github/workflows.
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/github
+  checked_on: 2026-12-22
+  status: confirmed
+  note: Page last updated Dec 9, 2026.
+- claim: 'Docs example: a bundle deploy step in CI; code comment says bundle validation is performed automatically as part of deploy. DATABRICKS_BUNDLE_TARGET is the target the CLI uses when you do not
+    pass -t.'
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/github
+  checked_on: 2026-12-22
+  status: confirmed
+  note: Comment is in the example code, not in prose.
+- claim: Docs examples use concurrency groups, GitHub environment 'prod', secrets for the client id and vars for the host, and actions/checkout.
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/github
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: 'setup-cli usage: uses databricks/setup-cli@main for latest, or @<release tag> (e.g. @v1.32.0), or with: version: 1.32.0.'
+  url: https://github.com/databricks/setup-cli
+  checked_on: 2026-12-22
+  status: confirmed
+  note: README read 2026-12-22. README still says 'public preview' for the CLI (stale vs docs, see docs/FACTS.md). The docs JAR example pins setup-cli@v1.23.0 with the comment 'Pin to a specific version' (reviewer re-read).
+- claim: v1.32.0 is the tag used in the setup-cli README examples (the 1.x line). Slides never hard-code a version except as an example tag.
+  url: https://github.com/databricks/setup-cli
+  checked_on: 2026-12-22
+  status: confirmed
+  note: 'Review 2026-12-22: the Releases list did not render when fetched, so 'latest release' is NOT confirmed; wording changed to 'README example tag'.'
+- claim: 'databricks bundle validate: checks configuration is syntactically correct; sample output shows name, target, workspace host, user and path, then ''Validation OK!''; warns about properties not
+    in the schema.'
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: Because the output shows host and user, we say CI needs an identity for validate (our reading of the sample output, not a stated requirement).
+- claim: 'databricks bundle plan: builds the bundle and shows the actions that would be performed on resources, without changing anything.'
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: 'bundle deploy: -t/--target selects the target; without it the default target is used. --auto-approve skips interactive approvals; --force overrides validations incl. Git branch check; --force-lock
+    should only be used after a crash left a stale lock; --fail-on-active-runs exists.'
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: A bundle's identity is root_path (default ~/.bundle/${bundle.name}/${bundle.target}); changing name/target/workspace means a new deployment.
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: --profile/-p flag and -t/--target are global flags; bundle commands use databricks.yml settings for authentication inside the bundle folder; with --profile do not specify --target.
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: 2026-12-22
+  status: confirmed
+  note: 'Lab uses --profile only when run locally (README step), CI uses env vars. Review: the page sentence is about running with different authentication from inside the bundle folder; the lab README combines --profile with -t dev, untested, noted in the README.'
+- claim: 'Workload identity federation for GitHub Actions: federation policy on the service principal with issuer https://token.actions.githubusercontent.com, audience (account ID recommended), entity type
+    (Environment recommended), subject; then permissions id-token: write and env DATABRICKS_AUTH_TYPE=github-oidc, DATABRICKS_HOST, DATABRICKS_CLIENT_ID (SP application ID).'
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/provider-github
+  checked_on: 2026-12-22
+  status: confirmed
+  note: Page last updated Oct 2, 2026.
+- claim: Databricks matches Subject against the token sub claim exactly; repositories created, renamed or transferred on or after July 15, 2026 include numeric org and repo IDs, e.g. repo:octo-org@123456/octo-repo@456789:environment:prod;
+    earlier repos use repo:<org>/<repo>:environment:prod unless they opt in to the immutable format; immutable format not on GitHub Enterprise Server.
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/provider-github
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: 'GitHub side: immutable default sub format ''repo:OWNER@OWNER-ID/REPO@REPO-ID:...'' for repos created after July 15, 2026; older repos keep the previous format unless they opt in at org or repo
+    level; renames/transfers after that date move to the immutable format.'
+  url: https://docs.github.com/en/actions/reference/security/oidc
+  checked_on: 2026-12-22
+  status: confirmed
+  note: 'GitHub says ''created after'', Databricks says ''on or after'': we write ''from 15 July 2026'' and tell learners to read the real token''s sub. UNVERIFIED which of the two is exact on the boundary
+    day.'
+- claim: The sub claim contains 'pull_request' for pull request events only when the job does not reference an environment; with an environment it is repo:<org>/<repo>:environment:<name>.
+  url: https://docs.github.com/en/actions/reference/security/oidc
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: 'Federation policy CLI: databricks account service-principal-federation-policy create <SP-numeric-id> --json ''{oidc_policy: {issuer, audiences, subject}}'' (account level).'
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/provider-github
+  checked_on: 2026-12-22
+  status: confirmed
+  note: Not executed; account-level, not possible on Free Edition per docs/FACTS.md (no account console).
+- claim: 'OAuth M2M: a service principal can have up to five OAuth secrets, each valid up to one year (365 days) from 15 March 2027 (until then up to 730 days); a secret created without a lifetime expires after 14 days (default and maximum apply from
+    dates in 2027 for existing accounts, check the page); unused secrets are deleted after 90 days.'
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m
+  checked_on: 2026-12-22
+  status: confirmed
+  note: 'Dates are intricate, slides only say ''secrets expire: check the page''.'
+- claim: Databricks recommends OAuth M2M over personal access tokens for CI/CD; PAT page is for service principal tokens; do not put a token in the workflow body, use GitHub encrypted secrets.
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/service-principals
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: 'Benefits of service principals for CI/CD: permissions independent of users, can be disabled or deleted without impacting users, user leaving does not break CI.'
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/service-principals
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: Unified auth environment variables DATABRICKS_HOST, DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET, DATABRICKS_AUTH_TYPE.
+  url: https://docs.databricks.com/aws/en/dev-tools/auth/env-vars
+  checked_on: 2026-12-22
+  status: confirmed
+  note: Facts from docs/FACTS.md section 2, page cross-checked via the GitHub Actions and OIDC pages.
+- claim: Bundle variable precedence includes BUNDLE_VAR_<name> environment variables (below --var).
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/variables
+  checked_on: 2026-12-22
+  status: confirmed
+  note: Same claim checked in module 09.
+- claim: Production mode expects run_as and permissions; a service principal is recommended for run_as.
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: 2026-12-22
+  status: confirmed
+  note: Same claim checked in module 09.
+- claim: 'Lab: run_as: service_principal_name: ${var.run_as_sp} validated against the CLI v1.14.0 JSON schema only (python scripts/validate_bundles.py). Not executed on a workspace.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: 2026-12-22
+  status: confirmed
+  note: 'Variable inside run_as: schema accepts a string; behaviour at deploy NOT tested.'
+- claim: 'GitHub environments: a job that references an environment must follow its protection rules before running or accessing its secrets; required reviewers up to 6, one approval is enough; prevent
+    self-review; deployment branch rules; environment secrets and variables only available to jobs using the environment.'
+  url: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: Referencing an environment that does not exist creates it with no protection rules; anyone who can edit workflows can create environments via a workflow file, only admins configure them.
+  url: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ''
+- claim: Environment protection rules and secrets in private repositories need GitHub Pro or Team (the page names these; Enterprise is not named on it); on Free plans only public repositories.
+  url: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+  checked_on: 2026-12-22
+  status: confirmed
+  note: 'Plan names change often: check the page.'
+- claim: databricks pipelines test (Beta, needs CLI v1.27.0+, JUnit XML report) gates a PR on pipeline unit tests. Mentioned only as a pointer, not taught.
+  url: https://docs.databricks.com/aws/en/dev-tools/ci-cd/github
+  checked_on: 2026-12-22
+  status: confirmed
+  note: Beta, requires enabling by the account team. Not used in the lab.
+- claim: 'Free Edition: "No access to the account console or account-level APIs"; the page does not mention CLI, bundles or service principals.'
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: 'Page last updated Nov 16, 2026. UNVERIFIED inference: the federation policy command is an account-level command (databricks account ...), so it probably cannot be run on Free Edition. Not tested. module.yml free_edition: none.'

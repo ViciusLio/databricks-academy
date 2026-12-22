@@ -1,0 +1,141 @@
+# One entry per factual claim in slides/theory/lab. checked_on = date the page was read live (via a fetch tool, quotes short).
+- claim: "Compute policies let workspace admins control who can create compute and which configurations they can use; two kinds: classic compute policies (all-purpose and jobs compute) and serverless compute policies."
+  url: https://docs.databricks.com/aws/en/admin/compute-policies/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page last updated 2026-11-19. Serverless compute policies are labelled Private Preview (with support for Lakebase), so not taught."
+- claim: "Serverless usage policies are a separate concept from compute policies (tags for cost attribution)."
+  url: https://docs.databricks.com/aws/en/admin/compute-policies/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Workspace admins have permissions on all policies by default; non-admins must be granted permission; with unrestricted cluster creation permission a user also gets the Unrestricted policy; without any policy the dropdown does not show."
+  url: https://docs.databricks.com/aws/en/admin/clusters/policies
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page last updated 2026-12-10. Exact permission names (CAN_USE) are not on this page; CAN_USE comes from the bundle resource page."
+- claim: "Max compute resources per user is a policy setting; Databricks does not proactively terminate resources to maintain the limit. Automatic policy enforcement is Beta."
+  url: https://docs.databricks.com/aws/en/admin/clusters/policies
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Beta item is mentioned only as a pitfall, not taught."
+- claim: "Policy rule types: fixed (with hidden), forbidden, allowlist, blocklist, regex, range (maxValue), unlimited; defaultValue for limiting types; custom tag rule uses custom_tags.<tag-name>; autotermination_minutes 0 means no auto termination."
+  url: https://docs.databricks.com/aws/en/admin/clusters/policy-definition
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page title 'Compute policy reference', updated 2026-12-07. The old plural URL policy-definitions is a 404. Defaults are not applied to clusters created through the Clusters API unless apply_policy_default_values is true."
+- claim: "cluster_policy is a bundle resource (YAML key cluster_policies), added in CLI 1.14.0, supported only with the direct deployment engine; keys: definition, description, libraries, lifecycle, max_clusters_per_user, name, permissions (only CAN_USE), policy_family_definition_overrides, policy_family_id; definition cannot be used with policy_family_id."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "No Beta label found on the section. The lab bundle passes the CLI JSON schema (validate_bundles.py). Not deployed against a workspace by the author."
+- claim: "Job resource documents budget_policy_id, run_as and permissions keys."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "From a summary of the long page; the lab does not use budget_policy_id."
+- claim: "secret_scope appears in the bundle resources table; its detail section (keys, example) could not be reached in the fetched text."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: 2026-12-22
+  status: unverified
+  note: "Not used in the lab. REVIEW: levels were not re-verified; only READ in a put-acl example and MANAGE in a sentence are on the scopes page."
+- claim: "A budget (account console) monitors usage; account admins create and manage them; scope filters on workspaces, resource types and custom tags; up to four monthly thresholds that send email; Block usage only for Unity Gateway budgets; do not use as an absolute spend cap; budgets do not factor in credits or negotiated discounts."
+  url: https://docs.databricks.com/aws/en/admin/account-settings/budgets
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page 'Create and monitor budgets', updated 2026-12-02. Webhook triggers Beta (not taught). Email can lag usage by up to 24 hours."
+- claim: "Cost management tools overview: Governance Hub cost page (Beta), system tables, tags, serverless usage policies (Preview), rate limits (Beta) that are not a hard cap, budgets, usage dashboards, compute policies."
+  url: https://docs.databricks.com/aws/en/admin/usage/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page updated 2026-11-19."
+- claim: "Serverless usage policies: tags applied to serverless usage of users assigned to the policy; workspace admin creates; tags propagate to system.billing.usage custom_tags; do not tag classic compute; changes apply only to usage started after the update. Labelled Public Preview."
+  url: https://docs.databricks.com/aws/en/admin/usage/budget-policies
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page title 'Attribute usage with serverless usage policies', updated 2026-09-28. Taught with the Preview label."
+- claim: "Tags: default and custom; custom tags settable on workspace, pool, all-purpose and job compute, SQL warehouse; tags propagate to usage; allowed characters letters, numbers and + - = . , _ : @; no spaces or /; max 20 tags per workspace resource; custom tag with the same key as a default tag is prefixed x_; compute policies enforce tags on classic compute."
+  url: https://docs.databricks.com/aws/en/admin/account-settings/usage-detail-tags
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page updated 2026-12-21."
+- claim: "Usage dashboards are imported by account admins; viewers need USE CATALOG on system, USE SCHEMA on system.billing, SELECT on system.billing.usage and list_prices; the legacy Consumption tab is superseded by billing system tables."
+  url: https://docs.databricks.com/aws/en/admin/account-settings/usage
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Version 2.0 of the dashboard is Preview (not taught)."
+- claim: "system.billing.usage columns include custom_tags (map), usage_quantity, usage_unit, usage_metadata (job_id, job_run_id, dlt_pipeline_id, warehouse_id, cluster_id, usage_policy_id; budget_policy_id deprecated), identity_metadata (run_as, owned_by, created_by), record_type, billing_origin_product, sku_name, usage_date."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/billing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page updated 2026-12-21. job_id and job_run_id are populated only for serverless jobs and jobs compute. The page's own sample query is the SUM + HAVING usage_quantity != 0 form, used in the lab."
+- claim: "Records typically available within 12 hours (ORIGINAL records; the serverless page says up to a 24-hour delay); a correction adds a RETRACTION and a RESTATEMENT row; sum usage_quantity and filter HAVING usage_quantity != 0."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/billing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "System tables need USE CATALOG on system, USE SCHEMA on the schema and SELECT; account admins have access by default; to grant you must be account admin and metastore admin or have MANAGE; system tables are free to query, you pay the compute; billing.usage retention indefinite."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "How to enable the billing schema is not stated on the pages read."
+- claim: "system.billing.list_prices exists (columns include price_start_time, price_end_time, sku_name, currency_code, usage_unit, pricing); system.billing.cost is Beta."
+  url: https://docs.databricks.com/aws/en/admin/system-tables/pricing
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Pricing page last updated 2025-02-04. No price value is quoted anywhere in the module. REVIEW 2026-12-22: attributed_cost is NOT on this page (removed from the claim); only 'cost (Beta)' is."
+- claim: "Serverless compute is Databricks-managed, available by default in most workspaces, no provisioning in your cloud account."
+  url: https://docs.databricks.com/aws/en/compute/serverless/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "The page does not describe the billing model in prose; we do not claim it."
+- claim: "Compute selection: serverless recommended for most automated workloads (jobs, pipelines); classic jobs compute for non-SQL jobs that need custom cluster settings not available in serverless; classic all-purpose generally avoided for jobs."
+  url: https://docs.databricks.com/aws/en/compute/choose-compute
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page updated 2026-11-17."
+- claim: "Serverless limitations exist (for example R not supported, Spark Connect APIs only) and the compute-specific section lists compute policies."
+  url: https://docs.databricks.com/aws/en/compute/serverless/limitations
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Read as a list of section headings plus two examples; check the page before moving a workload."
+- claim: "Secrets: workspace secret scopes and Unity Catalog secrets; scope permissions apply to the whole scope, not single secrets; scope names are readable by all users in the workspace; redaction is attempted, literal values only, not a full prevention; create-scope / put-secret / put-acl commands; dbutils.secrets.get."
+  url: https://docs.databricks.com/aws/en/security/secrets/workspace-secret-scopes
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page updated 2026-12-18. Overview: https://docs.databricks.com/aws/en/security/secrets/ . Values returned by the REST API and CLI are not redacted (overview)."
+- claim: "Secrets in Spark config or env vars use {{secrets/<scope>/<key>}}; the page is Public Preview; secrets are not redacted from the driver log stdout and stderr streams; never put plaintext credentials there."
+  url: https://docs.databricks.com/aws/en/security/secrets/secrets-spark-conf-env-var
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Taught only as a pitfall."
+- claim: "run_as separates the deploy identity from the run identity; user_name or service_principal_name; non-admins can only set their own email; top-level and target run_as do not support groups (a job's own run_as can use group_name); best practice to set run identities for staging and production; service principal for prod called the most secure way."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/run-as
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page updated 2026-10-07. That mode: production requires a service principal is NOT stated; we do not claim it."
+- claim: "Service principals: identities for automation and API-only access; running jobs as one avoids failure when a user leaves; a user must have the Service Principal User role to run jobs as it; the manager role does not inherit it."
+  url: https://docs.databricks.com/aws/en/admin/users-groups/service-principals
+  checked_on: 2026-12-22
+  status: confirmed
+  note: ""
+- claim: "Bundle permissions: top-level levels CAN_VIEW, CAN_MANAGE, CAN_RUN; principal keys user_name, group_name, service_principal_name; resource-level permissions override top-level; same-level entries combine to the highest."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/permissions
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Page updated 2026-12-16."
+- claim: "Unity Catalog: object owners have all privileges on the object; examples grant to groups. A least-privilege statement is NOT on the manage-privileges page."
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "Least privilege is presented as our advice, not a docs quote. Page read only partly verbatim."
+- claim: "Security hub sections: Authentication and access control, Networking, Data security and encryption, Secret management, Compliance. Docs recommend OAuth over personal access tokens."
+  url: https://docs.databricks.com/aws/en/security/
+  checked_on: 2026-12-22
+  status: confirmed
+  note: "OAuth sentence is on https://docs.databricks.com/aws/en/security/auth/"
+- claim: "Free Edition pages do not mention compute policies, budgets, usage policies, system tables, service principals or secrets; serverless only; no account console or account-level APIs."
+  url: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+  checked_on: 2026-12-22
+  status: unverified
+  note: "Absence of evidence. Budgets and usage dashboards are account-console features, so most of the lab steps are probably unavailable on Free Edition: test before promising."
