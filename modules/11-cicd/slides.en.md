@@ -10,9 +10,9 @@ Note: About 55 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fict
 
 <small>Dante, Inferno II, 1-3</small>
 
-**Remake:** Lo giorno se n’andava, e il merge restava:<br>il robot lavorava, e Sara sognava.
+**Remake:** Il giorno se ne va, ma c’è qualcuno:<br>ha una chiave per una sola porta<br>e un nome suo, che non è di nessuno.
 
-<small>*The day was leaving, and the merge stayed: the robot worked, and Sara dreamed.*</small>
+<small>*Gloss (ours): The day is leaving, but someone is there: it has a key for one door only, and a name of its own that belongs to no person.*</small>
 
 Rubedo, the reddening: CI/CD with GitHub Actions.
 

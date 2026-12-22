@@ -10,9 +10,9 @@ Note: About 55 minutes. Product name: Lakeflow Jobs (the docs describe it as wor
 
 <small>Dante, Purgatorio IV, 89-90</small>
 
-**Remake:** Questo job parte alle tre, e Sara che fa?<br>Dorme: e la sveglia, si spera, non suonerà.
+**Remake:** Il job, la prima notte, è sempre grave;<br>ritenta il task, ripara dove cade;<br>un solo avviso, e il resto va soave.
 
-<small>*This job starts at three, and what does Sara do? She sleeps, and the alarm, we hope, will stay silent.*</small>
+<small>*Gloss (ours): The job, the first night, is always heavy; retry the task, repair from where it fell; one single alert, and the rest goes smoothly.*</small>
 
 Albedo, the whitening: Lakeflow Jobs.
 

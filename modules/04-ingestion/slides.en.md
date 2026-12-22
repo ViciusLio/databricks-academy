@@ -3,9 +3,9 @@
 
 <small>Dante, Inferno III, 112-114</small>
 
-**Remake:** Come il lunedì arrivano i file,<br>uno appresso all’altro, ognuno col suo stile.
+**Remake:** Cadono i file giù come le foglie,<br>ma il checkpoint tiene il conto di ciascuno:<br>una volta soltanto li raccoglie.
 
-<small>*Like the files that arrive on Monday, one after another, each in its own style.*</small>
+<small>*Gloss (ours): The files fall like leaves, but the checkpoint keeps count of each one: it gathers them only once.*</small>
 
 Nigredo, the blackening: ingestion and connectors.
 

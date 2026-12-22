@@ -10,7 +10,9 @@ Note: Circa 55 minuti. Nome attuale: Lakeflow Spark Declarative Pipelines (SDP).
 
 <small>Dante, Purgatorio I, vv. 1-3</small>
 
-**Rifacimento:** Per correr dati più limpidi alza le vele<br>la navicella di Sara, e Gigi resta a mollo.
+**Rifacimento:** Sara dichiara il cosa, non le vele:<br>ché il grafo si ricava dalle query,<br>e Gigi resta a mollo in mar crudele.
+
+<small>*In breve: Sara dichiara cosa devono contenere le tabelle; alle vele pensa la pipeline, che ricava il grafo dalle query.*</small>
 
 Albedo, l’imbiancamento: Lakeflow Pipelines.
 

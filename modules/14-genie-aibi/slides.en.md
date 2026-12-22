@@ -10,9 +10,9 @@ Note: About 50 minutes. Prerequisites: Unity Catalog basics (02), medallion gold
 
 <small>Dante, Purgatorio VI, 44-46</small>
 
-**Remake:** Non so se intendi: io dico di Genie:<br>le fai una domanda, e il manager sorride.
+**Remake:** Se Genie sbaglia, cerca la radice:<br>chiarisci i nomi, e scrivi un buon commento,<br>e il vero arriva al manager, felice.
 
-<small>*Not sure you follow: I mean Genie. Ask a question, and the manager smiles.*</small>
+<small>*Gloss (ours): If Genie gets it wrong, look for the root: clear up the names, write a good comment, and the truth reaches the manager, happy.*</small>
 
 Citrinitas, the golden dawn: Genie and AI/BI.
 

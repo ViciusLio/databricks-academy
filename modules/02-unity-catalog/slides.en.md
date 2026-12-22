@@ -10,9 +10,9 @@ Note: About 55 minutes. Synthetic data only. The lab deploys a schema, a volume 
 
 <small>Dante, Inferno III, 95-96</small>
 
-**Remake:** «Vuolsi così», mi disse l’admin, ridendo:<br>«e se vuoi la tabella, vai chiedendo».
+**Remake:** Qui si parte da zero, e chi ne chiede<br>riceve un GRANT; con REVOKE si ritira.<br>Con SHOW GRANTS si sa ciò che si concede.
 
-<small>*“It is willed so,” the admin told me, laughing, “and if you want the table, keep asking.”*</small>
+<small>*Gloss (ours): Here everything starts from zero, and whoever asks for access gets a GRANT; with REVOKE it is withdrawn; with SHOW GRANTS you can see what has been granted.*</small>
 
 Prima materia: Unity Catalog and governance.
 

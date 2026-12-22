@@ -10,9 +10,9 @@ Note: About 55 minutes. Prerequisites: Unity Catalog basics, Delta, and a first 
 
 <small>Dante, Paradiso I, 1-3</small>
 
-**Remake:** Dal bronzo all’argento, e infine all’oro:<br>il report di Sara è un tesoro.
+**Remake:** Il bronzo tiene tutto, come piove;<br>l’argento lo controlla e lo misura;<br>l’oro risplende a chi lo legge altrove.
 
-<small>*From bronze to silver, and finally to gold: Sara’s report is a treasure.*</small>
+<small>*Gloss (ours): Bronze keeps everything as it arrives; silver checks and measures it; gold shines for whoever reads it elsewhere.*</small>
 
 Citrinitas, the golden dawn: the medallion in practice.
 

@@ -10,9 +10,9 @@ Note: Who it is for: data engineers going from zero to deploying real pipelines 
 
 <small>Dante, Inferno I, 1-3</small>
 
-**Remake:** Nel mezzo del mio tab mi ritrovai<br>tra mille click, e il menu non trovai.
+**Remake:** Tra login e profili, selva oscura;<br>poi validate, deploy: il job di prova;<br>e con destroy, pulita è la radura.
 
-<small>*In the middle of my tab I found myself, among a thousand clicks, and the menu was nowhere.*</small>
+<small>*Gloss (ours): Among logins and profiles, a dark wood; then validate, deploy, the test job; and with destroy, the clearing is clean.*</small>
 
 Prima materia: setup, workspace, CLI and profiles.
 

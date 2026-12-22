@@ -10,9 +10,9 @@ Note: About 55 minutes. Everything uses synthetic data and an explicit profile p
 
 <small>Dante, Purgatorio XXVII, 10-11</small>
 
-**Remake:** Più non si va in produzione, anime sante,<br>se prima il test non è verde come un’insalata.
+**Remake:** In prod non va chi il test non ha provato;<br>se il fuoco morde, il merge non procede,<br>e vi arriva soltanto il collaudato.
 
-<small>*No one goes to production, holy souls, unless the test is green as a salad.*</small>
+<small>*Gloss (ours): Nobody goes to prod whose test has not proved it; if the fire bites, the merge does not proceed, and only the tested code gets there.*</small>
 
 Albedo, the whitening: transformations and testing.
 

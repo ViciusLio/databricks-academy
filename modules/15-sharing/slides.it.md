@@ -13,7 +13,9 @@ Note: Circa 50 minuti. Prerequisiti: Unity Catalog (02), gold medallion (06), bu
 *Dante, Paradiso, canto I, versi 10-12.*
 
 <div class="joke" markdown="1">
-**Rifacimento:** Quel che ho scritto nel bundle, ora lo dico a voce, con un caffè e una sedia in più.
+**Rifacimento:** Quel che serbai nel gold, lo do a chi chiede;<br>ogni colonna ha il suo commento scritto,<br>e un buon modello a chi dopo procede.
+
+*In breve: Quel che ho tenuto da parte nel gold ora si condivide: tabella con commenti per ogni colonna, e un template per chi viene dopo.*
 </div>
 
 Stadio: **rubedo**, il rossore. Nella tradizione, l'Opera è compiuta quando torna nel mondo. Qui: condividere quello che hai costruito.

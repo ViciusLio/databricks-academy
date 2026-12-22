@@ -10,7 +10,9 @@ Note: Circa 55 minuti. Prerequisito: modulo 02 (Unity Catalog), perché le tabel
 
 <small>Dante, Inferno V, vv. 122-123</small>
 
-**Rifacimento:** Nessun maggior dolore, a me pare,<br>che il dato di ieri, e non poterlo trovare.
+**Rifacimento:** Ricorda la tabella: no dolore.<br>Ogni versione è un ieri messo in salvo,<br>e il tuo RESTORE sa fare da dottore.
+
+<small>*In breve: Il ricordo del tempo felice non fa più male: la tabella conserva le versioni (time travel) e RESTORE ti riporta indietro.*</small>
 
 Nigredo, l’annerimento: le tabelle Delta e il loro ciclo di vita.
 

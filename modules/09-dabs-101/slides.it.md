@@ -10,7 +10,9 @@ Note: Modulo pilota, circa 50 minuti. Personaggi: Sara, data engineer junior a D
 
 <small>Dante, Inferno II, vv. 7-9</small>
 
-**Rifacimento:** O file che scrivi ciò che feci a mano,<br>tu sei il mio grimorio, e io il tuo umano.
+**Rifacimento:** Sei il file che ricorda ciò che a mano<br>facevo, e lo ripeti sempre uguale,<br>e prima di lanciare mostri il piano.
+
+<small>*In breve: Il bundle è la mente che scrive ciò che Sara faceva a mano: la stessa ricetta in dev e in prod, e plan mostra il piano prima del deploy.*</small>
 
 Rubedo, l’arrossamento: il tuo primo bundle, l’Opera messa per iscritto.
 

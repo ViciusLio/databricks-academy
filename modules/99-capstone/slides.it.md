@@ -10,7 +10,9 @@ Note: Progetto finale, circa 3 ore. Riusa i moduli da 00 a 15 e non insegna funz
 
 <small>Dante, Inferno XXXIV, vv. 137-139</small>
 
-**Rifacimento:** E quindi uscimmo a rivedere il lunedì:<br>nessun alert, solo caffè.
+**Rifacimento:** Nessun telefono dà più novelle:<br>il lavoro è in prod, scritto e controllato;<br>e le notti, di nuovo, sono belle.
+
+<small>*In breve: Dante esce a riveder le stelle; Sara esce dal Lavoro con la prod scritta e controllata, e le notti tranquille.*</small>
 
 Rubedo, l’arrossamento: il capstone, l’Opera compiuta.
 
@@ -309,7 +311,9 @@ Note: Dieci domande con risposte e link sono nella pagina di teoria.
 
 <small>Dante, Paradiso XXXIII, vv. 144-145</small>
 
-**Rifacimento:** Come una ruota che gira piano,<br>il lavoro fatto bene passa di mano.
+**Rifacimento:** Dev e prod, come due ruote gemelle:<br>dal README, chiunque può farle girare,<br>e Sara dorme: va come le stelle.
+
+<small>*In breve: Come la ruota mossa ugualmente: dev e prod girano allo stesso modo e, dal README, chiunque può avviarle senza chiamare Sara.*</small>
 
 Nella tradizione la rubedo è l'ultima fase. La nostra è pratica: la conoscenza è scritta (bundle), protetta (audit, costi) e condivisa.
 

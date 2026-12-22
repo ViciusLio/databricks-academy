@@ -10,9 +10,9 @@ Note: About 55 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fict
 
 <small>Dante, Inferno VII, 25-27</small>
 
-**Remake:** Qui vidi conti più ch’altrove alti,<br>e l’amministratrice coi capelli ritti.
+**Remake:** La policy è la guardia vigilante,<br>ogni spesa ha il suo tag e il suo padrone,<br>il budget suona, ma non è un idrante.<br>Il job in prod non gira per persone:<br>ha un nome suo; se Sara se ne va<br>il job continua senza esitazione.
 
-<small>*Here I saw bills higher than anywhere else, and the administrator with her hair standing on end.*</small>
+<small>*Gloss (ours): The policy is the watchful guard, every expense has its tag and its owner, the budget rings but is not a fire hydrant. The prod job does not run as a person: it has a name of its own; if Sara leaves, the job carries on without hesitation.*</small>
 
 Rubedo, the reddening: security and cost.
 

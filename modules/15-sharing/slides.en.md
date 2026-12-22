@@ -13,7 +13,9 @@ Note: About 50 minutes. Prerequisites: Unity Catalog (02), medallion gold (06), 
 *Dante, Paradiso, canto I, lines 10 to 12. Gloss (ours): what I could store in my mind of the holy realm will now be the matter of my song.*
 
 <div class="joke" markdown="1">
-**Rifacimento (remake):** What I wrote in the bundle, I now say out loud, with coffee and a spare chair.
+**Remake:** Quel che serbai nel gold, lo do a chi chiede;<br>ogni colonna ha il suo commento scritto,<br>e un buon modello a chi dopo procede.
+
+*Gloss (ours): What I kept in gold I give to whoever asks; every column has its comment written; and a good template for whoever comes after.*
 </div>
 
 Stage: **rubedo**, the reddening. In the tradition, the Work is complete when it returns to the world. Here: sharing what you built.

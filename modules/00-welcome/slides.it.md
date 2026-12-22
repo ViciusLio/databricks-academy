@@ -10,7 +10,9 @@ Note: A chi serve: data engineer che vogliono arrivare da zero al deploy di pipe
 
 <small>Dante, Inferno I, vv. 1-3</small>
 
-**Rifacimento:** Nel mezzo del mio tab mi ritrovai<br>tra mille click, e il menu non trovai.
+**Rifacimento:** Tra login e profili, selva oscura;<br>poi validate, deploy: il job di prova;<br>e con destroy, pulita è la radura.
+
+<small>*In breve: Dalla selva di login e profili alla radura: validate, deploy e destroy su un job di prova.*</small>
 
 Prima materia: setup, workspace, CLI e profili.
 

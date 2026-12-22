@@ -10,9 +10,9 @@ Note: Final project, about 3 hours. It reuses modules 00 to 15 and teaches no ne
 
 <small>Dante, Inferno XXXIV, 137-139. Gloss (ours): until I saw the beautiful things the sky carries, through a round opening. And from there we came out to see the stars again.</small>
 
-**Remake:** E quindi uscimmo a rivedere il lunedì:<br>nessun alert, solo caffè.
+**Remake:** Nessun telefono dà più novelle:<br>il lavoro è in prod, scritto e controllato;<br>e le notti, di nuovo, sono belle.
 
-<small>*And from there we came out to see Monday again: no alert, only coffee.*</small>
+<small>*Gloss (ours): No phone brings news any more: the work is in prod, written down and watched; and the nights, again, are beautiful.*</small>
 
 Rubedo, the reddening: the capstone, the Work completed.
 
@@ -309,9 +309,9 @@ Note: Ten questions with answers and links are on the theory page.
 
 <small>Dante, Paradiso XXXIII, 144-145. Gloss (ours): like a wheel that is moved evenly, the love that moves the sun and the other stars.</small>
 
-**Remake:** Come una ruota che gira piano,<br>il lavoro fatto bene passa di mano.
+**Remake:** Dev e prod, come due ruote gemelle:<br>dal README, chiunque può farle girare,<br>e Sara dorme: va come le stelle.
 
-<small>*Like a wheel turning gently, work done well passes from hand to hand.*</small>
+<small>*Gloss (ours): Dev and prod, like two twin wheels: from the README anyone can set them turning, and Sara sleeps: it goes like the stars.*</small>
 
 In the tradition, rubedo is the last stage. Ours is practical: the knowledge is written down (bundle), protected (audit, cost) and shared.
 

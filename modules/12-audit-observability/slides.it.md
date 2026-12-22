@@ -10,7 +10,9 @@ Note: Circa 55 minuti. Personaggi: Sara, data engineer junior a DataDevilAngel (
 
 <small>Dante, Inferno V, vv. 4-6</small>
 
-**Rifacimento:** Minosse legge il log all’entrata:<br>«Chi ha fatto questo?» «Io no.» «Eppure è firmata.»
+**Rifacimento:** Qui non si ringhia più: ciascuna entrata<br>dice chi cambia, e quanto costa il job,<br>la colonna ha l’origine segnata.
+
+<small>*In breve: Minosse non ha più bisogno di ringhiare: le system tables dicono chi ha cambiato cosa, quanto è costato un job e da dove viene una colonna.*</small>
 
 Rubedo, l’arrossamento: audit e observability.
 

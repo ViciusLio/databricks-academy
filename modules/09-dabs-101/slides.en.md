@@ -10,9 +10,9 @@ Note: Pilot module, about 50 minutes. Cast: Sara, junior data engineer at DataDe
 
 <small>Dante, Inferno II, 7-9</small>
 
-**Remake:** O file che scrivi ciò che feci a mano,<br>tu sei il mio grimorio, e io il tuo umano.
+**Remake:** Sei il file che ricorda ciò che a mano<br>facevo, e lo ripeti sempre uguale,<br>e prima di lanciare mostri il piano.
 
-<small>*O file that writes what I once did by hand: you are my grimoire, and I am your human.*</small>
+<small>*Gloss (ours): You are the file that remembers what I used to do by hand, you repeat it always the same, and before launching you show the plan.*</small>
 
 Rubedo, the reddening: your first bundle, the Work written down.
 

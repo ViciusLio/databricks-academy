@@ -10,9 +10,9 @@ Note: About 60 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fict
 
 <small>Dante, Paradiso XXXIII, 85-87</small>
 
-**Remake:** Tante cose in un solo volume:<br>ordine, e Sara non si consuma.
+**Remake:** Schema e volume, un bundle li governa;<br>il job vi scrive; i nomi son rimandi,<br>e per Sara più nulla si squaderna.
 
-<small>*So many things in a single volume: order, and Sara does not burn out.*</small>
+<small>*Gloss (ours): One bundle governs schema and volume; the job writes there; the names are references; and for Sara nothing comes loose and scatters any more.*</small>
 
 Rubedo, the reddening: advanced bundles, one bundle with many resources.
 

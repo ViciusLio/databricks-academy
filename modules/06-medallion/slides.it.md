@@ -10,7 +10,9 @@ Note: Circa 55 minuti. Prerequisiti: basi di Unity Catalog, Delta e una prima pi
 
 <small>Dante, Paradiso I, vv. 1-3</small>
 
-**Rifacimento:** Dal bronzo all’argento, e infine all’oro:<br>il report di Sara è un tesoro.
+**Rifacimento:** Il bronzo tiene tutto, come piove;<br>l’argento lo controlla e lo misura;<br>l’oro risplende a chi lo legge altrove.
+
+<small>*In breve: La luce di Dante risplende più in una parte che in un’altra: il dato è grezzo nel bronzo, controllato nell’argento, luminoso nell’oro per chi lo legge.*</small>
 
 Citrinitas, l’alba dorata: il medallion in pratica.
 
