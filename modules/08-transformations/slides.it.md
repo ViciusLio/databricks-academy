@@ -10,7 +10,9 @@ Note: Circa 55 minuti. Tutto usa dati sintetici e un placeholder esplicito per i
 
 <small>Dante, Purgatorio XXVII, vv. 10-11</small>
 
-**Rifacimento:** Più non si va in produzione, anime sante,<br>se prima il test non è verde come un’insalata.
+**Rifacimento:** Prima del prod, due volte morde il fuoco:<br>sul main e in staging, se cede, si ferma;<br>ed è un controllo serio, non un gioco.
+
+<small>*In breve: Il test è il nostro fuoco: morde due volte, sul main e in staging; se cede, si ferma. Un controllo serio, non un gioco.*</small>
 
 Albedo, l’imbiancamento: trasformazioni e test.
 

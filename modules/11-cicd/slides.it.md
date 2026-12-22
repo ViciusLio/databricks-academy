@@ -10,7 +10,9 @@ Note: Circa 55 minuti. Personaggi: Sara, data engineer junior di DataDevilAngel 
 
 <small>Dante, Inferno II, vv. 1-3</small>
 
-**Rifacimento:** Lo giorno se n’andava, e il merge restava:<br>il robot lavorava, e Sara sognava.
+**Rifacimento:** Il giorno se ne va, ma c’è qualcuno:<br>ha una chiave per una sola porta<br>e un nome suo, che non è di nessuno.
+
+<small>*In breve: Dante resta solo; Sara no: resta il robot, che ha una chiave per una sola porta e un’identità propria, non quella di una persona.*</small>
 
 Rubedo, l’arrossamento: CI/CD con GitHub Actions.
 

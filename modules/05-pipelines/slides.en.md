@@ -10,9 +10,9 @@ Note: About 55 minutes. Product name today: Lakeflow Spark Declarative Pipelines
 
 <small>Dante, Purgatorio I, 1-3</small>
 
-**Remake:** Per correr dati più limpidi alza le vele<br>la navicella di Sara, e Gigi resta a mollo.
+**Remake:** Sara dichiara soltanto il disegno;<br>dove si va, lo dicono le query,<br>e a tutto il resto pensa un altro ingegno.
 
-<small>*To sail clearer data, Sara’s little boat raises its sails, and Gigi stays soaking.*</small>
+<small>*Gloss (ours): Sara declares only the design; where it goes, the queries tell; and another wit takes care of all the rest.*</small>
 
 Albedo, the whitening: Lakeflow Pipelines.
 

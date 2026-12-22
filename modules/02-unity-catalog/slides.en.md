@@ -10,9 +10,9 @@ Note: About 55 minutes. Synthetic data only. The lab deploys a schema, a volume 
 
 <small>Dante, Inferno III, 95-96</small>
 
-**Remake:** «Vuolsi così», mi disse l’admin, ridendo:<br>«e se vuoi la tabella, vai chiedendo».
+**Remake:** Qui sì che si domanda, e si può dare:<br>con GRANT si dà, con REVOKE si ritira,<br>e SHOW GRANTS dice cosa si può fare.
 
-<small>*“It is willed so,” the admin told me, laughing, “and if you want the table, keep asking.”*</small>
+<small>*Gloss (ours): Here you really do ask, and you may give: with GRANT it is given, with REVOKE it is withdrawn, and SHOW GRANTS says what can be done.*</small>
 
 Prima materia: Unity Catalog and governance.
 

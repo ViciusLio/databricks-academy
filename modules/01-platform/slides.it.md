@@ -10,7 +10,9 @@ Note: Circa 45 minuti. Qui si usano solo i dati di esempio di Databricks, niente
 
 <small>Dante, Inferno I, vv. 13-15</small>
 
-**Rifacimento:** Ai piedi del Lakehouse sono giunto:<br>tutto è nuovo, e il caffè è già defunto.
+**Rifacimento:** Databricks regge il piano di controllo;<br>l’app web ci vive; il calcolo ha due case:<br>studia la mappa, prima del tracollo.
+
+<small>*In breve: Il piano di controllo lo gestisce Databricks; il calcolo ha due case (serverless da loro, classic da te). Studia la mappa prima di perderti.*</small>
 
 Prima materia: la piattaforma e dove gira il tuo codice.
 

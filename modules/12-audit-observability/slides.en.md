@@ -10,9 +10,9 @@ Note: About 55 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fict
 
 <small>Dante, Inferno V, 4-6</small>
 
-**Remake:** Minosse legge il log all’entrata:<br>«Chi ha fatto questo?» «Io no.» «Eppure è firmata.»
+**Remake:** Qui non si ringhia più: ciascuna entrata<br>dice chi cambia, e quanto costa il job;<br>la colonna ha l’origine segnata.
 
-<small>*Minos reads the log at the entrance: “Who did this?” “Not me.” “And yet it is signed.”*</small>
+<small>*Gloss (ours): Nobody growls here any more: at each entrance it says who changes things and what a job costs, and every column has its origin marked.*</small>
 
 Rubedo, the reddening: audit and observability.
 

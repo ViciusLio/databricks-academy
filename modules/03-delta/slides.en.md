@@ -10,9 +10,9 @@ Note: About 55 minutes. Prerequisite: module 02 (Unity Catalog), because the tab
 
 <small>Dante, Inferno V, 122-123</small>
 
-**Remake:** Nessun maggior dolore, a me pare,<br>che il dato di ieri, e non poterlo trovare.
+**Remake:** Ricorda il log per te il tempo felice;<br>ogni versione è un ieri messo in salvo,<br>ci torni con RESTORE, e il doc lo dice.
 
-<small>*No greater pain, it seems to me, than yesterday’s data you cannot find.*</small>
+<small>*Gloss (ours): The log remembers the happy time for you; every version is a yesterday put in safekeeping; you go back there with RESTORE, and the docs say so.*</small>
 
 Nigredo, the blackening: Delta tables and their lifecycle.
 

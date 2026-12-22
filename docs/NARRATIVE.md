@@ -25,7 +25,7 @@ Layout `dark`, eyebrow `<Book> - Canto N`. Content in this order:
 1. **A verse of Dante, original, quoted exactly**, max 3 lines, with citation (cantica, canto, line numbers) and a `src:` link to the text on
    it.wikisource.org (allowed). Never quote from memory: open the page, copy the verse, check the numbers. Dante is public domain; the
    translation, if you add one, must be your own, marked as a gloss.
-2. **A parody of ours, 1 or 2 lines**, original, in Databricks key, introduced by the word "Rifacimento" / "Remake". No technical claim inside.
+2. **A terzina of ours** (or two chained: ABA BCB), original, in endecasillabi and terza rima, in Databricks key, introduced by the word "Rifacimento" / "Remake". It says nothing technical beyond what the module's own sourced slides state. Form rules and the register of every terzina are in docs/CANTI.md; the EN deck adds a plain gloss, the IT deck one plain line.
 3. One line naming the **alchemical stage** and what the module is about.
 Keep it light: the slide should take 20 seconds. Italian verse stays Italian in the EN deck too (with a short English gloss).
 

@@ -3,7 +3,9 @@
 
 <small>Dante, Inferno III, vv. 112-114</small>
 
-**Rifacimento:** Come il lunedì arrivano i file,<br>uno appresso all’altro, ognuno col suo stile.
+**Rifacimento:** Cadono i file giù come le foglie,<br>ma il checkpoint tiene il conto di ciascuno:<br>una volta soltanto li raccoglie.
+
+<small>*In breve: I file arrivano come foglie, ma il checkpoint ricorda quelli già visti: ogni file è elaborato una sola volta.*</small>
 
 Nigredo, l’annerimento: ingestion e connettori.
 

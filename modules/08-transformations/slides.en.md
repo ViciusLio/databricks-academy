@@ -10,9 +10,9 @@ Note: About 55 minutes. Everything uses synthetic data and an explicit profile p
 
 <small>Dante, Purgatorio XXVII, 10-11</small>
 
-**Remake:** Più non si va in produzione, anime sante,<br>se prima il test non è verde come un’insalata.
+**Remake:** Prima del prod, due volte morde il fuoco:<br>sul main e in staging, se cede, si ferma;<br>ed è un controllo serio, non un gioco.
 
-<small>*No one goes to production, holy souls, unless the test is green as a salad.*</small>
+<small>*Gloss (ours): Before prod the fire bites twice: on main and in staging, if it gives way, it stops; and it is a serious check, not a game.*</small>
 
 Albedo, the whitening: transformations and testing.
 

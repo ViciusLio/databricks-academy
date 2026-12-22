@@ -10,7 +10,9 @@ Note: Circa 60 minuti. Personaggi: Sara, data engineer junior a DataDevilAngel (
 
 <small>Dante, Paradiso XXXIII, vv. 85-87</small>
 
-**Rifacimento:** Tante cose in un solo volume:<br>ordine, e Sara non si consuma.
+**Rifacimento:** Schema e volume, un bundle li governa;<br>il job vi scrive; i nomi son rimandi,<br>e per Sara più nulla si squaderna.
+
+<small>*In breve: Quello che era sparso sta in un solo volume: schema, volume e job in un bundle, con i nomi come riferimenti.*</small>
 
 Rubedo, l’arrossamento: DABs avanzato, un bundle con tante risorse.
 
