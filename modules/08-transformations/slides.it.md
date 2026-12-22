@@ -10,9 +10,9 @@ Note: Circa 55 minuti. Tutto usa dati sintetici e un placeholder esplicito per i
 
 <small>Dante, Purgatorio XXVII, vv. 10-11</small>
 
-**Rifacimento:** In prod non entra chi non ha provato:<br>morde il fuoco sul main, poi nello staging,<br>e chi li passa entrambi è collaudato.
+**Rifacimento:** Prima del prod, due volte morde il fuoco:<br>sul main e in staging, se cede, si ferma;<br>ed è un controllo serio, non un gioco.
 
-<small>*In breve: Il test è il nostro fuoco: morde sul ramo main e poi in staging; in produzione entra solo chi li supera.*</small>
+<small>*In breve: Il test è il nostro fuoco: morde due volte, sul main e in staging; se cede, si ferma. Un controllo serio, non un gioco.*</small>
 
 Albedo, l’imbiancamento: trasformazioni e test.
 

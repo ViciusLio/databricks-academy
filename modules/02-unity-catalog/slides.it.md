@@ -10,9 +10,9 @@ Note: Circa 55 minuti. Solo dati sintetici. Il lab fa il deploy di schema, volum
 
 <small>Dante, Inferno III, vv. 95-96</small>
 
-**Rifacimento:** Qui si parte da zero, e chi ne chiede<br>riceve un GRANT; con REVOKE si ritira.<br>Con SHOW GRANTS si sa ciò che si concede.
+**Rifacimento:** Qui sì che si domanda, e si può dare:<br>con GRANT si dà, con REVOKE si ritira,<br>e SHOW GRANTS dice cosa si può fare.
 
-<small>*In breve: Qui si domanda, a differenza del verso: l’accesso parte da zero, si dà con GRANT, si toglie con REVOKE, si legge con SHOW GRANTS.*</small>
+<small>*In breve: Qui si domanda, a differenza del verso: con GRANT si concede, con REVOKE si toglie, con SHOW GRANTS si legge cosa è permesso.*</small>
 
 Prima materia: Unity Catalog e governance.
 
