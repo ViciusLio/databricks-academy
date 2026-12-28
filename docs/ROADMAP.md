@@ -20,7 +20,7 @@ Known things to watch in the first run:
 ## 3. Quality work (agent, after merges)
 - Independent review of the modules never reviewed: 15, 16, 17, 99. Close the open items that kept 00, 06, 07 and 12 in `draft` (see each `REVIEW.md`).
 - Re-open the filters-and-masks page: module 16 found that it seems to recommend ANSI mode, which the module 02 review says it never did.
-- Module 17: Agent Bricks and the Agent Bricks CLI are Beta; Knowledge Assistant and Supervisor Agent are labelled legacy on the pages read; not a bundle resource. Re-check before the book or any release.
+- Module 17: Agent Bricks and the Agent Bricks CLI are Beta; Knowledge Assistant and Supervisor Agent are labelled legacy on the pages read; not a bundle resource. Re-check before any release.
 - Re-check every `Preview` and `Beta` label before each release; product names change fast.
 
 ## 4. Owner decisions
