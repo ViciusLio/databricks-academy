@@ -7,7 +7,7 @@ Status words: `owner` = needs the owner's decision or action; `agent` = can be d
 | Item | Who | Status |
 |---|---|---|
 | One big bundle (`academy-bundle/`) and the Free Edition deploy guide (`docs/DEPLOY_ACADEMY*.md`, `docs/FREE_EDITION.md`, `docs/LAB_TEST_LOG.md`) | agent | PR open when the session reports |
-| The book (`book/`): bible, outline, sample chapter, Amazon KDP checklist, intro on roles and agents | agent | phase 1, PR open when the session reports; owner approves before the rest is written |
+| A book edition of the Academy (Italian first, 12 chapters). It is prepared privately, outside this repository, on purpose. | agent | in progress, not tracked here |
 
 ## 2. First real test on Free Edition (owner), then record it
 1. Smoke test: the hello job of module 00 (`bundle validate`, `bundle deploy`, `bundle run`, `bundle destroy`) on the owner's Free Edition account. This is how we learn whether CLI and bundles work there: the docs do not say.
@@ -27,7 +27,7 @@ Known things to watch in the first run:
 ## 4. Owner decisions
 - Licence: decided on 2026-12-28 on the owner's delegation: MIT for code (`LICENSE`), CC BY-NC-SA 4.0 for texts (`LICENSE-CONTENT.md`). The owner may change it.
 - Terzine in `docs/CANTI.md` still `draft`: approve or ask for rewrites (weakest by our own score: 03, 05, 11, 16, 17).
-- Book: number of chapters (12 = 4 stages x 3 operations is the working proposal), title, English edition timing, the KDP AI-generated content disclosure, the legal page, tax and account steps.
+- Book (private, outside this repo): chapters decided on 2026-12-28 (12 = 4 stages x 3 operations, plus prologue and epilogue). Open: title, English edition timing, KDP disclosure of AI-generated content, tax and account steps.
 - Local housekeeping: rename the folder `Databricks-Academy-new` (close the session first). Done 2026-12-28: global Git identity is ViciusLio. The `delete_repo` scope of the token stays, usable only after the owner's explicit consent.
 
 ## 5. Later ideas
