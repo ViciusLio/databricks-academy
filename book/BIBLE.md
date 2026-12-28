@@ -1,6 +1,6 @@
 # Bibbia del libro
 
-Stato: Fase 1, bozza per il proprietario. Lingua di lavoro: italiano (termini tecnici in inglese). L'edizione inglese segue dopo; vedi "Cosa cambia in traduzione".
+Stato: Fase 1, rivista dopo le decisioni del proprietario (italiano per ora; veste grafica identica alle slide; struttura ordinata; numero di capitoli con senso alchemico, vedi `OUTLINE.md`; pubblicabile su Amazon KDP; riferimenti al progetto GitHub). Lingua di lavoro: italiano (termini tecnici in inglese). L'edizione inglese segue dopo; vedi "Cosa cambia in traduzione".
 Il libro nasce dall'Academy (`modules/`) e ne eredita le regole: nessuna invenzione, solo documentazione ufficiale letta dal vivo, dati sintetici, nessun progetto esterno (vedi `CLAUDE.md`, `docs/VERIFICATION.md`, `docs/STYLE.md`, `docs/NARRATIVE.md`).
 
 ## 1. La promessa, in tre righe
@@ -20,7 +20,7 @@ Vuole profondità e riferimenti. Legge tutto, nell'ordine, e usa le appendici co
 
 ### Lettore B: lo "smanettone" di business (curioso, pratico, non engineer)
 Vuole capire cosa fa la piattaforma, cosa chiedere al team dati e cosa può fare da sé (Genie, dashboard, dati condivisi).
-- Percorso corto, 8 capitoli letti per intero: 1 (la mappa), 2 (chi vede cosa), 8 (bronze, silver, gold), 9 (Genie e dashboard), 12 (audit), 13 (sicurezza e costi), 14 (condividere) e 17 (la Grande Opera); negli altri legge l'apertura e il riquadro **Per chi smanetta**.
+- Percorso corto, letto per intero: il prologo (la mappa), il capitolo 3 (chi vede cosa), 7 (bronze, silver, gold), 8 (Genie e dashboard), 9 (agenti con un umano che approva, quando sarà scritto), 11 (audit), 12 (costi e condivisione) e l'epilogo (la Grande Opera); negli altri legge l'apertura e il riquadro **Per chi smanetta**.
 - Ogni riquadro **Per chi smanetta** chiude con una riga **Da chiedere al team dati**: una domanda concreta, da portare in riunione.
 - Può saltare ogni **Sotto il cofano** senza perdere il filo. Glossario (appendice E) e checklist per chi chiede (appendice D, parte 2) sono pensati per lui.
 
@@ -174,3 +174,12 @@ Ogni capitolo chiude il suo file con una riga redazionale (non stampata nel corp
 4. Rilettura indipendente: un secondo agente riapre ogni URL (come in `docs/VERIFICATION.md`).
 5. Rilettura di tono con le liste "fai / non fare" di questo file.
 6. `python book/build_book.py` e controllo visivo del PDF.
+
+## 10. Regole aggiunte dopo le decisioni del proprietario
+1. **Veste grafica = quella delle slide.** `build_book.py` inserisce `site/theme.css` così com'è (navy/azzurro/oro, Red Hat Display, monogramma VL, componenti `.callout`, `.card`, `.badge-slide`, `.joke`, `.terminal`, `.flow`). Si aggiungono solo regole di impaginazione e stampa. Nessun componente nuovo.
+2. **Box ricorrenti, sempre gli stessi** (in questo ordine dentro ogni stazione): **Per chi smanetta** = `callout warn` (con la riga "Da chiedere al team dati"); **Sotto il cofano** = `card`; **Nel repo** = `card` con i richiami; a fine capitolo **Badge sbloccato** = `badge-slide`, con il nome preso da `module.yml`.
+3. **Numerazione**: P (prologo), 1-12 (capitoli), E (epilogo); stazioni `N.k` con il numero del modulo (`<div class="station" id="s-3-1">Stazione 3.1 · modulo 02 · titolo</div>`). I richiami ai moduli si scrivono `{{modulo:09}}` e `{{lab:09}}` (link al repository), ai capitoli `{{cap:10}}`.
+4. **Dichiarazione AI**: il libro è scritto da un modello AI; nulla nel libro lo nasconde; la "Nota sul metodo" lo dice in chiaro e la dichiarazione KDP "AI-generated" è un passo del proprietario (`PUBLISHING.md`). Le revisioni umane si dichiarano solo quando sono avvenute.
+5. **Alchimia "nella tradizione"**: nomi e ordine delle fasi e delle dodici porte si scrivono "nella tradizione", con il link alla fonte letta e la data; la lista di sette operazioni non si scrive (nessuna fonte letta la dà); il raggruppamento in quattro terne è nostro e si dice.
+6. **Introduzione "oggi e domani"**: la parte "oggi" è sorgentata (solo pagine ufficiali Databricks, con data); la parte "domani" è etichettata "scenari / nostra lettura"; mai cifre di mercato del lavoro, mai previsioni attribuite ad altri senza fonte ufficiale.
+7. **Nome del prodotto**: "Databricks" serve solo a indicare la piattaforma; il libro è indipendente e non affiliato (pagina "Note legali").

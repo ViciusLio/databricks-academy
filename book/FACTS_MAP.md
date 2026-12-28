@@ -1,6 +1,6 @@
-# Mappa dei fatti: capitolo 1 (modello per tutti i capitoli)
+# Mappa dei fatti: Prologo e pagine di servizio (modello per tutti i capitoli)
 
-Capitolo: `book/chapters/01-nel-mezzo-del-cammin.md`. Ogni riga è una affermazione fattuale del capitolo.
+Capitolo di prova: il Prologo, `book/chapters/00-prologo-nel-mezzo-del-cammin.md` (prima "capitolo 1"). Vedi sotto anche l'introduzione, la nota sul metodo e le note sulle fonti alchemiche. Ogni riga è una affermazione fattuale del capitolo.
 
 Colonne:
 - **Nota**: chiave della nota a piè di pagina nel file del capitolo (la numerazione stampata è per ordine di apparizione).
@@ -57,3 +57,32 @@ Limite di questo controllo: l'agente è un lettore indipendente di una pagina ma
 2. Elenca ogni fatto in una riga come sopra, con il numero d'ordine del `claim` nel `sources.yml` del modulo.
 3. Se la riga è `ereditata`, decidi se basta: i fatti che possono cambiare (nomi, limiti, anteprime) si rileggono sempre.
 4. Un fatto senza fonte non esce: si toglie o si apre una pagina ufficiale nuova e si registra qui.
+
+## Introduzione "Chi lavora con questa piattaforma" (`book/front/04-introduzione-chi-lavora.md`)
+
+Tutte le pagine sono state lette il 2026-12-28 da un agente di fetch che ha restituito **riassunti automatici**, non il testo letterale: stato `riassunto`, da riaprire a mano prima della stampa. Data "ultimo aggiornamento" mostrata dalle pagine: 23 dicembre 2026.
+
+| # | Affermazione | Fonte | Stato |
+|---|---|---|---|
+| I1 | Gli strumenti di data engineering aiutano la collaborazione tra data scientist, data engineer, data analyst e ML engineer | https://docs.databricks.com/aws/en/getting-started/concepts | riassunto |
+| I2 | Genie è una famiglia di tre prodotti: Genie One (utenti di business), Genie Agents (team dati), Genie Code (sviluppatori e tecnici) | https://docs.databricks.com/aws/en/genie/ | riassunto |
+| I3 | Genie One è pensato per gli utenti di business: un unico punto d'ingresso per dashboard, domande sui dati e app | https://docs.databricks.com/aws/en/getting-started/concepts | riassunto |
+| I4 | Genie Agents, ex Genie Spaces; curati da data analyst (dataset, esempi SQL, istruzioni); i subagenti sono Beta | https://docs.databricks.com/aws/en/genie-agents/ | riassunto |
+| I5 | Genie Code: assistente per sviluppatori e tecnici; di default un classificatore AI approva le azioni degli strumenti; l'utente può approvare ogni azione | https://docs.databricks.com/aws/en/genie-code/ (pagina "approve tool actions" non aperta) | riassunto |
+| I6 | Agent Bricks è per sviluppatori che scrivono codice; Genie Agents per creare agenti senza codice; valutazione con giudici, valutatori personalizzati, feedback di esperti | https://docs.databricks.com/aws/en/agents/concepts/ | riassunto |
+| I7 | Le risposte di Genie si basano sui dati dell'organizzazione e sono governate da Unity Catalog | https://docs.databricks.com/aws/en/genie/ | riassunto |
+| I8 | Nelle pagine lette non compare un ruolo "AI engineer"; lo stato di rilascio di Genie e Agent Bricks non è dichiarato | stesse pagine | **non verificato** (assenza in riassunti) |
+| I9 | Nessuna approvazione umana descritta per Genie Agents e Agent Bricks nelle pagine lette | stesse pagine | **non verificato** (assenza in riassunti) |
+| I10 | Scenari 1-4 e "cosa non diciamo" | nessuna | nostro (previsione, etichettata come tale; nessuna cifra) |
+| I11 | Il modulo 17 (in scrittura) tratta una fabbrica agentica con approvazione umana | indicazione del coordinatore del progetto; non ancora su `origin/main` | da verificare quando il modulo sarà nel repository |
+
+## Fonti alchemiche (OUTLINE.md, BIBLE.md)
+| # | Affermazione | Fonte | Stato |
+|---|---|---|---|
+| A1 | Le fasi sono quattro (nigredo, albedo, citrinitas, rubedo); dopo il XV secolo molti autori comprimono la citrinitas nella rubedo | https://en.wikipedia.org/wiki/Magnum_opus_(alchemy), letta il 2026-12-28 | fonte secondaria; da rinforzare |
+| A2 | Dodici fasi di George Ripley (1471) nell'ordine: calcinazione, soluzione, separazione, congiunzione, putrefazione, congelazione, cibazione, sublimazione, fermentazione, esaltazione, moltiplicazione, proiezione; titolo *Compound of Alchemy* / *Liber duodecim portarum* | stessa pagina e https://en.wikipedia.org/wiki/George_Ripley_(alchemist) | fonte secondaria; da rinforzare (edizione critica o fonte accademica). L'elenco è nella pagina Magnum opus, che cita Linden, *The Alchemy Reader* |
+| A3 | Le operazioni sono spesso raggruppate in sette o dodici, ma nomi, numero e ordine non sono coerenti | stessa pagina | fonte secondaria. **Una lista di sette operazioni non è stata trovata nelle pagine lette** |
+| A4 | Il raggruppamento in 4 terne e l'abbinamento porta-modulo | nessuna | nostro (cornice) |
+
+## Pubblicazione (PUBLISHING.md, Nota sul metodo)
+Pagine KDP lette il 2026-12-28 da un agente di fetch: Content Guidelines (G200672390), formati eBook (G200634390), copertina eBook (G200645690), taglio e margini (GVBQ3CMEQW3W2VL6), immagini (G202169030), Format Your Paperback (G201834190, solo come indice); Guida alla qualità dei contenuti (G200952510) letta in parte. Stato: `letto`, con le lacune elencate in `PUBLISHING.md`. Regole che cambiano: da rileggere prima del caricamento.

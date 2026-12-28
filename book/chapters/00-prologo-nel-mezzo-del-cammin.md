@@ -1,11 +1,13 @@
 ---
-chapter: 1
-title: Nel mezzo del cammin di nostra pipeline
+kind: chapter
+ref: P
+label: Prologo
 part: Prologo: la selva oscura
+title: Nel mezzo del cammin di nostra pipeline
 stage: prima materia
 modules: 00, 01
 status: bozza di Fase 1 (nessuna revisione indipendente ancora)
-shelf_life: Nomi dei tipi di compute, limiti del serverless, stato della Free Edition. Rischio alto. Riguardare per prime le note 8, 12, 13, 14.
+shelf_life: Nomi dei tipi di compute, limiti del serverless, stato della Free Edition. Rischio alto. Riguardare per prime le note sulla Free Edition e sui limiti serverless.
 ---
 
 <div class="epigraph" markdown="1">
@@ -28,6 +30,8 @@ shelf_life: Nomi dei tipi di compute, limiti del serverless, stato della Free Ed
 </div>
 
 </div>
+
+<div class="station" id="s-p-1">Stazione P.1 · modulo 00 · Il primo giorno</div>
 
 ## Lunedì
 
@@ -62,6 +66,8 @@ Sara fa la cosa ragionevole: cerca la risposta nel codice. Apre Gigi.
 Gigi è lungo. I commenti sono di tre epoche diverse, e uno dice solo `NON CAMBIARE`, senza dire cosa. A metà c'è un percorso scritto a mano, con il nome di un server che a nessuno dice più niente. Gigi sa dove gira, nello stesso modo in cui un pesce sa dov'è l'acqua: benissimo, e senza saperlo spiegare.
 
 Sara richiude il file con cautela, come si chiude la porta di una stanza dove dorme qualcuno. Il codice di Gigi non le dirà dove sta il suo calcolo. Questa informazione non sta nel codice, sta nella piattaforma, e bisogna imparare a leggerla.
+
+<div class="station" id="s-p-2">Stazione P.2 · modulo 01 · La mappa</div>
 
 ## Chi sta dentro cosa
 
@@ -143,7 +149,7 @@ Quale scegliere? La regola più semplice: parti dal serverless e passa al resto 
 
 ## Lakehouse, in una frase
 
-La parola è **lakehouse**. Ti capiterà di leggerla ovunque. Suona da brochure, ma la definizione è abbastanza chiara. La documentazione lo descrive come un sistema di gestione dei dati che unisce i vantaggi dei data lake e dei data warehouse.[^lakehouse] Sotto ci sono Delta Lake e Unity Catalog, e con questi due nomi abbiamo già deciso i capitoli due e tre.
+La parola è **lakehouse**. Ti capiterà di leggerla ovunque. Suona da brochure, ma la definizione è abbastanza chiara. La documentazione lo descrive come un sistema di gestione dei dati che unisce i vantaggi dei data lake e dei data warehouse.[^lakehouse] Sotto ci sono Delta Lake e Unity Catalog, e questi due nomi hanno già deciso due capitoli: quello sulle chiavi (Unity Catalog) e quello sulle tabelle (Delta).
 
 Una cosa che non diremo, perché non l'abbiamo trovata scritta: che "c'è una sola copia dei dati". Nel modulo che sta dietro a questo capitolo quella frase era stata scritta e poi corretta: la pagina dice che la piattaforma serve più carichi di lavoro (BI, data engineering, machine learning) su dati governati, e questo è quello che c'è.[^lakehouse-correct]
 
@@ -159,7 +165,7 @@ Poi c'è quello che la documentazione non dice, e che dobbiamo scrivere con chia
 
 Ultima domanda, che il manager non ha fatto ma che arriva sempre: chi paga il calcolo? Qui il libro è breve, perché i prezzi non li scriviamo (cambiano e non ci appartengono: la pagina dei prezzi di Databricks è l'unica fonte).
 
-Una cosa utile, però, si può dire. Per il serverless la documentazione suggerisce di stimare il costo eseguendo un carico rappresentativo e guardando la tabella di sistema `system.billing.usage`. L'uso può comparire con un ritardo fino a 24 ore.[^billing] Il capitolo 13 riprende il filo.
+Una cosa utile, però, si può dire. Per il serverless la documentazione suggerisce di stimare il costo eseguendo un carico rappresentativo e guardando la tabella di sistema `system.billing.usage`. L'uso può comparire con un ritardo fino a 24 ore.[^billing] Il {{cap:12}} riprende il filo.
 
 ## La risposta
 
@@ -171,7 +177,7 @@ Chi guida il team legge, annuisce, e dice soltanto: "Bene. Adesso chiedilo."
 
 Sara spegne il portatile. In una cartella chiamata `final_v2_DEFINITIVO`, Gigi gira ancora.
 
-<div class="box smanetta" markdown="1">
+<div class="callout warn" markdown="1">
 
 #### Per chi smanetta: la mappa in quattro domande
 
@@ -188,7 +194,7 @@ Quello che puoi fare da solo: portare queste quattro domande a ogni nuova richie
 
 </div>
 
-<div class="box cofano" markdown="1">
+<div class="card" markdown="1">
 
 #### Sotto il cofano: i limiti del serverless e un primo comando
 
@@ -208,7 +214,22 @@ DESCRIBE TABLE samples.nyctaxi.trips;
 
 Non abbiamo eseguito questi comandi su un workspace: la sintassi è quella indicata dalla documentazione.[^describe] I comandi per la CLI, con il segnaposto `--profile <your-profile>`, stanno nell'appendice A.
 
-**Il nome che cambia.** Il progetto che nel capitolo 10 chiamiamo "il grimorio" era noto come Databricks Asset Bundles. Dal 16 marzo 2026 la documentazione lo chiama Declarative Automation Bundles.[^rename] Se trovi tutorial più vecchi, cerca con entrambi i nomi e rileggi i comandi nella documentazione attuale.
+**Il nome che cambia.** Il progetto che nel {{cap:10}} chiamiamo "il grimorio" era noto come Databricks Asset Bundles. Dal 16 marzo 2026 la documentazione lo chiama Declarative Automation Bundles.[^rename] Se trovi tutorial più vecchi, cerca con entrambi i nomi e rileggi i comandi nella documentazione attuale.
+
+</div>
+
+
+<div class="card" markdown="1">
+
+#### Nel repo
+Le slide, la teoria e il lab di queste due stazioni: {{modulo:00}} (setup, CLI, profili, hello job) e {{modulo:01}} (platform, compute, dati d'esempio). I comandi passo per passo sono nell'appendice A. Il progetto online, come segnalare errori e le versioni aggiornate sono nella pagina "Il progetto online".
+
+</div>
+
+<div class="badge-slide" markdown="1">
+
+### Badge sbloccati
+**Deployer del Primo Giorno** (modulo 00) e **Navigatore della Platform** (modulo 01). Ora sai dire dove è girata una query e dove stanno i dati. Il badge del primo giorno, a rigore, lo ottieni solo dopo aver eseguito il hello job: noi non l'abbiamo ancora fatto, e lo scriviamo.
 
 </div>
 
