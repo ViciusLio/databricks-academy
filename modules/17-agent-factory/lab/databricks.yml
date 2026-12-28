@@ -1,0 +1,42 @@
+# Lab bundle for module 17 (The Agentic Factory). Synthetic data only. No host, no profile, no secrets:
+# pass --profile <your-profile> on the CLI. Nothing in this folder was run on a workspace or on GitHub.
+# Only resource types listed on the bundle resources page are used: schema, experiment, job.
+# Agent Bricks and `agentbricks deploy` are NOT bundle resources (see theory page); this bundle holds the parts that ARE:
+# the schema for evaluation data and traces, the MLflow experiment that records evaluation runs, and the evaluation job.
+bundle:
+  name: agent_factory_lab
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the lab schema (must already exist).
+    default: main
+  schema:
+    description: Schema for the synthetic evaluation data.
+    default: agent_factory_dev
+  agent_sp:
+    description: Application ID of the service principal the agent jobs run as in prod. No default on purpose, pass it at deploy time.
+  experiment_path:
+    description: Absolute workspace path of the MLflow experiment (the docs require an absolute path). Pass it per target.
+    default: /Workspace/Shared/agent_factory_dev
+
+permissions:
+  - level: CAN_VIEW
+    group_name: users
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      schema: agent_factory_dev
+
+  prod:
+    mode: production
+    variables:
+      schema: agent_factory_prod
+      experiment_path: /Workspace/Shared/agent_factory_prod
+    run_as:
+      service_principal_name: ${var.agent_sp}

@@ -1,0 +1,59 @@
+# READY TO COPY. Not active here: this file lives under lab/ci/, GitHub only runs workflows from .github/workflows/.
+# Academy design, not a docs template. Nothing in this folder was run on GitHub or on a workspace.
+#
+# This workflow runs on pull requests, including the ones a builder agent opens. Treat the PR code as UNTRUSTED:
+#  - the token is read-only and no deploy secret exists in this workflow;
+#  - the only Databricks identity here is a dev-only service principal with no grants on prod, bound to the `agent-dev` environment;
+#  - it checks out the PR with the `pull_request` trigger (not `pull_request_target`), so secrets are not passed to fork PRs
+#    (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows);
+#  - CODEOWNERS must cover .github/ so an agent cannot edit THIS file without a platform owner (see ../policy/CODEOWNERS.template).
+# Pin actions to a full-length commit SHA once you have chosen your versions (GitHub's recommendation):
+# https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+name: pr-validate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read   # least privilege for GITHUB_TOKEN; add id-token: write only on the job that needs OIDC
+
+concurrency:
+  group: pr-validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests-eval-policy:
+    name: Tests, offline evaluation gate, policy check (no workspace needed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the policy check compares against origin/main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Evaluation gate (fails the job below the threshold)
+        run: python agent_project/evaluate_offline.py --min-accuracy 0.9
+      - name: Policy check (what an agent may not touch)
+        run: git diff --name-only origin/main...HEAD | python tools/policy_check.py
+
+  validate-bundle:
+    name: bundle validate and plan (dev only)
+    needs: tests-eval-policy
+    runs-on: ubuntu-latest
+    environment: agent-dev   # dev environment: no required reviewers, dev-only service principal
+    permissions:
+      contents: read
+      id-token: write   # needed for workload identity federation (module 11)
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@v1.32.0   # pin to a release tag you have tested
+      - run: databricks bundle validate -t dev
+      - run: databricks bundle plan -t dev

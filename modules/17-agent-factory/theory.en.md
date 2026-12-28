@@ -1,0 +1,106 @@
+# Theory recap: The Agentic Factory on Databricks
+
+An **agentic factory** is the pattern in which agents do real work, but everything they produce flows through the bundle, is written to Git and reaches Databricks only after a human says yes.
+Two kinds of statements appear here, and every bullet says which: **docs fact** (read on the official page linked, on 2026-12-28, with the release label the page shows) and **our practice** (Academy design: not a Databricks or GitHub feature).
+Draft: not yet reviewed by a second person. **Nothing in the lab was run on a Databricks workspace or on GitHub.** The agent pages move fast: re-open the link before you rely on a label.
+
+## 1. What Databricks documents today for agents
+
+- **Agent Bricks** is "the Databricks agent developer platform", built for developers who write code: you bring an agent built with any framework or harness and choose any model. No release label on the page. Docs fact. [What is Agent Bricks?](https://docs.databricks.com/aws/en/agents/concepts/)
+- **No-code and legacy.** Genie Agents is for creating agents without code. Knowledge Assistant and Supervisor Agent carry a "Legacy" callout and are "no longer recommended for new agents"; the legacy page says "Don't use them for new agents". Docs fact. [Legacy agent offerings](https://docs.databricks.com/aws/en/agents/legacy/), [Knowledge Assistant](https://docs.databricks.com/aws/en/agents/agent-bricks/knowledge-assistant)
+- **Agent Bricks CLI: Beta.** Scaffolds agent code from LangGraph or OpenAI Agents SDK templates, runs it locally (`agentbricks dev`), deploys it (`agentbricks deploy`); `agent.toml` is "the declarative source of truth" for the resources it manages. Needs Python 3.11+ and uv, and an admin must turn on the Agent Memory Sessions preview. Docs fact. [Agent Bricks CLI](https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli), [Quickstart (Beta)](https://docs.databricks.com/aws/en/agents/quickstart)
+- **Agent Runtime.** Runs the agent on Databricks-hosted serverless compute, as the app's service principal. No label shown. Docs fact. [Agent Runtime](https://docs.databricks.com/aws/en/agents/deploy/agent-runtime)
+- **Databricks Apps.** The Apps page does not present agent hosting; it does mention deploying apps with GitHub Actions and bundles. Docs fact. [Databricks Apps](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/)
+- **Evaluation (MLflow).** `mlflow.genai.evaluate(data=..., predict_fn=..., scorers=...)` scores with LLM judges and code-based scorers; built-ins named in the tutorial include RetrievalGroundedness, RelevanceToQuery, Safety and Guidelines. The page "Run evaluations in CI" wraps the call in `mlflow.start_run()`, links the pull request to its run and compares with main, with workload identity federation. **No page we read defines a pass/fail threshold or an exit code**: our gate is our practice. Docs fact + our practice. [Evaluate an agent](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app), [Run evaluations in CI](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci), [Scorers and judges](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/concepts/scorers)
+- **Tracing and monitoring.** Traces can be stored as Unity Catalog Delta tables. Production monitoring with scorers is **Beta** (at most 20 scorers per experiment; each check uses SQL warehouse compute). Docs fact. [Tracing](https://docs.databricks.com/aws/en/mlflow3/genai/tracing/overview), [Production monitoring](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/production-monitoring)
+- **Unity Gateway** (the page that used to be "AI Gateway"): governance for model and MCP services. Guardrails (service policies; outcomes ALLOW, DENY, ASK; fail closed) are **Beta**; rate limits (model: QPM and TPM; MCP: QPM only; at most 20 per service) show no label; the unified trace table is **Beta**. Docs fact. [Unity Gateway](https://docs.databricks.com/aws/en/ai-gateway/), [Guardrails](https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/), [Rate limits](https://docs.databricks.com/aws/en/ai-gateway/rate-limits), [Unified trace table](https://docs.databricks.com/aws/en/ai-gateway/unified-trace-table)
+- **Model Serving for agents** was not read for this module. Do not teach it from here: check the docs.
+
+## 2. Tools for agents
+
+- **MCP.** Three kinds: Databricks-provided, external, custom. Databricks-provided and registered MCPs use Unity Catalog permissions. Docs fact. [MCPs](https://docs.databricks.com/aws/en/generative-ai/mcp/)
+- **Labels.** Genie One MCP: generally available. `system.ai.dbsql`, `.sandbox`, `.web_search`: Beta. Workspace endpoints for Genie Agent, AI Search, DBSQL (legacy) and Unity Catalog functions: **Public Preview**, and they bypass Unity Gateway, so no MCP-level grants, policies, guardrails or tracing there. Docs fact. [Databricks-provided MCPs](https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services)
+- **Genie as a tool (module 14).** The Genie Agent MCP server is Public Preview, read-only, needs the Managed MCP Servers preview enabled by an admin, and access depends on permissions on the Genie Agent and its data. Docs fact. [Genie Agent MCP](https://docs.databricks.com/aws/en/agents/mcp-tools/genie-agent)
+- **Unity Catalog functions as tools.** Public Preview; exposes registered Python and SQL functions with access governed by Unity Catalog permissions. The page lists no privilege (the legacy Supervisor Agent page lists EXECUTE for UC function subagents). Docs fact. [UC functions MCP](https://docs.databricks.com/aws/en/agents/mcp-tools/uc-functions)
+- **Custom MCP servers** are hosted on Databricks Apps; callers need CAN USE on the app and an OAuth token, no personal access tokens. Docs fact. [Custom MCP](https://docs.databricks.com/aws/en/agents/mcp-tools/custom-mcp)
+- **Rule for tools (our practice):** every tool is a door; add them one at a time, as read-only first, and put the list of tools in the pull request. The docs' Govern an MCP page shows that unselected tools do not appear in `tools/list`. [Govern an MCP](https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service)
+
+## 3. Identities and permissions
+
+- **App identity.** Each Databricks app automatically gets a dedicated service principal. The docs advise least privilege and a dedicated service principal per app. Docs fact. [Authentication for agents](https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication), [Apps authorization](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth)
+- **On behalf of the user ("user authorization").** **Public Preview**, enabled by a workspace admin, scope-based. If the forwarded token is missing the call can fall back to the service principal without an error. Remove diagnostic tools such as `whoami` before production. Docs fact. [Authentication for agents](https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication)
+- **Defaults differ between pages.** The CLI page says a tool runs by default with the permissions of the requesting user (`--auth app` for the app's service principal); the Agent Server page says tools run by default as the app's service principal. We do not resolve it: test on dev. Docs fact (the discrepancy is ours to note). [CLI](https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli), [Agent Server](https://docs.databricks.com/aws/en/agents/deploy/agent-server)
+- **Grants, tags, budgets** are modules 02 and 13: the agent's service principal gets only the grants of the agent's tables and functions. Our practice.
+
+## 4. What can be a bundle resource
+
+The bundle resources page (read 2026-12-28) lists, among others: `app`, `experiment`, `job`, `pipeline`, `schema`, `volume`, `registered_model`, `model_serving_endpoint`, `genie_spaces`, `genie_agents`, `mcp_service`, `model_service`, `model_provider_service`, `vector_search_endpoint`, `vector_search_index`, `secret_scope`, `sql_warehouse`. It does **not** list Agent Bricks or an "agents" type. Several of these (genie agents and spaces, MCP, model service) say they work only with the direct deployment engine. About 40 percent of that page was not read (the keys of `registered_model` and vector search are UNVERIFIED here). Docs fact. [Bundle resources](https://docs.databricks.com/aws/en/dev-tools/bundles/resources)
+
+- `app`: `source_code_path` (or `git_source`), `config`, `resources` with per-resource permissions; `user_api_scopes` and `budget_policy_id` are Public Preview, `space` is Beta. A bundle deploy "doesn't automatically deploy the app to compute": run it (`bundle run`) or `apps deploy`. [Apps with bundles](https://docs.databricks.com/aws/en/dev-tools/bundles/apps-tutorial)
+- `experiment`: the name must be an absolute workspace path, and not under /Repos. [Bundle resources](https://docs.databricks.com/aws/en/dev-tools/bundles/resources)
+- `model_serving_endpoint`: `ai_gateway` is supported only for external model and provisioned throughput endpoints; `run_as` is not supported. [Bundle resources](https://docs.databricks.com/aws/en/dev-tools/bundles/resources), [run_as](https://docs.databricks.com/aws/en/dev-tools/bundles/run-as)
+- `bundle generate` has `app`, `dashboard`, `genie-space`, `job`, `pipeline`: nothing for agents. [Bundle commands](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands)
+- **The gap.** `agentbricks deploy` is not a bundle resource, and its page names no bundle, Git or CI integration. Option A: host the agent as an `apps` resource. Option B: run the Agent Bricks CLI deploy inside the protected deploy job, which is **our design and UNVERIFIED** (the CLI's flag reference lives on GitHub and was not read). Never invent bundle keys for agents.
+- **Dev and prod targets.** In production mode, `run_as` and permissions must be specified (unless a service principal path is used), cluster overrides are not allowed, and the Git branch must match the target's `git.branch` if set; development mode prefixes names and pauses schedules. Docs fact. [Deployment modes](https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes)
+
+## 5. The factory (Academy design)
+
+1. **Builder agent** (any coding agent) works on a branch `agent/<topic>`, changes code, tests and evaluation data, and opens a pull request. It has no deploy credentials, no merge right, no approver role. Our practice.
+2. **Pull request checks** (`lab/ci/pr-validate.yml`): tests, an offline evaluation gate, a path policy check, then `bundle validate` and `bundle plan` on dev with a dev-only identity (module 11). Our practice; the validate and plan commands are docs facts ([Bundle commands](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands)).
+3. **Branch protection** on `main`: require a pull request, "Require review from Code Owners", required status checks, no bypass. Docs fact. [About protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+4. **CODEOWNERS** puts a human owner on `.github/`, the CODEOWNERS file itself, the policy file and the grants. The docs: the file must be on the base branch, owners need write access, approval by any one owner is enough, define an owner for the CODEOWNERS file itself. Docs fact. [About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+5. **Protected environment** `agent-prod`: required reviewers (up to 6, one approval is enough), "Prevent self-review", deployment branches limited to `main`, administrator bypass off (the default allows it). A job that references the environment cannot read its secrets until a reviewer approves, and waits at most 30 days. Docs fact. [Managing environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments), [Reviewing deployments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments)
+6. **Credentials only there.** The prod service principal and its federation policy (module 11) are bound to the environment subject. The builder agent never receives them. Our practice on docs facts. [GitHub OIDC for Databricks](https://docs.databricks.com/aws/en/dev-tools/auth/provider-github)
+7. **Promotion** is dev, then prod, from `main`, re-running the gate on the exact commit (`lab/ci/deploy-prod.yml`; modules 09 and 10 for targets). Our practice.
+8. **Audit.** `system.access.audit` (Public Preview), `system.ai_gateway.usage` (with `run_by` and `run_as`), traces in Unity Catalog; GitHub keeps the PR, review and deployment approval. Docs fact. [Audit logs](https://docs.databricks.com/aws/en/admin/system-tables/audit-logs), [Usage tracking](https://docs.databricks.com/aws/en/ai-gateway/usage-tracking)
+9. **Kill switch and rollback.** `bundle destroy` "permanently deletes" previously deployed jobs, pipelines and artifacts (docs fact; rehearse on dev). Rollback = redeploy the previous Git commit through the same protected job (our practice). Rate limits and removing grants stop spend and access. [Bundle commands](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands)
+
+## 6. Risk table
+
+| What can go wrong | Control | Kind |
+|---|---|---|
+| Prompt injection through data or a ticket (text that tells the agent what to do) | Treat data as data in the agent code and the policy file; no write tool without a human approval; reviewers read tool lists in the PR. The docs mention approval only on a legacy page ("helps protect against prompt-injection driven writes"); the Beta guardrails page lists jailbreak attempts, not prompt injection | our practice |
+| Over-broad grants | Dedicated service principal per app, least privilege; grants live in files owned by CODEOWNERS; `policy_check.py` flags `permissions:` and `run_as:` lines | docs fact (least privilege, [source](https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication)) + our practice |
+| Runaway cost | Rate limits on model and MCP services; tags and budgets (module 13); monitoring checks that use SQL warehouse compute are billed | docs fact ([rate limits](https://docs.databricks.com/aws/en/ai-gateway/rate-limits)) |
+| The agent edits its own guardrails (workflow, CODEOWNERS, policy) | CODEOWNERS on those paths plus "Require review from Code Owners"; owner for CODEOWNERS itself | docs fact (mechanism) + our practice (which paths) |
+| The agent deploys by itself or approves itself | No credentials for the agent; environment with required reviewers and "Prevent self-review"; no auto-merge on agent PRs | docs fact (environments) + our practice (no auto-merge; the docs say auto-merge waits for required reviews) |
+| A fork or a trigger leaks secrets | `pull_request` (not `pull_request_target`) for untrusted code; secrets not passed to fork workflows; read-only `GITHUB_TOKEN` by default permission | docs fact ([events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [hardening](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)) |
+| A green check that nobody tests | Break the agent on purpose (lab step 4); empty evaluation set fails closed | our practice |
+| A user token missing, the call runs as the service principal | Test the user-authorization path; log actions on behalf of users | docs fact (warning on the auth page) |
+
+## 7. Best practices
+
+- Say "docs fact" or "our practice" in every design review. A control that is only a text file is advice, not a control.
+- Keep the evaluation set in Git, synthetic or approved, and make an empty or tiny set fail. A threshold is a decision of people: write it in the PR that changes it, owned by a human.
+- Pin the Databricks CLI and GitHub actions (full commit SHA is the docs' recommendation) and give the workflow `permissions: contents: read`. [Hardening](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
+- Treat Preview and Beta as "may change": put the label in the PR that adopts the feature.
+- Rehearse `bundle destroy` and a rollback on dev, on a calendar.
+
+## 8. Common pitfalls
+
+- Teaching Knowledge Assistant or Supervisor Agent as the way to build agents: they are legacy now.
+- Looking for an `agents:` key in `databricks.yml`: it does not exist on the resources page.
+- Assuming administrators cannot bypass environment rules (the default is that they can).
+- Listing two teams on one CODEOWNERS line and expecting both to approve (any one owner is enough).
+- Using `pull_request_target` and checking out the PR code.
+- Workspace MCP endpoints that "bypass Unity Gateway": no MCP-level policies or tracing there.
+- Believing a green gate: the gate you did not break on purpose is a gate you have not tested.
+
+## Quiz (5 questions, answers at the bottom)
+
+1. Which GitHub environment setting stops the person who triggered a deployment from approving it?
+2. Is `agentbricks deploy` a bundle resource, and what is the release label of the Agent Bricks CLI page?
+3. Where does the pass/fail threshold of our evaluation gate come from?
+4. Why is a CODEOWNERS entry for `/.github/CODEOWNERS` itself needed?
+5. Name two things the lab bundle contains that the docs list as bundle resources, and one thing it deliberately does not contain.
+
+**Answers.**
+1. "Prevent self-review". [Managing environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+2. No, it is not on the resources table; the CLI page is labelled Beta. [Resources](https://docs.databricks.com/aws/en/dev-tools/bundles/resources), [CLI](https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli)
+3. Our practice: the docs pages we read show how to run and compare evaluations but define no threshold. [Run evaluations in CI](https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci)
+4. Otherwise a PR could change who owns everything else; the docs say to define an owner for the CODEOWNERS file itself. [About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+5. A schema, an MLflow experiment and a job; it contains no agent resource and no Agent Bricks deploy, because they are not bundle resources. [Resources](https://docs.databricks.com/aws/en/dev-tools/bundles/resources)
+
+## Official sources
+
+[Agent Bricks](https://docs.databricks.com/aws/en/agents/concepts/) · [Agent Bricks CLI](https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli) · [MCPs](https://docs.databricks.com/aws/en/generative-ai/mcp/) · [Authentication for agents](https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication) · [Unity Gateway](https://docs.databricks.com/aws/en/ai-gateway/) · [Bundle resources](https://docs.databricks.com/aws/en/dev-tools/bundles/resources) · [GitHub environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) · [Branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners). Related modules: 02, 09, 10, 11, 12, 13, 14. Full list with read dates: `sources.yml`.

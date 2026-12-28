@@ -5,7 +5,7 @@ One bundle, nine steps, a colleague who can run it without you.
 
 Note: Final project, about 3 hours. It reuses modules 00 to 15 and teaches no new feature. Cast: Sara, junior data engineer at DataDevilAngel (fictional), Gigi the legacy script. Everything is synthetic; every CLI command carries a profile placeholder. Nothing in the lab was executed by the author on a workspace.
 
-<!-- slide dark | eyebrow: The Return - Canto 7 | src: https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_XXXIV -->
+<!-- slide dark | eyebrow: The Return - Canto 9 | src: https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_XXXIV -->
 <p class="canto-verse">tanto ch’i’ vidi de le cose belle<br>che porta ’l ciel, per un pertugio tondo.<br>E quindi uscimmo a riveder le stelle.</p>
 
 <small>Dante, Inferno XXXIV, 137-139. Gloss (ours): until I saw the beautiful things the sky carries, through a round opening. And from there we came out to see the stars again.</small>

@@ -24,7 +24,7 @@ which are standard Italian metrics). Our "Remake / Rifacimento" must follow the 
 Each verse below was read on it.wikisource.org (pages opened, text copied from the page, canto totals checked) on the date shown. Wikisource marks a
 line number only every third verse, so intermediate numbers were counted from the tercet structure. Leading or trailing quotation marks and
 final punctuation of the speaker's turn may be trimmed where the quote begins or ends mid-sentence. Remakes are ours and carry no
-technical claim. Canto numbering in eyebrows is per book (Prologue 1-3, Inferno 1-2, Purgatory 1-3, Paradise 1-2, The Return 1-7).
+technical claim. Canto numbering in eyebrows is per book (Prologue 1-3, Inferno 1-2, Purgatory 1-3, Paradise 1-2, The Return 1-9 (09 to 1, 10 to 2, 11 to 3, 12 to 4, 13 to 5, 15 to 6, 16 to 7, 17 to 8, 99 to 9)).
 
 | Module | Cantica | Canto | Lines | Verse | Wikisource URL | Date checked |
 |---|---|---|---|---|---|---|
@@ -46,6 +46,8 @@ technical claim. Canto numbering in eyebrows is per book (Prologue 1-3, Inferno 
 | 15 | Paradiso | I | 10-12 | Veramente quant’io del regno santo / ne la mia mente potei far tesoro, / sarà ora materia del mio canto. | https://it.wikisource.org/wiki/Divina_Commedia/Paradiso/Canto_I | 2026-12-22 |
 | 99 (opening) | Inferno | XXXIV | 137-139 | tanto ch’i’ vidi de le cose belle / che porta ’l ciel, per un pertugio tondo. / E quindi uscimmo a riveder le stelle. | https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_XXXIV | 2026-12-22 |
 | 99 (closing) | Paradiso | XXXIII | 144-145 | sì come rota ch’igualmente è mossa, / l’amor che move il sole e l’altre stelle. | https://it.wikisource.org/wiki/Divina_Commedia/Paradiso/Canto_XXXIII | 2026-12-22 |
+| 16 | Inferno | IV | 130-132 | Poi ch’innalzai un poco più le ciglia, / vidi ’l maestro di color che sanno / seder tra filosofica famiglia. | https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_IV | 2026-12-28 |
+| 17 | Purgatorio | XXVII | 140-142 | libero, dritto e sano è tuo arbitrio, / e fallo fora non fare a suo senno: / per ch’io te sovra te corono e mitrio | https://it.wikisource.org/wiki/Divina_Commedia/Purgatorio/Canto_XXVII | 2026-12-28 |
 
 ## Our terzine
 
@@ -72,3 +74,5 @@ means not yet approved by the owner. Self-score = mean of five criteria (form, r
 | 15 | `modules/15-sharing/slides.en.md`, `slides.it.md` | Quel che serbai nel gold è condiviso:<br>un buon modello per chi viene dopo,<br>ogni colonna ha il suo senso preciso. | ABA: condiviso / preciso | 11 / 11 / 11 | Il tesoro nel gold si condivide, con un template per chi viene dopo e un significato preciso per ogni colonna. | Paradiso I 10-12 (far tesoro) | 3.8 | draft |
 | 99a | `modules/99-capstone/slides.en.md`, `slides.it.md` (opening slide) | Uscimmo a rivedere un giorno raro:<br>nessun allarme: il lavoro è già in prod;<br>ben scritto, controllato, e il cielo è chiaro. | ABA: raro / chiaro (B: prod, tronco) | 11 / 10 tronco (=11) / 11 | Dante esce a riveder le stelle; Sara esce a rivedere un giorno raro, un lunedì senza allarmi, con il lavoro in prod, scritto e controllato. | Inferno XXXIV 137-139 (riveder le stelle) | 4.0 | draft |
 | 99b | `modules/99-capstone/slides.en.md`, `slides.it.md` (closing slide) | Come una ruota che gira pian piano,<br>dal README chiunque la rimette in moto,<br>e il buon lavoro, poi, passa di mano. | ABA: piano / mano | 11 / 11 / 11 | Come la ruota mossa ugualmente: dal README chiunque può riavviare il lavoro, che così passa di mano senza chiamare Sara. | Paradiso XXXIII 144-145 (rota, stelle) | 3.8 | draft |
+| 16 | `modules/16-governance-quality/slides.en.md`, `slides.it.md` | Il maestro dei tag l'elenco ha dato,<br>e solo chi ha ASSIGN lo può attaccare;<br>certified è un valore guadagnato. | ABA: dato / guadagnato (B: attaccare, open) | 11 / 11 / 11 | La policy del tag governato fissa i valori ammessi, solo chi ha ASSIGN può attaccarlo, e certified è un valore che ci si guadagna. | Inferno IV 130-132 (il maestro di color che sanno) | 3.5 | draft |
+| 17 | `modules/17-agent-factory/slides.en.md`, `slides.it.md` | L’agente scrive il codice in un ramo,<br>ma il sì lo dà soltanto chi rilegge:<br>e se qualcosa sbaglia, lo richiamo. | ABA: ramo / richiamo (B open: rilegge) | 11 / 11 / 11 | L’agente scrive su un ramo, il sì lo dà solo chi rilegge; se qualcosa va storto si richiama la versione precedente. | Purgatorio XXVII 140-142 (libero arbitrio, corona) | 3.8 | draft |

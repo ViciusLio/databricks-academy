@@ -1,0 +1,13 @@
+# OPTIONAL, NOT INCLUDED BY databricks.yml. Needs Databricks CLI 1.24.0 or newer and the direct deployment engine
+# (docs: the data_quality_monitors resource is only supported with the direct engine; added in CLI 1.24.0).
+# The author's local CLI (v1.14.0) does not know this key, so the offline validator would fail with it.
+# To try it: set `engine: direct` under `bundle:` in databricks.yml and copy the block below into resources/gov.yml.
+#
+# resources:
+#   data_quality_monitors:
+#     lab_anomaly:
+#       object_type: schema            # a schema monitor runs anomaly detection; a table monitor runs data profiling
+#       object_id: ${resources.schemas.lab.schema_id}
+#       anomaly_detection_config:
+#         excluded_table_full_names:   # marked (Beta) in the docs
+#           - ${var.catalog}.${var.schema_name}.staging_scratch

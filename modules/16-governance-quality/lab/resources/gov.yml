@@ -1,0 +1,11 @@
+resources:
+  schemas:
+    lab:
+      catalog_name: ${var.catalog}
+      name: ${var.schema_name}
+      comment: Governance and quality lab (synthetic data only)
+      grants:
+        - principal: ${var.reader_group}
+          privileges:
+            - USE_SCHEMA
+            - SELECT
