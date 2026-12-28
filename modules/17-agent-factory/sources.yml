@@ -1,0 +1,282 @@
+# Module 17 sources. Pages were read on 2026-12-28 through a summarizing fetch tool: wording below is paraphrased unless in quotes; re-open the URL before quoting a label or a number.
+# status 'confirmed' = the claim was found on the page; notes list what was NOT read or NOT found. Review by a second agent still pending (module status stays draft).
+- claim: Agent Bricks is described as the Databricks agent developer platform, for developers who write code; you bring an agent built with any framework or harness. Page shows no release label.
+  url: https://docs.databricks.com/aws/en/agents/concepts/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: Genie Agents is for creating agents without code; earlier products such as Knowledge Assistant and Supervisor Agent are no longer recommended for new agents.
+  url: https://docs.databricks.com/aws/en/agents/concepts/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Slides say 'legacy / not recommended for new agents', not 'removed'.
+- claim: 'Legacy index: legacy agent offerings are no longer best practice; ''Don''t use them for new agents''; Knowledge Assistant is replaced by Genie Agents, Supervisor Agent by Genie Agents or the Agent
+    Bricks CLI.'
+  url: https://docs.databricks.com/aws/en/agents/legacy/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Knowledge Assistant and Supervisor Agent pages carry a 'Legacy' callout (agents/agent-bricks/knowledge-assistant, .../multi-agent-supervisor).
+- claim: Agent Bricks CLI is labelled Beta; it scaffolds agent code (LangGraph or OpenAI Agents SDK templates), commands include init, dev, deploy, deployments, tools, mcp, tracing; agent.toml is the declarative
+    source of truth for managed resources.
+  url: https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Flags are documented on GitHub (databricks-ai-bridge) which we did not read. The page does not mention Git, CI or bundles.
+- claim: Agent Bricks quickstart is labelled Beta; needs Python 3.11+ and uv; a workspace admin must turn on the Agent Memory Sessions preview; deploy grants the agent's service principal access to bound
+    stores.
+  url: https://docs.databricks.com/aws/en/agents/quickstart
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: Agent Runtime runs the agent on Databricks-hosted serverless compute and the agent runs as the app's service principal. No release label shown.
+  url: https://docs.databricks.com/aws/en/agents/deploy/agent-runtime
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Agent Server: ''the library that turns your agent code into a service''; by default the agent''s tools run with the permissions of the app''s service principal.'
+  url: https://docs.databricks.com/aws/en/agents/deploy/agent-server
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Slight difference with the CLI page (tools run with the user''s permissions by default, ''--auth app'' for the app): quoted as ''check the page''.'
+- claim: The Agent Bricks CLI page says a tool added runs by default with the permissions of the user who sent the request; --auth app runs it as the app's service principal; UC function tools support only
+    auth app.
+  url: https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: MLflow Tracing stores traces as Unity Catalog Delta tables with schema- and table-level access control. No label shown.
+  url: https://docs.databricks.com/aws/en/mlflow3/genai/tracing/overview
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Evaluation: mlflow.genai.evaluate(data=..., predict_fn=..., scorers=...) scores with LLM judges and code-based scorers; built-in names on the tutorial include RetrievalGroundedness, RelevanceToQuery,
+    Safety, Guidelines.'
+  url: https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Tutorial needs mlflow[databricks]>=3.14.0. The tutorial documents no pass/fail threshold or exit code: a threshold is OUR practice.'
+- claim: '''Run evaluations in CI'': wrap mlflow.genai.evaluate() in mlflow.start_run(), link the pull request to its evaluation run, compare with the main baseline; GitHub Actions example with workload
+    identity federation. The page defines no threshold or exit code.'
+  url: https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Read through a summarizing fetch; re-open before quoting.
+- claim: Production monitoring of traces with scorers is labelled Beta; at most 20 scorers per experiment; each check uses SQL warehouse compute.
+  url: https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/production-monitoring
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'AI Gateway is now presented as Unity Gateway: governance for model and MCP services (service policies as guardrails, rate limits, usage tracking, inference tables).'
+  url: https://docs.databricks.com/aws/en/ai-gateway/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: The URL still says ai-gateway.
+- claim: Guardrails (service policies) are labelled Beta, need the 'Unity Gateway Service Policies' preview, outcomes ALLOW / DENY / ASK, fail closed; the page lists jailbreak attempts but does not mention
+    prompt injection.
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/service-policies/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Rate limits apply to model and MCP services (MCP: queries per minute only); at most 20 rate limits per service; over the limit returns HTTP 429. No label shown.'
+  url: https://docs.databricks.com/aws/en/ai-gateway/rate-limits
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Usage tracking: system table system.ai_gateway.usage covers model and MCP services; identity_metadata has run_by and run_as. No label shown.'
+  url: https://docs.databricks.com/aws/en/ai-gateway/usage-tracking
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: Unified trace table is labelled Beta (a Unity Catalog table you choose, not a system table); needs the Unity Gateway Tracing preview.
+  url: https://docs.databricks.com/aws/en/ai-gateway/unified-trace-table
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: Audit log system table system.access.audit is labelled Public Preview; the page does not list agent or serving service names.
+  url: https://docs.databricks.com/aws/en/admin/system-tables/audit-logs
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Module 12 covers it. For MCP calls the Govern an MCP page says to look at mcpCall events in system.access.audit.
+- claim: 'Govern an MCP: audit in system.access.audit (mcpCall), usage in system.ai_gateway.usage with service_type MCP_SERVICE, service policies on MCPs are Beta; unselected tools do not appear in tools/list.'
+  url: https://docs.databricks.com/aws/en/ai-gateway/govern-mcp-service
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'MCP index: three types (Databricks-provided, external, custom); Databricks-provided and registered MCPs use Unity Catalog permissions; Databricks recommends the Genie One MCP server for natural-language
+    business questions.'
+  url: https://docs.databricks.com/aws/en/generative-ai/mcp/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: This URL is the MCPs page; the old agent-framework/agent-tool URL serves the same content.
+- claim: 'Databricks-provided MCPs: Genie One MCP is generally available; system.ai.dbsql, system.ai.sandbox, system.ai.web_search are Beta; workspace endpoints (Genie Agent, AI Search, DBSQL legacy, UC
+    functions) are Public Preview and bypass Unity Gateway tracing, grants, policies and guardrails.'
+  url: https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: Unity Catalog functions MCP server is labelled Public Preview; exposes Python and SQL UC functions as tools governed by Unity Catalog permissions.
+  url: https://docs.databricks.com/aws/en/agents/mcp-tools/uc-functions
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: The page lists no privilege; the legacy Supervisor Agent page lists EXECUTE for UC function subagents.
+- claim: Genie Agent MCP server is labelled Public Preview, needs an admin to enable Managed MCP Servers, access depends on permissions on the Genie Agent and its data, calls do not go through Unity Gateway,
+    read-only.
+  url: https://docs.databricks.com/aws/en/agents/mcp-tools/genie-agent
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Module 14 covers Genie Agents.
+- claim: Custom MCP servers are hosted on Databricks Apps; callers need CAN USE on the app and an OAuth token (no personal access tokens). No label shown.
+  url: https://docs.databricks.com/aws/en/agents/mcp-tools/custom-mcp
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Agent authentication (agents on Databricks Apps): the app gets an automatically created service principal as identity; ''Follow the principle of least privilege... a dedicated service principal
+    per app''.'
+  url: https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Page title 'Authentication for agents'.
+- claim: User authorization (on behalf of the user) is labelled Public Preview and must be enabled by a workspace admin; if the forwarded token is missing the call falls back to the service principal without
+    raising.
+  url: https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Apps authorization: each app has a dedicated service principal; user authorization is scope-based; best practices include not logging tokens and recording structured audit logs for actions on
+    behalf of users.'
+  url: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Databricks Apps page: serverless platform, billed per hour of compute while running; mentions deploying apps with GitHub Actions and Declarative Automation Bundles; does not present agent hosting
+    itself.'
+  url: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Agent hosting is on the Agent Runtime page.
+- claim: Bundle resources table lists app, experiment, job, schema, volume, registered_model, model_serving_endpoint, genie_spaces, genie_agents, mcp_service, model_service, model_provider_service, vector_search_endpoint,
+    vector_search_index, secret_scope, sql_warehouse and more; it does NOT list Agent Bricks or an 'agents' type.
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Some sections say they work only with the direct deployment engine (genie_agents, genie_spaces, mcp_service, model_service, model_provider_service...). Parts of the page (about 40 percent) were
+    not read: registered_model keys NOT VERIFIED.'
+- claim: 'app resource: required source_code_path (also git_source alternative), config, resources with per-resource permission values; user_api_scopes and budget_policy_id are labelled Public Preview,
+    space is Beta.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'experiment resource: name must be an absolute workspace path; cannot be created under /Repos.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'model_serving_endpoint: ai_gateway supports only external model and provisioned throughput endpoints; run_as is not supported for model serving endpoints.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Bundles apps tutorial: deploys an app with a bundle; ''Deploying a bundle doesn''t automatically deploy the app to compute'' (use bundle run or apps deploy); production should use a service principal.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/apps-tutorial
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Needs CLI 0.250.0 or above per the page.
+- claim: 'bundle generate subcommands: app, dashboard, genie-space, job, pipeline. There is no generate for agents.'
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: bundle destroy permanently deletes previously deployed jobs, pipelines and artifacts; flags --auto-approve, --force-lock. bundle plan has no --auto-approve. deploy has --auto-approve, --fail-on-active-runs,
+    --force-lock.
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Production mode: run_as and permissions must be specified when not using a service principal path, cluster overrides not allowed, Git branch must match the target''s git.branch if set. Dev mode
+    pauses schedules and prefixes names.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'run_as: if the deploying identity differs from run_as only jobs and pipelines are supported; model serving endpoints do not support run_as.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/run-as
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: The Supervisor Agent legacy page says approval 'helps protect against prompt-injection driven writes'. It is the only prompt injection mention found in the agent pages read; no dedicated prompt
+    injection page was found.
+  url: https://docs.databricks.com/aws/en/agents/agent-bricks/multi-agent-supervisor
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Absence claim: pages read, not a full-site search.'
+- claim: 'GitHub environments: required reviewers up to six, one approval is enough; ''Prevent self-review''; wait timer; deployment branches; a job cannot access environment secrets until a reviewer approves;
+    administrators can bypass by default.'
+  url: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Plan limits: for private repositories required reviewers need a paid plan, see the page.'
+- claim: 'Reviewing deployments: reviewer opens the run, ''Review deployments'', Approve and deploy or Reject; with self-approval prevented you cannot approve a run you initiated.'
+  url: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: Custom deployment protection rules are in public preview and powered by GitHub Apps.
+  url: https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Not used in this module.
+- claim: 'Protected branches: require pull request reviews, require review from Code Owners, required status checks, ''Do not allow bypassing the above settings'' (by default admins are not restricted),
+    restrict who can push.'
+  url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'CODEOWNERS: file in .github/, root or docs/; must be on the base branch; owners need write access; approval from any one owner is sufficient; define an owner for the CODEOWNERS file itself; the
+    example comment says the last matching pattern takes precedence.'
+  url: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: 'Security hardening: set the default GITHUB_TOKEN permission to read only; pin actions to a full-length commit SHA; use intermediate environment variables against script injection; do not check
+    out untrusted code in pull_request_target; CODEOWNERS can monitor changes to workflow files.'
+  url: https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: The page content is titled 'Secure use reference'.
+- claim: 'GITHUB_TOKEN: use the permissions key; grant the least required access.'
+  url: https://docs.github.com/en/actions/security-guides/automatic-token-authentication
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+- claim: For pull_request workflows from forks, secrets (except GITHUB_TOKEN) are not passed and the token is read-only. pull_request_target runs in the context of the base branch.
+  url: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: The last ~16 KB of this long page were not read verbatim.
+- claim: Auto-merge merges a pull request after all required reviews and status checks pass.
+  url: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Our rule 'no auto-merge for agent PRs' is practice, not a docs rule.
+- claim: 'Rulesets: can have a bypass list (roles, teams, GitHub Apps); rulesets are for Team and Enterprise plans on the page; when branch protection and rulesets overlap, all applicable rules are enforced.'
+  url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: The 'Require a pull request' rule page was not read.
+- claim: Dante, Purgatorio XXVII, verses 140-142 (libero, dritto e sano è tuo arbitrio...), read on it.wikisource.org.
+  url: https://it.wikisource.org/wiki/Divina_Commedia/Purgatorio/Canto_XXVII
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: Verse 141 is marked on the page; 142 is counted. Page revision 20260424202713.
+- claim: 'UNVERIFIED, not taught as fact: the Agent Bricks CLI flag reference (GitHub databricks-ai-bridge), whether ''agentbricks deploy'' can run inside a CI job with workload identity federation, and
+    Free Edition support for any of this.'
+  url: https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli
+  checked_on: '2026-12-28'
+  status: unchecked
+  note: Lab README marks option (b) as UNVERIFIED.
+- claim: 'UNVERIFIED: registered_model and vector_search keys in bundle resources (page section not read); how permissions of a model_serving_endpoint are listed on the permissions page (NOT LISTED there).'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-28'
+  status: unchecked
+  note: ''

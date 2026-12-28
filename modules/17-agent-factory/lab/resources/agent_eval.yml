@@ -1,0 +1,26 @@
+resources:
+  schemas:
+    agent_data:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: "Synthetic data for the agent factory lab"
+
+  experiments:
+    agent_eval_runs:
+      name: ${var.experiment_path}
+
+  jobs:
+    agent_eval_gate:
+      name: agent_eval_gate
+      tasks:
+        - task_key: offline_eval
+          spark_python_task:
+            python_file: ../agent_project/evaluate_offline.py
+            parameters:
+              - --min-accuracy
+              - "0.9"
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
