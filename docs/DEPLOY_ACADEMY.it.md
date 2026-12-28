@@ -1,0 +1,254 @@
+# Deploy dell'intera Academy su Databricks Free Edition
+
+English: [DEPLOY_ACADEMY.md](DEPLOY_ACADEMY.md)
+
+**Nulla di quanto scritto in questa guida, in `academy-bundle/` o in `scripts/build_academy_bundle.py` è stato eseguito su un workspace.** I comandi sono scritti dalle docs ufficiali
+(riletta il 2026-12-28) e i file generati sono stati controllati solo offline contro lo schema JSON della CLI. Le righe "Atteso" sono ciò che le docs fanno prevedere, non output incollato.
+Il tuo primo run vero e l'esperimento. Annota cosa succede in [LAB_TEST_LOG.md](LAB_TEST_LOG.md), bene o male che vada.
+
+**L'avvertenza onesta.** Le pagine di Free Edition non dicono se la Databricks CLI e i bundle (Declarative Automation Bundles) funzionino su Free Edition
+([Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition), [limiti](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)).
+Il passo 6, lo smoke test, è il modo per scoprirlo. Se fallisce, fermati li: il resto della guida non funzionerebbe nemmeno, e puoi aprire una issue con il testo dell'errore.
+
+Se funziona ottieni un solo bundle che fa il deploy dei lab dell'Academy come job, pipeline, schemi e volumi, uno schema per modulo, con nomi che non si scontrano mai.
+Com'e costruito e cosa cambia: [academy-bundle/README.md](../academy-bundle/README.md). Cosa ci sta e cosa no: [FREE_EDITION.md](FREE_EDITION.md) (sezione finale in italiano).
+
+Ogni comando CLI qui sotto ha `--profile <your-profile>`: sostituisci il segnaposto con il nome del profilo che crei al passo 4. Mai token, host o nomi di profilo in un file del repository.
+`<workspace-url>` e l'indirizzo del tuo workspace nel browser.
+
+---
+
+## 1. Iscriviti a Free Edition
+
+1. Vai alla pagina di iscrizione indicata in [Sign up for Databricks Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition) e scegli un metodo.
+   La pagina dei limiti cita email OTP, Google e Microsoft ([limiti amministrativi](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations#administrative-limitations)).
+2. Free Edition è per uso non commerciale ([limiti aggiuntivi](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations#additional-limitations)). Studiare va bene; il lavoro per clienti no.
+3. Apri il workspace e copia il suo indirizzo: è il tuo `<workspace-url>`.
+4. Leggi una volta la [pagina dei limiti](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations), con il caffe in mano. Le cinque righe che contano:
+   solo serverless; un solo SQL warehouse (2X-Small); al massimo 5 task di job in parallelo per account; una sola pipeline attiva per tipo; nessuna console account.
+
+## 2. Trova il catalogo dove scrivere
+
+Serve **un catalogo esistente** in cui puoi creare schemi (`USE CATALOG` e `CREATE SCHEMA`). I lab usano `main` come default; le pagine Free Edition che abbiamo letto non nominano i tuoi cataloghi.
+Apri Catalog nel workspace, scegli un catalogo utilizzabile e annota il nome: lo passi come `catalog` al passo 7. Gli schemi sono creati dal bundle e dai job, uno per modulo:
+`<schema_prefix>_mNN`, per esempio `academy_dev_m03` (target `dev`) o `academy_prod_m03` (target `prod`).
+
+## 3. Installa la CLI e il resto
+
+Docs: [Install or update the Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/install). Scegli il tuo sistema:
+
+```powershell
+winget install Databricks.DatabricksCLI
+```
+macOS (Homebrew, come da docs): `brew tap databricks/tap`, poi `brew trust databricks/tap` (Homebrew 6.0.0 e successivi), poi `brew install databricks`.
+Linux o WSL: `curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh` (le docs consigliano di leggere prima lo script).
+
+Apri un terminale **nuovo** e controlla:
+
+```powershell
+databricks -v
+```
+Atteso: un numero di versione. Usa una release recente: le docs citano chiavi e comandi che richiedono versioni più nuove del minimo per i bundle (v0.218.0), e il modulo 13 richiede la 1.14.0 o successiva.
+
+Servono anche Python 3.10 o successivo con i requisiti del repo (per generatore e validatore) e `uv` per il modulo 08 (il lab costruisce la wheel con `uv build --wheel`; vedi il README di quel lab):
+
+```powershell
+pip install -r requirements.txt
+```
+
+## 4. Login con un profilo con nome
+
+Docs: [Authentication for the Databricks CLI, OAuth user-to-machine](https://docs.databricks.com/aws/en/dev-tools/cli/authentication#oauth-user-to-machine-u2m-authentication).
+
+```powershell
+databricks auth login --host <workspace-url> --profile <your-profile>
+```
+Atteso: si apre il browser, fai il login, il terminale conferma. Potrebbe proporti un nome di profilo: accettalo o scrivi il tuo. Poi elenca i profili:
+
+```powershell
+databricks auth profiles -o text
+```
+Atteso: compare il nome del tuo profilo. Il token sta nell'archivio sicuro del sistema operativo, non in un file di questo repo (docs: "Token storage").
+Non aprire né incollare `~/.databrickscfg` da nessuna parte. Se il browser non si apre, le docs descrivono un login con device code per macchine senza browser; richiede una CLI più nuova e un'impostazione da admin, quindi potrebbe non essere disponibile.
+
+## 5. Costruisci il bundle
+
+I lab restano in `modules/`; lo script li assembla in `academy-bundle/build/` (non committato). Nulla qui parla con Databricks.
+
+```powershell
+python scripts/build_academy_bundle.py --tier core --pipeline 05
+```
+Atteso: `built 11 modules into ...\academy-bundle\build (pipeline slot: 05)` e una riga che dice che il modulo 06 è stato saltato (una pipeline alla volta, vedi sotto).
+Leggi `academy-bundle/build/BUILD_REPORT.md`: elenca, modulo per modulo, cosa è stato riusato, rinominato e scartato.
+
+| Cosa vuoi | Comando |
+|---|---|
+| Moduli 00-10 e 15, pipeline del modulo 05 | `python scripts/build_academy_bundle.py --tier core --pipeline 05` |
+| Come sopra, ma la pipeline medallion (06) al posto della 05 | `python scripts/build_academy_bundle.py --tier core --pipeline 06` |
+| Moduli 11-14 (chiedono di più al workspace, vedi matrice) | `python scripts/build_academy_bundle.py --tier ops` |
+| Il capstone | `python scripts/build_academy_bundle.py --tier capstone` |
+| Tutto, per testare i limiti apposta | `python scripts/build_academy_bundle.py --tier all --pipeline all` |
+
+Perche una pipeline sola di default: la pagina dei limiti dice "One active pipeline per pipeline type" e non definisce "active". Se una pipeline deployata ma ferma conti o no e **ignoto**.
+Costruisci con `--pipeline all` più avanti per scoprirlo, e annotalo. Deploya un tier alla volta: i tier sono bundle diversi (`academy_core`, `academy_ops`, ...); costruire `all` dopo `core` proverebbe a ricreare gli stessi job.
+
+## 6. Smoke test: l'hello job del modulo 00 (qui scopri se la CLI funziona)
+
+Usa il piccolo lab originale, non il bundle grande. Se qualcosa si rompe, vuoi il sospettato più piccolo possibile.
+
+```powershell
+cd modules/00-welcome/lab
+```
+```powershell
+databricks bundle validate -t dev --profile <your-profile>
+```
+Atteso (docs: [bundle validate](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands#databricks-bundle-validate)): riepilogo con nome, target, host, utente e percorso, poi `Validation OK!`.
+
+```powershell
+databricks bundle deploy -t dev --profile <your-profile>
+```
+Atteso: `Deployment complete!` (il testo può cambiare). Il job ha il prefisso di sviluppo `[dev <tuo nome breve>]` ([deployment modes](https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes#development-mode)).
+
+```powershell
+databricks bundle run hello_job -t dev --profile <your-profile>
+```
+Atteso: un URL di run, poi successo; il log del task stampa il saluto.
+
+Se i tre passi sono andati: CLI e bundle funzionano sul tuo workspace Free Edition. Annotalo. Se uno e fallito: copia il testo **esatto** dell'errore nel log e fermati. Non indovinare una soluzione a memoria: la fonte sono le docs.
+
+Pulisci lo smoke test (l'ambito di destroy e spiegato al passo 12):
+
+```powershell
+databricks bundle destroy -t dev --profile <your-profile>
+```
+```powershell
+cd ../../..
+```
+
+## 7. Imposta il catalogo (e il resto) con le variabili
+
+Le variabili sono valori di deploy ([Substitutions and variables](https://docs.databricks.com/aws/en/dev-tools/bundles/variables#set-a-variables-value)). Tre modi documentati: `--var="nome=valore"` sul comando,
+una variabile d'ambiente `BUNDLE_VAR_<nome>`, oppure le `variables` di un target. Il bundle grande ha queste, tutte con default (vedi `academy-bundle/build/databricks.yml`):
+
+| Variabile | Default | Significato |
+|---|---|---|
+| `catalog` | `main` | l'unico catalogo di tutti i moduli |
+| `schema_prefix` | `academy_dev` (dev) / `academy_prod` (prod) | il modulo NN scrive in `<schema_prefix>_mNN` |
+| `m03_row_count`, `m08_row_count`, `m09_row_count`, `m10_rows` | `"1000"` (prod `"5000"`) | numero di righe sintetiche |
+| `m02_reader_group` | `account users` | gruppo che riceve i grant di lettura nel modulo 02; su Free Edition potrebbe non esistere (ignoto), cambialo se il deploy si lamenta |
+| `m07_alert_email` | `data-team@example.com` | non porta da nessuna parte; metti il tuo indirizzo |
+| altre (`m00_greeting`, `m04_batch`, ...) | il default del lab | |
+
+Esempio: `--var="catalog=<your-catalog>" --var="m07_alert_email=<your-email>"`. Nota: le variabili sono fissate al deploy; per cambiare un valore, rifai il deploy ([nota nelle docs](https://docs.databricks.com/aws/en/dev-tools/bundles/variables#set-a-variables-value)).
+Tieni gli **stessi** flag `--var` su ogni comando (validate, deploy, run, destroy), oppure imposta una volta le variabili `BUNDLE_VAR_`.
+
+## 8. Valida il bundle grande
+
+```powershell
+cd academy-bundle/build
+```
+```powershell
+databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+```
+Atteso: riepilogo e `Validation OK!`. Avvisi su proprieta sconosciute vorrebbero dire che lo schema della tua CLI differisce da quello che abbiamo usato (v1.14.0): aggiorna prima la CLI.
+Anteprima facoltativa di ciò che il deploy creerebbe (documentata, ma funzione più recente: controlla `databricks bundle plan -h` sulla tua versione):
+
+```powershell
+databricks bundle plan -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+```
+
+## 9. Deploy
+
+```powershell
+databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+```
+Cosa dicono le docs della modalita development: prefissa i nomi delle risorse deployate con `[dev <short_name>]`, mette in pausa schedule e trigger (i moduli 07 e 99 hanno comunque una schedule in pausa) e abilita run concorrenti.
+Il modulo 08 costruisce prima una wheel sulla tua macchina (`uv build --wheel`): se manca `uv`, il deploy fallisce li. Il deploy crea soltanto, non avvia job: non può toccare il limite di 5 task.
+Guarda cosa esiste:
+
+```powershell
+databricks bundle summary -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+```
+Atteso: nome del bundle, target, elenco di job, pipeline, schemi e volumi con link (docs: [bundle summary](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands#databricks-bundle-summary)).
+
+## 10. Lancia il primo job, poi gli altri, uno alla volta
+
+```powershell
+databricks bundle run m00_hello_job -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+```
+Atteso: un URL di run, poi successo. Le chiavi dei job seguono lo schema `mNN_<chiave del job nel lab>`. Ordine suggerito (ognuno aspetta il precedente; è lo stile Free Edition: una cosa alla volta):
+
+| Ordine | Run | Cosa produce (schema `<schema_prefix>_mNN`) |
+|---|---|---|
+| 1 | `m00_hello_job` | stampa un saluto (lo stesso job dello smoke test, ora dal bundle grande) |
+| 2 | `m01_explore_trips` | un riepilogo della tabella di esempio `samples.nyctaxi.trips` |
+| 3 | `m03_delta_lifecycle` | una tabella Delta tra create, merge, evolve, inspect |
+| 4 | `m04_land_and_ingest` | file JSON in un volume, poi bronze con Auto Loader |
+| 5 | `m05_generate_landing`, poi `bundle run m05_orders_pipeline` | file di landing, poi l'update della pipeline (solo se lo slot pipeline e 05) |
+| 6 | `m07_daily_orders` | ingest, ramo condizionale, for-each sulle regioni (concorrenza 2), publish |
+| 7 | `m08_orders_tx` | job con wheel: transform, poi check |
+| 8 | `m09_generate_data` | tabella di ordini sintetici |
+| 9 | `m10_orders_pipeline` | schema + volume + generate + summarise |
+| 10 | `m15_build_gold` | tabella gold per il lab di sharing |
+
+Il modulo 02 non ha job: schema e volume esistono dopo il deploy. I moduli 06, 12, 99 (pipeline), 11, 13, 14 stanno in altri tier o chiedono un altro `--pipeline`.
+Per lanciare i semplici in fila senza cliccare c'è un job generato che li chiama **uno dopo l'altro**:
+
+```powershell
+databricks bundle run academy_chain -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+```
+Anche questo non e testato. Salta 05 (passo manuale della pipeline) e 07 (fan-out). Passa i parametri con `--params` (docs: [bundle run](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands#databricks-bundle-run)) dove un job li ha, per esempio `batch` dei moduli 06 o 99.
+
+## 11. Leggi i risultati
+
+- L'output di `bundle run` finisce con lo stato del run e un URL. Aprilo per vedere ogni task e il suo log.
+- `databricks bundle summary` (passo 9) da i link diretti a ogni risorsa.
+- Tabelle e volumi: Catalog nel workspace, `<your-catalog>`, schema `academy_dev_mNN`.
+- Il README di ogni modulo (`modules/<NN>-.../lab/README.md`) dice cosa guardare e quale output aspettarsi.
+- Un task che fallisce è un dato, non un verdetto su di te. Copia il testo dell'errore nel log. Le ipotesi sbagliate costano quota; le domande giuste sono gratis.
+
+## Cosa aspettarsi quando si tocca un limite
+
+Cosa dice la pagina dei limiti ([inizio pagina](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)): se superi la quota, le risorse di calcolo del workspace vengono spente e restano non disponibili per il resto della giornata
+(nei casi estremi, per il resto del mese); dati e impostazioni non vengono cancellati; riprendi quando il limite si azzera.
+Quindi: smetti di lanciare cose per oggi, non rifare il deploy in loop, torna domani. Gli altri limiti (5 task concorrenti, una pipeline attiva per tipo, un warehouse 2X-Small) non hanno un testo d'errore documentato in quella pagina.
+Quando ne tocchi uno, **scrivi il messaggio esatto nel log**. È la documentazione che manca, e puoi scriverla tu.
+
+## 12. Ferma e pulisci
+
+```powershell
+databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+```
+Cosa dicono le docs ([bundle destroy](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands#databricks-bundle-destroy)): cancella in modo permanente job, pipeline e artefatti (e altre risorse) deployati di quel bundle, target e workspace, e non si può annullare.
+Chiede conferma; `--auto-approve` salta la domanda (non usarlo mentre impari).
+
+Attenzione ai dati:
+
+- **Schemi e volumi definiti come risorse del bundle** (moduli 02, 06, 10 e 99) vengono eliminati con il bundle. Le pagine che abbiamo letto non dicono cosa succede alle tabelle dentro. `DROP SCHEMA` rifiuta per default uno schema non vuoto (`RESTRICT`)
+  ([DROP SCHEMA](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-drop-schema)); se il destroy fallisca o faccia cascade e **ignoto**. Guarda cosa c'è dentro prima di fare destroy.
+- **Schemi creati dagli script dei job** (tutti gli altri moduli) **non** sono risorse del bundle: `destroy` li lascia, con le loro tabelle. Toglili tu nell'editor SQL a fine lavoro, per esempio
+  `DROP SCHEMA IF EXISTS <your-catalog>.academy_dev_m03 CASCADE;` (secondo la pagina citata, CASCADE fa un soft delete dello schema e dei suoi oggetti; i dati di tabelle managed e volumi restano per un periodo di recupero, 7 giorni di default). Controlla il nome due volte. Poi ricontrolla.
+- La cartella `.databricks/` accanto a `databricks.yml` è stato locale; sta dentro la cartella `build/`, ignorata da git.
+- I file deployati stanno nel workspace sotto il root path del bundle (default `~/.bundle/<nome bundle>/<target>`, secondo le docs del deploy). La pagina di destroy parla di job, pipeline e artefatti: guarda quella cartella dopo e cancella ciò che resta.
+- Cambiare nome del bundle, target o workspace fa dimenticare alla CLI il legame con le risorse deployate ([docs del deploy](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands#bundle-target-and-identity)): prima destroy, poi cambia.
+
+## 13. Registra cosa è successo
+
+Apri [LAB_TEST_LOG.md](LAB_TEST_LOG.md) e aggiungi una riga per modulo: data, versione CLI, comando, risultato, testo dell'errore. Prima le prove, poi le conclusioni.
+Il campo `lab_tested: true` nel `module.yml` di un modulo lo imposta **solo il proprietario**, dopo un run vero con le prove nel log. Non uno script, non un assistente AI, non la speranza.
+
+---
+
+## Se qualcosa va storto (elenco breve, non sostituisce le docs)
+
+| Sintomo | Cosa controllare |
+|---|---|
+| `bundle validate` si lamenta di catalogo o variabile | i flag `--var` su quel comando; il nome del catalogo in Catalog |
+| Il deploy fallisce sui permessi del gruppo `users` (target prod) | il gruppo è un'ipotesi copiata dai lab; modifica `permissions` del target `prod` nel file generato, oppure resta su `dev` |
+| Il deploy fallisce sui grant del modulo 02 | `m02_reader_group` (default `account users`) potrebbe non esistere per te; passa un altro gruppo |
+| Il deploy fallisce nel modulo 08 | `uv` e installato ed e nel PATH? |
+| File mancanti nel workspace dopo il deploy | la build tiene `sync.include` per `resources/**` e `mNN/**`, perché le regole di `.gitignore` possono nascondere file alla sync ([sync include ed exclude](https://docs.databricks.com/aws/en/dev-tools/bundles/reference#include-and-exclude)); controlla i `.gitignore` sopra la cartella build |
+| Una pipeline non parte | lo slot unico di pipeline; ferma l'altra e annota cosa dice il messaggio |
+| Tutto si è fermato per oggi | il comportamento della quota qui sopra; domani è un altro giorno |
+
+Pensiero finale: un deploy che fallisce con un errore chiaro è un buon primo appuntamento. Ti dice qualcosa di vero sull'altra parte.
