@@ -11,8 +11,8 @@ title: Note legali
 
 **Dati e personaggi.** Sara, Gigi, DataDevilAngel e tutti i dati dell'esempio sono inventati. Ogni somiglianza con persone, aziende o dati reali è casuale.
 
-**Licenza.** [LICENZA: da decidere dal proprietario. Al 2026-12-22 il repository pubblico non ha un file LICENSE, quindi per impostazione predefinita tutti i diritti sono riservati. Le opzioni comuni e i loro pro e contro sono in `book/PUBLISHING.md`.]
+**Licenza.** Il codice del progetto è sotto licenza MIT (file `LICENSE` nel repository). I testi del progetto sono sotto Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (file `LICENSE-CONTENT.md`). L'edizione a stampa o Kindle di questo libro, la sua impaginazione e la copertina non sono rilasciate con quelle licenze.
 
-**Diritto d'autore.** [Titolare e anno: da compilare dal proprietario.]
+**Diritto d'autore.** Copyright (c) 2026 ViciusLio. [Forma definitiva della dicitura per l'edizione stampata: da confermare dal proprietario.]
 
 **Dante.** I versi della *Divina Commedia* sono di pubblico dominio. Le terzine intitolate "Rifacimento" sono nostre.

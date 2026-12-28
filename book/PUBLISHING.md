@@ -36,16 +36,10 @@ Nessuna dipendenza nuova: libreria standard più `markdown` (già in `requiremen
 ## 3. QR code: specifica
 La libreria standard di Python non genera QR code e non abbiamo aggiunto dipendenze. Opzioni: (a) il proprietario genera il QR con uno strumento fidato offline e lo inserisce come SVG nel colophon e in quarta di copertina; (b) se si accetta una dipendenza, la libreria `segno` o `qrcode` (da elencare nella PR prima di installare). Contenuto: `https://github.com/ViciusLio/databricks-academy` (repository) o `https://viciuslio.github.io/databricks-academy/` (sito). Livello di correzione errori M, margine bianco (quiet zone) di 4 moduli, lato stampato almeno 2 cm, solo nero su bianco.
 
-## 4. Licenza del repository: opzioni (decide il proprietario)
-Al 2026-12-22 (verifica del coordinatore) e ancora oggi nel checkout, il repository pubblico **non ha un file LICENSE**: per impostazione predefinita tutti i diritti sono riservati, quindi nessuno può legalmente riusare o copiare niente, pur essendo pubblico. Non scegliamo noi.
+## 4. Licenza del repository (decisa dal proprietario)
+- **Codice**: licenza **MIT**, file `LICENSE` (lab, script, `site/build.py`, `academy-bundle/`, file CI).
+- **Testi** (slide, teoria, `docs/`, il manoscritto del libro in `book/`, README): **CC BY-NC-SA 4.0**, file `LICENSE-CONTENT.md`.
+- **Fuori dalla licenza**: l'edizione a stampa o Kindle dell'autore (file impaginati, copertina, edizioni pubblicate), che il titolare può pubblicare e vendere con altre condizioni. Dante resta di pubblico dominio; Databricks e i suoi marchi restano dei proprietari; la documentazione ufficiale non è copiata.
+- Nota dal file stesso: se e come il diritto d'autore si applichi a testi generati con AI dipende dalla giurisdizione ed è incerto; l'avviso dichiara l'intenzione del titolare, non è un parere legale.
 
-| Opzione | Per | Contro |
-|---|---|---|
-| **CC BY-NC-SA 4.0** per testi e slide | Chi riusa deve citarti; vietato l'uso commerciale; le opere derivate restano libere alle stesse condizioni | "Non commerciale" è un concetto ambiguo (per esempio nelle aziende, nei corsi a pagamento); incompatibile con altre licenze; non adatta al codice |
-| **CC BY 4.0** per testi e slide | Massima diffusione; solo attribuzione | Chiunque può rivendere il testo, anche in concorrenza con il tuo libro |
-| **CC BY-NC-ND 4.0** | Nessuna opera derivata e nessun uso commerciale | Impedisce traduzioni e adattamenti da parte di altri; l'Academy nasce modulare e riusabile |
-| **MIT** per codice (lab, script) | Brevissima, molto compresa, permissiva | Nessuna concessione esplicita di brevetti; chi usa può chiudere le proprie modifiche |
-| **Apache-2.0** per codice | Concede esplicitamente i diritti di brevetto, ha una clausola di marchio | Più lunga; richiede di conservare gli avvisi |
-| **Tutti i diritti riservati** (stato attuale) | Massimo controllo, nessuna scelta da fare | Il repository pubblico resta, di fatto, non riusabile; scoraggia segnalazioni e contributi |
-
-Combinazione tipica: testi sotto CC BY-NC-SA o CC BY, codice sotto MIT o Apache-2.0, con file e avvisi che dicono cosa copre cosa. Due note: (1) il titolare del diritto può dare licenze aperte al pubblico e vendere comunque il libro: le due cose non si escludono; tienilo però documentato, perché KDP può chiedere conferma dei diritti se il contenuto è anche liberamente disponibile online; (2) la scelta non cambia la regola su Dante (pubblico dominio) né le citazioni brevi della documentazione, che restano sotto i loro diritti. Non è consulenza legale: se la vendita conta, serve un parere.
+Due promemoria per la pubblicazione su KDP: (1) KDP non accetta contenuti protetti da copyright liberamente disponibili sul web se non li fornisce il titolare: il titolare è l'autore, ma conviene conservare la prova (il repository e questo file); (2) una licenza aperta sul manoscritto e la vendita dell'edizione dell'autore non si escludono, ma KDP può chiedere conferma dei diritti. La pagina "Note legali" del libro cita queste licenze.
