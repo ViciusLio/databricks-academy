@@ -1,0 +1,44 @@
+# Module 16: Governance and data quality in Unity Catalog. Completes module 02. Facts read live on 2026-12-28 (see sources.yml); lab NOT run on a workspace.
+track: {en: "Operate", it: "Operare"}
+track_order: 3
+order: 16
+title: {en: "Governance and data quality: the map of trust", it: "Governance e qualità dei dati: la mappa della fiducia"}
+summary:
+  en: "After this module you can label data with governed tags, protect it at scale with one ABAC policy, mark it certified or deprecated, switch on data quality monitoring, trace who is affected by a change, and say which control belongs to which module of the Academy."
+  it: "Dopo questo modulo sai etichettare i dati con i governed tag, proteggerli su larga scala con una sola policy ABAC, segnarli come certified o deprecated, attivare il data quality monitoring, capire chi è colpito da un cambiamento e dire quale controllo appartiene a quale modulo dell'Academy."
+duration_min: 55
+level: intermediate
+prerequisites: ["02-unity-catalog", "05-pipelines"]
+free_edition: partial     # UNVERIFIED: the Free Edition pages do not name governed tags, ABAC, data quality monitoring or bundles. Test before promising. See sources.yml.
+status: draft
+verified_on: null
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "DataDevilAngel now has hundreds of tables. Per-table masks are already out of date, nobody can tell which table is the trusted one, a late load silently broke a dashboard, and a column rename is about to hit people Sara has never met. She needs one map of trust before the next audit."
+  it: "DataDevilAngel ha ormai centinaia di tabelle. Le mask tabella per tabella sono già in ritardo, nessuno sa quale tabella sia quella affidabile, un caricamento in ritardo ha rotto in silenzio una dashboard e il rename di una colonna sta per colpire persone che Sara non ha mai incontrato. Le serve una mappa della fiducia prima del prossimo audit."
+use_case:
+  en: "DataDevilAngel: a governed tag on personal data masked everywhere by one policy, a certified customers table, anomaly detection on the schema and lineage to see who a change reaches."
+  it: "DataDevilAngel: un governed tag sui dati personali mascherati ovunque da una sola policy, una tabella clienti certified, anomaly detection sullo schema e il lineage per vedere chi tocca un cambiamento."
+outcomes:
+  en:
+    - "Tell free-form tags from governed tags and say who may create and assign each"
+    - "Write one ABAC policy that masks every column carrying a governed tag"
+    - "Mark a table certified or deprecated and find it again through search"
+    - "Explain what data quality monitoring (anomaly detection and data profiling) does and what it needs"
+    - "Place each quality control on the map: constraints, expectations, monitoring, lineage and audit"
+  it:
+    - "Distinguere i tag liberi dai governed tag e dire chi li può creare e assegnare"
+    - "Scrivere una policy ABAC che maschera ogni colonna con un governed tag"
+    - "Segnare una tabella come certified o deprecated e ritrovarla con la ricerca"
+    - "Spiegare cosa fa il data quality monitoring (anomaly detection e data profiling) e cosa richiede"
+    - "Collocare ogni controllo sulla mappa: constraint, expectation, monitoring, lineage e audit"
+skills: [unity-catalog, governed-tags, abac, data-quality, lineage, certification]
+badge: {en: "Trust Cartographer", it: "Cartografo della Fiducia"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: ritorno
+book_order: 4
+book: {en: "Book IV, The Return (rubedo): descend and share", it: "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo

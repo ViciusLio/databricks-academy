@@ -1,0 +1,237 @@
+# Module 16 sources. Read live on 2026-12-28 with a summarizing fetch tool (wording paraphrased; page-level labels as the pages show them).
+# Not yet independently re-checked: status stays 'confirmed' = read once by the author's research pass; module status is draft.
+# Anything marked 'unchecked' is NOT taught as fact.
+
+- claim: 'Governed tags are "account-level tags with enforced rules"; users can still create tags that are not governed. The words "free-form tag" are our label, not the docs''.'
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Page reads: governed-tags overview wording. Tag page last updated 2026-12-23.'
+
+- claim: 'Taggable: catalogs, schemas, tables, columns, volumes, views, functions, registered models, model versions, secrets, external metadata objects (Public Preview), services; dashboards, notebooks, apps, Genie Agents have their own pages.'
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'External metadata tagging is labelled Public Preview; SQL for it needs DBR 18.2+. Not taught beyond the label.'
+
+- claim: 'Limits: 50 tags per securable object, 1,000 column tags per table, 256 characters for key and value, keys case sensitive, tag keys cannot contain . , - = / :'
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Section Constraints.'
+
+- claim: 'Assigning a tag needs ownership, or APPLY TAG on the object plus USE SCHEMA and USE CATALOG; a governed tag also needs ASSIGN on the tag.'
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Section Requirements.'
+
+- claim: 'SQL: SET TAG / UNSET TAG on Databricks Runtime 16.1+; ALTER <object> ... SET TAGS on 13.3+; example ALTER TABLE ... ALTER COLUMN ... SET TAGS (''pii'' = ''ssn'').'
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'The page shows the SET TAG ON CATALOG example and the column ALTER example; table SET TAG form is the certification page example.'
+
+- claim: 'Tags show on the object Overview in Catalog Explorer, are searchable, and are in INFORMATION_SCHEMA CATALOG_TAGS, COLUMN_TAGS, SCHEMA_TAGS, TABLE_TAGS, VOLUME_TAGS.'
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Column names of those views NOT read: the lab says UNVERIFIED.'
+
+- claim: 'Tags do not inherit down to the column level; tags on a catalog or schema are inherited by child objects for ABAC and for search.'
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Sections on implicit inheritance.'
+
+- claim: 'Governed tag = account-level tag plus a tag policy (key, optional allowed values); administrators control who can assign it; max 1,000 governed tags per account and 500 allowed values each; not for compute or jobs.'
+  url: https://docs.databricks.com/aws/en/admin/governed-tags/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Disallowed characters in governed tag keys/values differ from the free tag list (* . / < > % & ? \ =): read both pages.'
+
+- claim: 'System governed tags are predefined by Databricks and cannot be edited or deleted; example system.certification_status with values certified or deprecated.'
+  url: https://docs.databricks.com/aws/en/admin/governed-tags/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+
+- claim: 'Automate governed tag assignment, custom classifiers and tag propagation are labelled beta.'
+  url: https://docs.databricks.com/aws/en/admin/governed-tags/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Named only to label them; not taught.'
+
+- claim: 'Creating a governed tag needs the CREATE permission at account level (account admins and workspace admins by default); SQL: CREATE GOVERNED TAG name [DESCRIPTION ...] [VALUES (...)]; ALTER/DROP GOVERNED TAG need MANAGE.'
+  url: https://docs.databricks.com/aws/en/admin/governed-tags/manage-governed-tags
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'A bundle resource, REST API or Terraform for creating governed tags: NOT STATED on the page.'
+
+- claim: 'Deleting a governed tag referenced by an ABAC policy makes queries in the policy scope fail with INVALID_PARAMETER_VALUE.UC_ABAC_UNKNOWN_TAG_POLICY.'
+  url: https://docs.databricks.com/aws/en/admin/governed-tags/manage-governed-tags
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Used for the cleanup order in the lab.'
+
+- claim: 'Governed tag permissions CREATE (account), MANAGE and ASSIGN (account or per tag); account admins hold all three by default; creators get MANAGE on their tags; changes can take 30 seconds or more to propagate.'
+  url: https://docs.databricks.com/aws/en/admin/governed-tags/manage-permissions
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+
+- claim: 'ABAC: access decided by evaluating attributes; policy types row filter and column mask (tables), GRANT, DENY (Beta), service (Beta); metastore-level policies, identity attributes and context attributes are Beta.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'No page-level label on the overview; per-feature Beta labels as listed. A release-notes summary says cross-engine ABAC was announced GA in 2026-10: seen only in a summarized read, so NOT taught as a date.'
+
+- claim: 'CREATE [OR REPLACE] POLICY name ON {METASTORE | CATALOG | SCHEMA | TABLE} ... COLUMN MASK fn TO principals [EXCEPT principals] FOR TABLES [WHEN] MATCH COLUMNS has_tag_value(...) AS alias ON COLUMN alias; also UI, REST, SDKs, Terraform; SHOW POLICIES, DESCRIBE POLICY, DROP POLICY.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/policies
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Lab SQL adapted from the docs mask_ssn example (not executed).'
+
+- claim: 'Creating a policy needs MANAGE or ownership on the securable where it attaches, plus EXECUTE on the function; tagging needs ASSIGN on the tag and APPLY TAG on the object ("Tagging is a security boundary").'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+
+- claim: 'A policy applies to all objects of the FOR type across the object and its descendants; the docs recommend attaching at the highest applicable level, usually the catalog; has_tag and has_tag_value are the current names (hasTag, hasTagValue still work).'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/core-concepts
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+
+- claim: 'Compute: serverless, standard on DBR 16.4+, or dedicated on 16.4+ with fine-grained access control; quotas include 100 policies per catalog or schema, 50 per table, 20 principals per policy; ABAC policies use governed tags, not ungoverned tags.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Quotas are docs numbers on 2026-12-28: say "check the page" in class.'
+
+- claim: 'Limitations: conflicting policies for one user make Databricks block access with an error; deep and shallow clones unsupported on tables with ABAC policies; policies on views need DBR 19+ and metric views are unsupported.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/abac/requirements
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Release notes (Dec 2026 heading, verbatim): "ABAC on views is generally available".'
+
+- claim: '"For consistent row filtering and column masking across many tables, ABAC policies are the recommended approach." Table-level filters and masks: one mask per column, not on views, no time travel, no clones, DBR 12.2 LTS+, dedicated compute needs 15.4+.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Table owner or MANAGE sets them.'
+
+- claim: 'DISCREPANCY: the current filters-and-masks page says it recommends enabling ANSI mode (spark.sql.ansi.enabled = true) for type mismatches. The module 02 review (2026-12-22) found no such recommendation. The page may have changed.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/
+  checked_on: '2026-12-28'
+  status: unchecked
+  note: 'NOT taught here. Owner or reviewer: re-open the page and update module 02 if the sentence is confirmed.'
+
+- claim: 'Data quality monitoring has two capabilities, anomaly detection and data profiling; "Data profiling was formerly known as Lakehouse Monitoring." Both run on serverless compute and are billed as serverless DBUs under the DATA_QUALITY_MONITORING billing product.'
+  url: https://docs.databricks.com/aws/en/data-quality-monitoring/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Docs say renamed, NOT replaced or deprecated. No prices given by the pages read.'
+
+- claim: 'Anomaly detection monitors the tables of a schema for freshness and completeness; results go to system.data_quality_monitoring.table_results (no storage billing); enabling needs MANAGE on the schema or its catalog; serverless must be available; no views or foreign tables; Catalog Explorer enable path; up to 50 schemas at a time on a catalog.'
+  url: https://docs.databricks.com/aws/en/data-quality-monitoring/anomaly-detection/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Page has no page-level label. Beta: percent null for completeness, completeness slicing, recently resolved incidents. A release-notes summary says anomaly detection was announced GA in 2026-10 (summarized read only, not taught as a date).'
+
+- claim: 'Anomaly detection alerts: created in the results UI, recipients are users or notification destinations; schema alerts need MANAGE on the schema.'
+  url: https://docs.databricks.com/aws/en/data-quality-monitoring/anomaly-detection/alerts
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+
+- claim: 'Data profiling computes summary statistics and drift over time for a table; creates two Delta metric tables and a dashboard; needs USE CATALOG, USE SCHEMA, SELECT and MANAGE; time series and inference profiles look at the last 30 days; one profile per table per metastore; snapshot max 4 TB.'
+  url: https://docs.databricks.com/aws/en/data-quality-monitoring/data-profiling/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Profile types: snapshot, time series, inference (create-monitor-api page).'
+
+- claim: 'Metric tables are {output_schema}.{table_name}_profile_metrics and _drift_metrics; deleting a profile does not delete the metric tables or dashboard.'
+  url: https://docs.databricks.com/aws/en/data-quality-monitoring/data-profiling/monitor-output
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Delete behaviour is on the API page.'
+
+- claim: 'Create a profile with the Python SDK (databricks-sdk 0.68.0+, w.data_quality.create_monitor); the older quality_monitors API is called deprecated on this page.'
+  url: https://docs.databricks.com/aws/en/data-quality-monitoring/data-profiling/create-monitor-api
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Code not executed. The legacy API page was not opened.'
+
+- claim: 'Bundle resource data_quality_monitors: direct engine only, added in CLI 1.24.0; object_type schema = anomaly detection, table = data profiling (data_profiling_config with output_schema_id and one of snapshot, time_series, inference_log); excluded_table_full_names is (Beta). The older quality_monitors resource also exists; the page does not say which replaces which.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Examples read on the AWS page. Section read from a summarizing tool in part: re-open before quoting field names.'
+
+- claim: 'No bundle resource key for governed tags, tag assignment, ABAC policies, row filters, column masks or certification (searched the resource list and text).'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/resources
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Absence claim: time sensitive, same as module 15. Schemas have no tags field; owner of a schema resource is always the deployment user.'
+
+- claim: 'Certification: system tag system.certification_status, values certified and deprecated; needs ASSIGN on that governed tag plus APPLY TAG, USE SCHEMA, USE CATALOG or ownership; SQL SET TAG ON TABLE ... `system.certification_status` = `certified`; search certificationStatus:certified; updates may take a few minutes; certified shows a check mark.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/certify-deprecate-data
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'The old path discover/certified-deprecated returns 404 (2026-12-28). No release label on the page; automation of certification is (beta).'
+
+- claim: 'Comments: any user with BROWSE can view them; tables and columns need ownership or MODIFY and SELECT plus USE CATALOG and USE SCHEMA; views need the owner (MANAGE is not enough); saving a comment runs an ALTER and can disrupt pipelines and jobs.'
+  url: https://docs.databricks.com/aws/en/comments/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'AI-generated comments: the comments page and the Catalog Explorer page list different object types: not taught.'
+
+- claim: 'BROWSE lets users see that an object exists and view name, description and tags without access to data; docs recommend granting BROWSE on catalogs to All account users. APPLY TAG, MANAGE, MANAGE ACCESS CONTROL, READ METADATA definitions.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/access-control/privileges-reference
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'MANAGE: manage privileges, transfer ownership and delete an object without being the owner; ALL PRIVILEGES does not include MANAGE.'
+
+- claim: 'Search covers table and column names and comments and tag keys; tag search needs at least BROWSE and exact terms; semantic search is Public Preview.'
+  url: https://docs.databricks.com/aws/en/search/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+
+- claim: 'Who can grant privileges: the object owner, the owner of the containing catalog or schema, a holder of MANAGE, a metastore admin; BROWSE on the object or a parent shows the owner.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/manage-privileges/
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Same claim as module 02, re-read.'
+
+- claim: 'Lineage is captured automatically down to columns for queries on Databricks; viewing needs at least BROWSE on the parent catalog; Catalog Explorer lineage retained indefinitely for data after 2024-09-01; system tables keep a rolling 395 days by default.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/data-lineage
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Same as module 02, re-read.'
+
+- claim: 'Impact analysis is Beta; an account admin must turn it on from the account console Previews page; shows downstream assets with impact level and owner; up to 1,000 downstream assets; approximate.'
+  url: https://docs.databricks.com/aws/en/data-governance/unity-catalog/impact-analysis
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+
+- claim: 'system.access.table_lineage and column_lineage list source and target table and column names, entity type, created_by and event_time; privileges to query them are NOT STATED on the page.'
+  url: https://docs.databricks.com/aws/en/admin/system-tables/lineage
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: ''
+
+- claim: 'Pipeline expectations: actions warn (default), drop, fail; metrics for warn and drop in the pipeline UI and event log, not recorded for fail; only streaming tables, materialized views and temporary views.'
+  url: https://docs.databricks.com/aws/en/ldp/expectations
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Same content as module 05.'
+
+- claim: 'Delta NOT NULL and CHECK constraints are enforced (a violation fails the transaction); PRIMARY KEY, FOREIGN KEY and UNIQUE are informational only.'
+  url: https://docs.databricks.com/aws/en/tables/constraints
+  checked_on: '2026-12-28'
+  status: confirmed
+  note: 'Unique is Public Preview on the page.'
