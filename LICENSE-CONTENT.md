@@ -9,7 +9,7 @@ Summary and full legal text: https://creativecommons.org/licenses/by-nc-sa/4.0/ 
 In short: you may share and adapt the texts for non-commercial purposes, giving credit, and distributing your changes under the same licence.
 
 ## What this licence does not cover
-- **The author's own publishing.** The copyright holder may publish and sell their own editions based on this material (for example a printed or Kindle book) under other terms. Any book made from this project is prepared separately and is not part of this repository or of this licence.
+- **The author's own publishing.** The copyright holder may reuse and publish their own material under other terms; this licence does not restrict them.
 - **Third-party material.** Verses of Dante's *Divina Commedia* are in the public domain; the texts were read on it.wikisource.org (see `docs/CANTI.md`). Our own terzine are covered by this licence.
 - **Marks and documentation.** Databricks and the names of its products are trademarks of their owners. This is an independent project: it is not affiliated with, endorsed or sponsored by Databricks. Links point to the official documentation, which stays under its owner's terms; this repository does not copy it.
 - **Code.** Code is under the MIT licence in the file `LICENSE`.
