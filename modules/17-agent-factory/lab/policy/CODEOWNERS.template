@@ -1,0 +1,17 @@
+# Template. Copy to .github/CODEOWNERS in YOUR repository and replace the placeholder teams.
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+# It only blocks merges when branch protection (or a ruleset) has "Require review from Code Owners" turned on, the owners have write access,
+# and the file is on the base branch of the pull request. The last matching pattern wins, so keep the broad rule first.
+
+# Default: the data engineering team reviews everything.
+*                         @<org>/data-engineering
+
+# The things that decide WHO may do WHAT: only the platform owners, never the team that runs the agents.
+/.github/                 @<org>/platform-owners
+/.github/CODEOWNERS       @<org>/platform-owners
+/AGENTS.md                @<org>/platform-owners
+/policy/                  @<org>/platform-owners
+/databricks.yml           @<org>/platform-owners
+# Careful: the docs say approval from ANY listed owner is enough, so do not list both teams on one line if one team must always decide.
+# Grants and run_as inside resources/ are caught by tools/policy_check.py and by the people who review; for a hard rule, keep them in databricks.yml.
+/resources/               @<org>/data-engineering

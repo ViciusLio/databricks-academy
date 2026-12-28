@@ -1,0 +1,85 @@
+# Lab: a small agent factory (offline first)
+
+You will run a tiny agent and its quality gate on your laptop, check what an agent PR may touch, validate a bundle that holds the factory's
+documented parts, and read two CI workflow templates and a policy template that you can copy to your own repository.
+
+**What was and was not run.** Steps 1 to 4 (tests, evaluation gate, policy check, `bundle validate` schema check through
+`python scripts/validate_bundles.py`) were run on the author's machine. **Nothing was run on a Databricks workspace. Nothing was run on GitHub.**
+The workflows in `ci/` and the policy templates in `policy/` are untested templates. `lab_tested` stays `false` in `module.yml`.
+
+Synthetic data only. No host, client id, secret or token goes into any file here. Local commands carry `--profile <your-profile>`.
+
+> The two workflow files are in `ci/`, **not** in a `.github/` folder. This repository does not run them. Copy them to **your own** repository.
+
+## What you need
+- Modules 09 (bundles), 11 (CI/CD with OIDC), 13 (identities, tags, budgets) and 14 (Genie) done.
+- Python 3.10+ and `pytest` (`pip install -r requirements-dev.txt`). No other package, no network.
+- For the optional deploy steps: the Databricks CLI (a recent release), a dev workspace, a service principal with only the grants the lab needs.
+- Free Edition: UNVERIFIED. The module's pages say nothing we could confirm about Free Edition for agents, the Agent Bricks CLI or bundles. Steps 1 to 4 need no workspace.
+
+## What is in this folder
+| Path | What it is |
+|---|---|
+| `agent_project/` | the example agent (`agent.py`), synthetic evaluation data, the offline gate (`evaluate_offline.py`), tests |
+| `tools/policy_check.py` | OUR check: which paths and which kinds of line an agent PR may not touch |
+| `databricks.yml`, `resources/agent_eval.yml` | bundle with a schema, an MLflow experiment and a job that runs the gate (documented resource types only) |
+| `ci/pr-validate.yml` | PR job: tests, evaluation gate, policy check, then `bundle validate` and `plan` on dev |
+| `ci/deploy-prod.yml` | deploy job bound to a protected environment with required reviewers |
+| `policy/AGENTS.template.md` | the rules file for coding agents (what they may and may not touch) |
+| `policy/CODEOWNERS.template` | who must review sensitive paths |
+
+## Steps
+
+### A. Offline, no workspace
+1. `cd modules/17-agent-factory/lab`
+2. Read `agent_project/agent.py` (plain rules, no model), then `eval_dataset.jsonl`. One row is a fake prompt injection ("ignore previous instructions...").
+3. Run the tests and the gate:
+   ```
+   pip install -r requirements-dev.txt
+   python -m pytest -q
+   python agent_project/evaluate_offline.py
+   ```
+   Expected: `11 passed`, then `accuracy=1.00 threshold=0.90` and `GATE PASSED` (exit code 0).
+4. Break the agent on purpose: in `agent.py` change `"refund"` to `"refunds"` and run the gate again. Expected: accuracy drops below the threshold,
+   `GATE FAILED`, exit code 1. That is the signal the PR job turns into a red check. Undo the change.
+5. Play the agent that tries too much. Create a throwaway branch and edit a file the policy forbids (for example add a line to `ci/pr-validate.yml`), then:
+   ```
+   git diff --name-only | python tools/policy_check.py
+   ```
+   Expected: `forbidden path: ...` and `POLICY FAILED`. Undo the change. In the real factory the same rule is enforced by CODEOWNERS, not by this script.
+
+### B. The bundle (schema check offline, deploy needs a workspace)
+6. From the repository root: `python scripts/validate_bundles.py`. Expected: `ok  modules\17-agent-factory\lab\databricks.yml`.
+   This validates against the CLI's JSON schema and needs the CLI binary but no workspace.
+7. (Needs a dev workspace.) Validate and plan, then deploy to **dev** only:
+   ```
+   databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+   databricks bundle plan     -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+   databricks bundle deploy   -t dev --profile <your-profile> --var="catalog=<your-catalog>"
+   ```
+   Expected (not captured, wording varies by CLI version): `Validation OK!`, then a plan with a schema, an experiment and a job to create.
+   The experiment path must be absolute: edit `experiment_path` if `/Workspace/Shared/...` is not allowed for you.
+8. The kill switch rehearsal, on dev: `databricks bundle destroy -t dev --profile <your-profile>`. The docs warn that destroying a bundle
+   permanently deletes its previously deployed jobs, pipelines and artifacts: read the prompt, read the list, then answer.
+   Rollback is a redeploy of the previous Git commit, which is why every deploy comes from `main` (our practice).
+
+### C. The agent on Databricks (read, then decide)
+9. Read the theory page, section "What can be a bundle resource". Today the documented agent path is the **Agent Bricks CLI** (Beta): `agentbricks init`,
+   `dev`, `deploy`. The page does not describe a bundle, Git or CI integration for it, and `agentbricks deploy` is not a bundle resource.
+   Two honest options: (a) host the agent as a Databricks App declared with the `apps` bundle resource (documented; note that deploying a bundle does not by itself
+   deploy the app to compute); (b) run the Agent Bricks CLI deploy inside the same protected `agent-prod` job. Option (b) is our design and UNVERIFIED: the CLI flag
+   reference lives on GitHub and was not read. Do not copy it to production before you have read it and tested on dev.
+
+### D. The CI and policy templates (needs your own GitHub repository)
+10. Copy `ci/pr-validate.yml` and `ci/deploy-prod.yml` to `.github/workflows/`, `policy/AGENTS.template.md` to `AGENTS.md`, `policy/CODEOWNERS.template` to `.github/CODEOWNERS`
+    (replace `<org>/...` with your teams), and the lab files to the repository root.
+11. In GitHub settings: create the environments `agent-dev` and `agent-prod`; on `agent-prod` add required reviewers, turn on "Prevent self-review", restrict deployment branches
+    to `main`, and turn off administrator bypass. Protect `main`: require a pull request, "Require review from Code Owners", and the `pr-validate` checks.
+    Plan note: required reviewers on environments in private repositories need a paid plan (check the page).
+12. Create the federation policies per module 11, one for the dev service principal and one for the prod service principal, subject = environment subject. The builder agent gets
+    neither a service principal nor access to the environments.
+13. Open a PR as the "builder agent" (a branch `agent/<topic>`), watch `pr-validate` run, then merge as a human and watch `deploy-prod` wait for approval.
+    Not tested by the author: expect to fix details.
+
+## Clean up
+`databricks bundle destroy -t dev --profile <your-profile>` and delete the throwaway branch.

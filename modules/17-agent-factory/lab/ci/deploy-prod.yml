@@ -1,0 +1,49 @@
+# READY TO COPY. Not active here: copy to <your-repo>/.github/workflows/deploy-prod.yml.
+# Academy design, not a docs template. Nothing in this folder was run on GitHub or on a workspace.
+#
+# The ONLY place where prod credentials exist. Setup in YOUR repository (Settings > Environments > agent-prod):
+#   - Required reviewers: at least one human, who is NOT the builder agent's operator if you can help it (up to 6 allowed, one approval is enough)
+#   - Prevent self-review: ON, so whoever triggered the run cannot approve it
+#   - Deployment branches: only `main` (and main must be a protected branch: pull request, code owner review, required checks)
+#   - Allow administrators to bypass: OFF (the default is ON, per the GitHub docs)
+#   - environment variable DATABRICKS_HOST, secret DATABRICKS_CLIENT_ID (application ID of the PROD service principal)
+#   - Databricks federation policy whose subject is the environment subject, see module 11 (the numeric-ID format on newer repositories)
+# The builder agent gets NONE of these: not the environment, not admin rights, not a token able to approve.
+# Docs: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
+#       https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments
+name: deploy-prod
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: agent-factory-prod   # one deployment at a time
+
+jobs:
+  deploy-prod:
+    name: Deploy to prod (waits for a human)
+    runs-on: ubuntu-latest
+    environment: agent-prod   # the job does not start, and cannot read the environment secrets, until a required reviewer approves
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      BUNDLE_VAR_agent_sp: ${{ vars.PROD_AGENT_SP }}   # BUNDLE_VAR_<name> sets bundle variable <name> (module 11)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Re-run the evaluation gate on the exact commit we deploy
+        run: python agent_project/evaluate_offline.py --min-accuracy 0.9
+      - uses: databricks/setup-cli@v1.32.0
+      - run: databricks bundle plan -t prod
+      - run: databricks bundle deploy -t prod
+      # No --auto-approve here on purpose: the human approval is the GitHub environment gate above.

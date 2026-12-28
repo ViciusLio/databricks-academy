@@ -1,0 +1,44 @@
+# Module 17: The Agentic Factory on Databricks. Product names and labels read live on 2026-12-28 (the agent docs moved: Agent Bricks is now the code-first agent platform).
+track: {en: "Operate", it: "Operare"}
+track_order: 3
+order: 17
+title: {en: "The Agentic Factory: agents build, humans approve", it: "La Fabbrica Agentica: gli agenti costruiscono, gli umani approvano"}
+summary:
+  en: "After this module you can say what Databricks offers for agents today (and what is Beta or Public Preview), and design a factory where coding agents propose changes as bundle code that reaches production only through a pull request, an evaluation gate and a human approval."
+  it: "Dopo questo modulo sai dire cosa offre oggi Databricks per gli agenti (e cosa è Beta o Public Preview) e progettare una fabbrica in cui gli agenti di codice propongono modifiche come codice del bundle, che arrivano in produzione solo con una pull request, un evaluation gate e un'approvazione umana."
+duration_min: 60
+level: advanced
+prerequisites: ["09-dabs-101", "11-cicd", "13-security-cost", "14-genie-aibi"]
+free_edition: partial     # UNVERIFIED: the docs read for this module say nothing confirmed about Free Edition for agents, the Agent Bricks CLI or bundles. Steps A of the lab need no workspace.
+status: draft
+verified_on: null
+lab_tested: false
+
+# --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
+mission:
+  en: "DataDevilAngel lets coding agents write bundle code for the support-ticket agent. On Monday an agent 'helpfully' widens a grant and edits the workflow that checks it. Sara designs the factory so agents can build everything and approve nothing."
+  it: "DataDevilAngel lascia che agenti di codice scrivano il codice del bundle per l'agente dei ticket di supporto. Lunedì un agente 'per aiutare' allarga un permesso e modifica il workflow che lo controlla. Sara progetta la fabbrica in cui gli agenti costruiscono tutto e non approvano niente."
+use_case:
+  en: "DataDevilAngel: a ticket-routing agent developed by coding agents in Git branches, evaluated offline, deployed through a protected environment with human reviewers."
+  it: "DataDevilAngel: un agente che smista i ticket, sviluppato da agenti di codice in branch Git, valutato offline e deployato attraverso un ambiente protetto con revisori umani."
+outcomes:
+  en:
+    - "State what Databricks documents today for agents (Agent Bricks, MCP, evaluation, Unity Gateway) and the exact label of each: Beta, Public Preview or none shown"
+    - "Say which agent-related things are bundle resources and which are not, and show the documented way for the rest"
+    - "Design the factory: agent branch, pull request, CI gate, protected environment with required reviewers, deploy credentials the agent never sees"
+    - "Write a policy file and a CODEOWNERS file that keep permissions, workflows and prod targets out of an agent's reach"
+    - "Answer a risk table (prompt injection, over-broad grants, runaway cost, self-editing guardrails) and mark each control as docs fact or our practice"
+  it:
+    - "Dire cosa documenta oggi Databricks per gli agenti (Agent Bricks, MCP, evaluation, Unity Gateway) e l'etichetta esatta di ciascuno: Beta, Public Preview o nessuna"
+    - "Dire quali cose legate agli agenti sono risorse del bundle e quali no, e mostrare il modo documentato per le altre"
+    - "Progettare la fabbrica: branch dell'agente, pull request, gate in CI, ambiente protetto con revisori obbligatori, credenziali di deploy che l'agente non vede mai"
+    - "Scrivere un file di policy e un CODEOWNERS che tengono permessi, workflow e target prod fuori dalla portata di un agente"
+    - "Rispondere a una tabella dei rischi (prompt injection, permessi troppo larghi, costi fuori controllo, guardrail modificati dall'agente) e marcare ogni controllo come fatto documentato o nostra pratica"
+skills: [agents, agent-bricks, mlflow-evaluation, mcp, bundles, ci-cd, governance]
+badge: {en: "Factory Foreman", it: "Capofabbrica"}
+
+# --- narrative frame (docs/NARRATIVE.md) ---
+book_key: ritorno
+book_order: 4
+book: {"en": "Book IV, The Return (rubedo): descend and share", "it": "Libro IV, Il Ritorno (rubedo): scendere e condividere"}
+stage: rubedo
