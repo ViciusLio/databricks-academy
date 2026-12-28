@@ -25,10 +25,10 @@ Known things to watch in the first run:
 - Re-check every `Preview` and `Beta` label before each release; product names change fast.
 
 ## 4. Owner decisions
-- Licence of the repo (today there is none, so all rights are reserved). Options to weigh: CC BY-NC-SA for texts, MIT for code.
+- Licence: decided on 2026-12-28 on the owner's delegation: MIT for code (`LICENSE`), CC BY-NC-SA 4.0 for texts (`LICENSE-CONTENT.md`). The owner may change it.
 - Terzine in `docs/CANTI.md` still `draft`: approve or ask for rewrites (weakest by our own score: 03, 05, 11, 16, 17).
 - Book: number of chapters (12 = 4 stages x 3 operations is the working proposal), title, English edition timing, the KDP AI-generated content disclosure, the legal page, tax and account steps.
-- Local housekeeping: rename the folder `Databricks-Academy-new`, change the global Git identity from the work one to ViciusLio, revoke the `delete_repo` scope of the GitHub token.
+- Local housekeeping: rename the folder `Databricks-Academy-new` (close the session first). Done 2026-12-28: global Git identity is ViciusLio. The `delete_repo` scope of the token stays, usable only after the owner's explicit consent.
 
 ## 5. Later ideas
 - Keep Free Edition compatibility current in `docs/FREE_EDITION.md` whenever the page changes.

@@ -50,3 +50,6 @@ whether the CLI and bundles work on Free Edition is not stated in the docs, and 
 - What fits Free Edition, module by module: [docs/FREE_EDITION.md](docs/FREE_EDITION.md)
 - Where to record real runs (and who may set `lab_tested`): [docs/LAB_TEST_LOG.md](docs/LAB_TEST_LOG.md)
 - How the bundle is built: [academy-bundle/README.md](academy-bundle/README.md)
+
+## Licence
+Code: MIT (`LICENSE`). Texts: CC BY-NC-SA 4.0 (`LICENSE-CONTENT.md`). Independent project, not affiliated with Databricks.
