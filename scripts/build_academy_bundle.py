@@ -1,0 +1,507 @@
+#!/usr/bin/env python3
+"""Builds ONE Declarative Automation Bundle from the module labs (modules/*/lab), so the labs stay the single source of truth.
+
+NOTHING here contacts a workspace. It only reads files under modules/ and writes a folder (default: academy-bundle/build/).
+
+What it does, per selected module:
+  * reads lab/databricks.yml and the files named in its `include`;
+  * renames every resource key to mNN_<key> (and every ${resources.<type>.<key>} reference to match);
+  * prefixes the `name` of jobs, pipelines and cluster policies with mNN_;
+  * maps variables: `catalog` is shared, `schema` / `schema_name` become ${var.schema_prefix}_mNN (one schema per module),
+    every other variable becomes mNN_<name> with the module's own default;
+  * rewrites relative paths (../src/x.py -> ../mNN/src/x.py) and copies lab/src (and lab/sql) to <out>/mNN/;
+  * carries over the per-target variable overrides and per-target resource overrides of the module.
+Then it writes <out>/databricks.yml (targets dev and prod), <out>/resources/*.yml and <out>/BUILD_REPORT.md
+(what was reused, rewritten, dropped and why).
+
+Why a generator and not `include: ../modules/...`: all labs use the same resource keys (several have `landing` or `build_gold`) and
+the same variable names (`schema`, `row_count`). Included files are merged by key, so two labs would silently overwrite each other.
+The docs say include globs are "relative to the location of the bundle configuration file"; they do not say whether a glob may leave the
+bundle root, so this script does not rely on it.
+
+Free Edition guard rails (docs: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations):
+  * serverless only: the lint fails the build on cluster definitions (new_cluster, job_clusters, existing_cluster_id, pipeline clusters);
+  * "One active pipeline per pipeline type": by default ONE pipeline module is built (--pipeline chooses which; `all` is for testing the limit);
+  * "Max of 5 concurrent job tasks per account": the lint estimates the widest level of every job (a lint, not a proof);
+  * custom compute is not supported: the cluster policy of module 13 is left out unless --with-cluster-policy.
+
+Usage:
+  python scripts/build_academy_bundle.py --tier core --pipeline 05 [--out DIR]
+  python scripts/build_academy_bundle.py --list
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import glob
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parent.parent
+MARKER = ".generated-by-build_academy_bundle"
+DEFAULT_OUT = REPO / "academy-bundle" / "build"
+
+# --- the module catalog -------------------------------------------------------------------------------------------------
+# tier: core = 00-10 + 15, ops = 11-14, capstone = 99. Modules 16 and 17 are not mapped yet (see README of academy-bundle/).
+MODULES: dict[str, dict] = {
+    "00": {"slug": "00-welcome", "tier": "core"},
+    "01": {"slug": "01-platform", "tier": "core"},
+    "02": {"slug": "02-unity-catalog", "tier": "core"},
+    "03": {"slug": "03-delta", "tier": "core"},
+    "04": {"slug": "04-ingestion", "tier": "core"},
+    "05": {"slug": "05-pipelines", "tier": "core", "pipeline": True, "chain_skip": True},
+    "06": {"slug": "06-medallion", "tier": "core", "pipeline": True},
+    "07": {"slug": "07-orchestration", "tier": "core", "chain_skip": True},  # for-each fan-out: keep it out of a chained run
+    "08": {"slug": "08-transformations", "tier": "core", "copy_extra": ["pyproject.toml"],
+           "artifact_rename": True},
+    "09": {"slug": "09-dabs-101", "tier": "core"},
+    "10": {"slug": "10-dabs-advanced", "tier": "core"},
+    "11": {"slug": "11-cicd", "tier": "ops"},
+    "12": {"slug": "12-audit-observability", "tier": "ops", "pipeline": True},
+    "13": {"slug": "13-security-cost", "tier": "ops",
+           "flag_files": {"resources/policy.yml": "with_cluster_policy"}},
+    "14": {"slug": "14-genie-aibi", "tier": "ops"},
+    "15": {"slug": "15-sharing", "tier": "core"},
+    "99": {"slug": "99-capstone", "tier": "capstone", "pipeline": True},
+    # "16": {"slug": "16-governance", "tier": "ops"},        # add after the module has landed on main and was reviewed
+    # "17": {"slug": "17-agent-factory", "tier": "ops"},     # add after the module has landed on main and was reviewed
+}
+TIER_ORDER = ["core", "ops", "capstone"]
+SCHEMA_VARS = {"schema", "schema_name"}
+SHARED_VARS = {"catalog"}
+PREFIXED_NAME_TYPES = {"jobs", "pipelines", "cluster_policies"}
+ALLOWED_TYPES = {"jobs", "pipelines", "schemas", "volumes", "cluster_policies"}
+FORBIDDEN_COMPUTE_KEYS = {"new_cluster", "job_clusters", "existing_cluster_id", "clusters"}
+MAX_TASKS = 5  # "Max of 5 concurrent job tasks per account" (Free Edition limits page)
+# Chained run (optional job academy_chain): order and exclusions.
+CHAIN_JOB_NAME = "academy_chain"
+
+
+class BuildError(Exception):
+    pass
+
+
+def load_yaml(p: Path) -> dict:
+    return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+
+
+def deep_merge(a: dict, b: dict) -> dict:
+    for k, v in b.items():
+        if k in a and isinstance(a[k], dict) and isinstance(v, dict):
+            deep_merge(a[k], v)
+        else:
+            a[k] = copy.deepcopy(v)
+    return a
+
+
+# --- selection ------------------------------------------------------------------------------------------------------------
+def select_modules(tier: str, pipeline: str) -> tuple[list[str], list[tuple[str, str]], str]:
+    """Returns (module ids to build, [(id, reason) skipped], pipeline choice that was applied)."""
+    in_tier = [m for m, c in MODULES.items() if tier == "all" or c["tier"] == tier]
+    pipe_mods = [m for m in in_tier if MODULES[m].get("pipeline")]
+    skipped: list[tuple[str, str]] = []
+    if pipeline == "auto":
+        chosen = pipe_mods[:1]
+    elif pipeline == "all":
+        chosen = pipe_mods
+    elif pipeline == "none":
+        chosen = []
+    else:
+        chosen = [x for x in pipeline.split(",") if x]
+        for x in chosen:
+            if x not in MODULES or not MODULES[x].get("pipeline"):
+                raise BuildError(f"--pipeline {x}: not a pipeline module (choose from 05, 06, 12, 99, all, none)")
+    applied = ",".join(chosen) if chosen else "none"
+    build = []
+    for m in in_tier:
+        if MODULES[m].get("pipeline") and m not in chosen:
+            skipped.append((m, 'owns a Lakeflow pipeline and the Free Edition page says "One active pipeline per pipeline type"; '
+                               f"pipeline slot given to: {applied}. Rebuild with --pipeline {m} to use it instead."))
+            continue
+        build.append(m)
+    return build, skipped, applied
+
+
+# --- transformation of one module -----------------------------------------------------------------------------------------
+class ModuleBuild:
+    def __init__(self, mid: str, with_cluster_policy: bool):
+        self.mid = mid
+        self.cfg = MODULES[mid]
+        self.lab = REPO / "modules" / self.cfg["slug"] / "lab"
+        if not (self.lab / "databricks.yml").exists():
+            raise BuildError(f"module {mid}: {self.lab / 'databricks.yml'} not found")
+        self.root = load_yaml(self.lab / "databricks.yml")
+        self.with_cluster_policy = with_cluster_policy
+        self.notes: list[str] = []      # rewrites worth reporting
+        self.dropped: list[str] = []    # things not carried over, with reason
+        self.files_out: dict[str, dict] = {}   # resources/<file> -> data
+        self.var_decl: dict[str, dict] = {}    # new var name -> declaration
+        self.target_vars: dict[str, dict] = {"dev": {}, "prod": {}}
+        self.target_resources: dict[str, dict] = {"dev": {}, "prod": {}}
+        self.artifacts: dict[str, dict] = {}
+        self.keymap: dict[str, dict[str, str]] = {}  # type -> {old key: new key}
+        self.used_vars: set[str] = set()
+
+    # variable mapping -------------------------------------------------------------------------------------------------------
+    def map_var(self, name: str) -> str:
+        if name in SHARED_VARS:
+            return "${var." + name + "}"
+        if name in SCHEMA_VARS:
+            return "${var.schema_prefix}_m" + self.mid
+        return "${var.m" + self.mid + "_" + name + "}"
+
+    def new_var_name(self, name: str) -> str:
+        return "m" + self.mid + "_" + name
+
+    def rewrite_str(self, s: str) -> str:
+        def var_sub(m: re.Match) -> str:
+            name = m.group(1)
+            declared = (self.root.get("variables") or {})
+            if name not in declared and name not in SHARED_VARS:
+                raise BuildError(f"module {self.mid}: ${{var.{name}}} is not declared in its databricks.yml")
+            self.used_vars.add(name)
+            return self.map_var(name)
+        s = re.sub(r"\$\{var\.([A-Za-z0-9_\-]+)\}", var_sub, s)
+
+        def res_sub(m: re.Match) -> str:
+            typ, key = m.group(1), m.group(2)
+            new = self.keymap.get(typ, {}).get(key)
+            return f"${{resources.{typ}.{new}" if new else m.group(0)
+        s = re.sub(r"\$\{resources\.([A-Za-z_]+)\.([A-Za-z0-9_\-]+)", res_sub, s)
+        if s.startswith("../"):
+            s = "../m" + self.mid + "/" + s[3:]
+        return s
+
+    def walk(self, node):
+        if isinstance(node, dict):
+            return {k: self.walk(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [self.walk(v) for v in node]
+        if isinstance(node, str):
+            return self.rewrite_str(node)
+        return node
+
+    # build -------------------------------------------------------------------------------------------------------------------
+    def build(self) -> None:
+        mid = self.mid
+        raw_files: list[tuple[str, dict]] = []
+        for pattern in self.root.get("include") or []:
+            for hit in sorted(glob.glob(str(self.lab / pattern))):
+                rel = Path(hit).relative_to(self.lab).as_posix()
+                flag = (self.cfg.get("flag_files") or {}).get(rel)
+                if flag and not getattr(self, flag, False):
+                    self.dropped.append(f"`{rel}`: left out unless --with-cluster-policy. A cluster policy governs classic compute, and "
+                                        'the Free Edition page says "Custom compute configurations are not supported" (our reading, not a doc statement about policies).')
+                    continue
+                raw_files.append((rel, load_yaml(Path(hit))))
+        # key map first (so references between files resolve)
+        for _, data in raw_files:
+            for typ, items in (data.get("resources") or {}).items():
+                for key in items:
+                    self.keymap.setdefault(typ, {})[key] = f"m{mid}_{key}"
+        # artifacts of the module (module 08 wheel)
+        for akey, art in (self.root.get("artifacts") or {}).items():
+            a = copy.deepcopy(art)
+            a["path"] = "m" + mid
+            self.artifacts[f"m{mid}_{akey}"] = a
+            self.notes.append(f"artifact `{akey}` -> `m{mid}_{akey}`, built in `m{mid}/` (needs `{art.get('build', '')}` on your machine)")
+        for rel, data in raw_files:
+            out = self.walk(copy.deepcopy(data))
+            res = out.get("resources") or {}
+            for typ in list(res):
+                new_items = {}
+                for key, item in res[typ].items():
+                    new_key = self.keymap[typ][key]
+                    if typ in PREFIXED_NAME_TYPES and isinstance(item, dict) and isinstance(item.get("name"), str):
+                        item["name"] = f"m{mid}_{item['name']}"
+                    new_items[new_key] = item
+                res[typ] = new_items
+            out_name = f"resources/m{mid}_{Path(rel).name}"
+            self.files_out[out_name] = out
+        # variable declarations (only the ones the kept resources use)
+        decl = self.root.get("variables") or {}
+        for name in sorted(self.used_vars):
+            if name in SHARED_VARS or name in SCHEMA_VARS:
+                continue
+            self.var_decl[self.new_var_name(name)] = copy.deepcopy(decl[name])
+            if "default" not in decl[name]:
+                self.dropped.append(f"variable `{name}` has no default in the lab; the build gives it none either (pass it with --var).")
+        # target overrides
+        for tname, t in (self.root.get("targets") or {}).items():
+            if tname not in self.target_vars:
+                self.dropped.append(f"target `{tname}`: only dev and prod are carried over")
+                continue
+            for vname, val in (t.get("variables") or {}).items():
+                if vname in SCHEMA_VARS or vname in SHARED_VARS:
+                    continue
+                if vname in self.used_vars:
+                    self.target_vars[tname][self.new_var_name(vname)] = val
+                # a target variable that no kept resource uses is simply not needed
+            tres = t.get("resources")
+            if tres:
+                self.target_resources[tname] = self.walk(copy.deepcopy(tres))
+                for typ in list(self.target_resources[tname]):
+                    self.target_resources[tname][typ] = {
+                        self.keymap.get(typ, {}).get(k, k): v for k, v in self.target_resources[tname][typ].items()}
+            for ignored in ("presets", "git", "workspace", "compute_id", "cluster_id"):
+                if ignored in t:
+                    self.dropped.append(f"target `{tname}`: `{ignored}` not carried over (one shared setting per target in the big bundle)")
+            if "run_as" in t or "permissions" in t:
+                self.notes.append(f"target `{tname}`: run_as/permissions replaced by the shared ones of the big bundle")
+        if "permissions" in self.root:
+            self.notes.append("top-level `permissions` replaced by the shared prod permissions of the big bundle")
+        bundle = self.root.get("bundle") or {}
+        if bundle.get("engine"):
+            self.notes.append(f"`bundle.engine: {bundle['engine']}` is only set in the big bundle when --with-cluster-policy is used")
+        unknown = set(self.root) - {"bundle", "include", "variables", "targets", "permissions", "artifacts"}
+        if unknown:
+            raise BuildError(f"module {mid}: top-level keys not handled by the generator: {sorted(unknown)}")
+
+    def copy_sources(self, out: Path) -> list[str]:
+        copied = []
+        dest = out / f"m{self.mid}"
+        for sub in ("src", "sql"):
+            s = self.lab / sub
+            if s.is_dir():
+                shutil.copytree(s, dest / sub, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+                copied.append(sub + "/")
+        for extra in self.cfg.get("copy_extra", []):
+            dest.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(self.lab / extra, dest / extra)
+            copied.append(extra)
+        return copied
+
+
+# --- lint -----------------------------------------------------------------------------------------------------------------
+def find_keys(node, keys: set[str], path="") -> list[str]:
+    hits = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in keys:
+                hits.append(f"{path}/{k}")
+            hits += find_keys(v, keys, f"{path}/{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            hits += find_keys(v, keys, f"{path}[{i}]")
+    return hits
+
+
+def job_width(job: dict) -> int:
+    """Widest level of the task DAG; a for_each task counts 1 + its concurrency (an estimate, see docs: 5 concurrent tasks)."""
+    tasks = job.get("tasks") or []
+    by_key = {t["task_key"]: t for t in tasks}
+    depth: dict[str, int] = {}
+
+    def d(k: str, seen=()) -> int:
+        if k in depth:
+            return depth[k]
+        deps = [x["task_key"] for x in (by_key[k].get("depends_on") or [])]
+        depth[k] = 0 if not deps else 1 + max(d(x) for x in deps)
+        return depth[k]
+    levels: dict[int, int] = {}
+    for k, t in by_key.items():
+        w = 1
+        fe = t.get("for_each_task")
+        if fe:
+            w = 1 + int(fe.get("concurrency") or 1)
+        levels[d(k)] = levels.get(d(k), 0) + w
+    return max(levels.values()) if levels else 0
+
+
+def lint(resources: dict, pipelines_allowed: int | None) -> list[str]:
+    problems = []
+    for typ, items in resources.items():
+        if typ not in ALLOWED_TYPES:
+            problems.append(f"resource type `{typ}` is not in the reviewed list {sorted(ALLOWED_TYPES)}")
+    for typ in ("jobs", "pipelines"):
+        for key, item in (resources.get(typ) or {}).items():
+            for hit in find_keys(item, FORBIDDEN_COMPUTE_KEYS):
+                problems.append(f"{typ}.{key}{hit}: cluster definitions are not allowed (Free Edition: serverless only)")
+    for key, p in (resources.get("pipelines") or {}).items():
+        if p.get("serverless") is not True:
+            problems.append(f"pipelines.{key}: `serverless: true` is required (Free Edition: serverless only)")
+    n_pipes = len(resources.get("pipelines") or {})
+    if pipelines_allowed is not None and n_pipes > pipelines_allowed:
+        problems.append(f"{n_pipes} pipelines in one bundle; limit chosen for this build: {pipelines_allowed}")
+    for key, j in (resources.get("jobs") or {}).items():
+        w = job_width(j)
+        if w > MAX_TASKS:
+            problems.append(f"jobs.{key}: estimated {w} concurrent tasks > {MAX_TASKS} (Free Edition: max 5 concurrent job tasks)")
+    return problems
+
+
+# --- assemble -------------------------------------------------------------------------------------------------------------
+def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False, allow_chain: bool = True) -> dict:
+    mids, skipped, applied = select_modules(tier, pipeline)
+    if not mids:
+        raise BuildError("no module selected")
+    builds = []
+    for mid in mids:
+        mb = ModuleBuild(mid, with_cluster_policy)
+        mb.with_cluster_policy = with_cluster_policy
+        mb.build()
+        builds.append(mb)
+
+    all_resources: dict[str, dict] = {}
+    for mb in builds:
+        for fname, data in mb.files_out.items():
+            for typ, items in (data.get("resources") or {}).items():
+                for key in items:
+                    if key in all_resources.get(typ, {}):
+                        raise BuildError(f"duplicate resource key {typ}.{key}")
+                all_resources.setdefault(typ, {}).update(items)
+    variables = {
+        "catalog": {"description": "Unity Catalog catalog that holds every Academy schema. It must already exist and you must be able to create schemas in it.",
+                    "default": "main"},
+        "schema_prefix": {"description": "Every module writes to the schema <schema_prefix>_mNN (for example academy_dev_m03). Set per target.",
+                          "default": "academy_dev"},
+    }
+    targets = {
+        "dev": {"mode": "development", "default": True, "variables": {"schema_prefix": "academy_dev"}},
+        "prod": {"mode": "production", "variables": {"schema_prefix": "academy_prod"},
+                 "run_as": {"user_name": "${workspace.current_user.userName}"},
+                 "permissions": [{"level": "CAN_VIEW", "group_name": "users"}]},
+    }
+    artifacts: dict[str, dict] = {}
+    for mb in builds:
+        variables.update(mb.var_decl)
+        artifacts.update(mb.artifacts)
+        for t in ("dev", "prod"):
+            targets[t]["variables"].update(mb.target_vars[t])
+            if mb.target_resources[t]:
+                targets[t].setdefault("resources", {})
+                deep_merge(targets[t]["resources"], mb.target_resources[t])
+
+    # optional chained run
+    chain_files: dict[str, dict] = {}
+    chain_members: list[str] = []
+    if allow_chain:
+        prev = None
+        tasks = []
+        for mb in builds:
+            if mb.cfg.get("chain_skip"):
+                continue
+            for key in all_resources.get("jobs", {}):
+                if key.startswith(f"m{mb.mid}_"):
+                    t = {"task_key": key, "run_job_task": {"job_id": "${resources.jobs." + key + ".id}"}}
+                    if prev:
+                        t["depends_on"] = [{"task_key": prev}]
+                        t["run_if"] = "ALL_DONE"   # keep going after a failure; the failed child stays visible in the run
+                    tasks.append(t)
+                    prev = key
+                    chain_members.append(key)
+        if len(tasks) >= 2:
+            chain = {"resources": {"jobs": {CHAIN_JOB_NAME: {
+                "name": CHAIN_JOB_NAME,
+                "description": "Runs the Academy jobs one after the other (never in parallel) so the Free Edition cap of 5 concurrent job tasks is respected. Untested.",
+                "max_concurrent_runs": 1,
+                "tasks": tasks}}}}
+            chain_files[f"resources/{CHAIN_JOB_NAME}.yml"] = chain
+            all_resources.setdefault("jobs", {})[CHAIN_JOB_NAME] = chain["resources"]["jobs"][CHAIN_JOB_NAME]
+        else:
+            chain_members = []
+
+    problems = lint(all_resources, None if pipeline == "all" else 1)
+    if problems:
+        raise BuildError("Free Edition lint failed:\n  - " + "\n  - ".join(problems))
+
+    root = {"bundle": {"name": f"academy_{tier}"}, "include": ["resources/*.yml"]}
+    if with_cluster_policy:
+        root["bundle"]["engine"] = "direct"
+    if artifacts:
+        root["artifacts"] = artifacts
+    # Files under build/ may match a .gitignore rule; the docs say sync.include force-includes files that .gitignore would drop.
+    root["sync"] = {"include": ["resources/**", "m[0-9][0-9]/**"]}
+    root["variables"] = variables
+    root["targets"] = targets
+
+    # write
+    if out.exists():
+        if not (out / MARKER).exists() and any(out.iterdir()):
+            raise BuildError(f"{out} exists, is not empty and was not made by this script; choose another --out")
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    (out / MARKER).write_text("Safe to delete: rebuilt by scripts/build_academy_bundle.py\n", encoding="utf-8")
+    header = ("# GENERATED by scripts/build_academy_bundle.py from modules/*/lab. Do not edit: change the module lab and rebuild.\n"
+              "# Nothing in this folder was run against a workspace. Pass --profile <your-profile> on every CLI command.\n")
+
+    def dump(d: dict) -> str:
+        return header + yaml.safe_dump(d, sort_keys=False, width=140, allow_unicode=True)
+
+    (out / "databricks.yml").write_text(dump(root), encoding="utf-8")
+    (out / "resources").mkdir()
+    copied: dict[str, list[str]] = {}
+    for mb in builds:
+        for fname, data in mb.files_out.items():
+            (out / fname).write_text(dump(data), encoding="utf-8")
+        copied[mb.mid] = mb.copy_sources(out)
+    for fname, data in chain_files.items():
+        (out / fname).write_text(dump(data), encoding="utf-8")
+
+    # report
+    lines = ["# BUILD_REPORT (generated)", "",
+             "Nothing here was executed against a workspace. This file says what the build did, so you can check it.", "",
+             f"- tier: `{tier}`, pipeline slot: `{applied}`, cluster policy: `{'yes' if with_cluster_policy else 'no'}`",
+             f"- bundle name: `academy_{tier}`; targets: `dev`, `prod`; schema of module NN: `<schema_prefix>_mNN`",
+             f"- jobs: {len(all_resources.get('jobs', {}))}, pipelines: {len(all_resources.get('pipelines', {}))}, "
+             f"schemas: {len(all_resources.get('schemas', {}))}, volumes: {len(all_resources.get('volumes', {}))}, "
+             f"cluster policies: {len(all_resources.get('cluster_policies', {}))}", "",
+             "## Modules built", ""]
+    for mb in builds:
+        lines.append(f"### Module {mb.mid} ({mb.cfg['slug']})")
+        lines.append(f"- resource files: {', '.join('`'+f+'`' for f in mb.files_out) or 'none'}")
+        lines.append(f"- copied from lab: {', '.join('`'+c+'`' for c in copied[mb.mid]) or 'nothing'} -> `m{mb.mid}/`")
+        keys = [f"{t}.{n}" for t, mp in mb.keymap.items() for n in mp.values() if not (t == 'cluster_policies' and not with_cluster_policy)]
+        lines.append(f"- resource keys: {', '.join('`'+k+'`' for k in sorted(keys)) or 'none'}")
+        if mb.var_decl:
+            lines.append(f"- variables: {', '.join('`'+k+'`' for k in mb.var_decl)}")
+        for n in mb.notes:
+            lines.append(f"- note: {n}")
+        for d in mb.dropped:
+            lines.append(f"- DROPPED: {d}")
+        lines.append("")
+    if chain_files:
+        lines += ["## Chained run", "", f"Job `{CHAIN_JOB_NAME}` runs, strictly one after the other: " + ", ".join(f"`{k}`" for k in chain_members) + ".",
+                  "Left out on purpose: 05 (needs a manual pipeline run after its landing job), 07 (for-each fan-out).", ""]
+    if skipped:
+        lines += ["## Skipped modules", ""]
+        for m, why in skipped:
+            lines.append(f"- {m} ({MODULES[m]['slug']}): {why}")
+        lines.append("")
+    (out / "BUILD_REPORT.md").write_text("\n".join(lines), encoding="utf-8")
+    return {"modules": mids, "skipped": skipped, "pipeline": applied, "out": out, "resources": all_resources}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--tier", default="core", choices=TIER_ORDER + ["all"])
+    ap.add_argument("--pipeline", default="auto",
+                    help="which pipeline module gets the single Free Edition pipeline slot: 05, 06, 12, 99, all (to test the limit), none, or auto (first in the tier)")
+    ap.add_argument("--out", default=str(DEFAULT_OUT))
+    ap.add_argument("--with-cluster-policy", action="store_true", help="also build the cluster policy of module 13 (sets bundle.engine: direct)")
+    ap.add_argument("--no-chain", action="store_true", help="do not generate the chained job")
+    ap.add_argument("--list", action="store_true", help="list tiers and modules, then exit")
+    a = ap.parse_args(argv)
+    if a.list:
+        for t in TIER_ORDER:
+            print(t + ": " + ", ".join(m for m, c in MODULES.items() if c["tier"] == t))
+        print("pipeline modules: " + ", ".join(m for m, c in MODULES.items() if c.get("pipeline")))
+        return 0
+    try:
+        r = build(a.tier, a.pipeline, Path(a.out).resolve(), a.with_cluster_policy, not a.no_chain)
+    except BuildError as e:
+        print(f"build failed: {e}", file=sys.stderr)
+        return 1
+    print(f"built {len(r['modules'])} modules into {r['out']} (pipeline slot: {r['pipeline']})")
+    for m, why in r["skipped"]:
+        print(f"  skipped {m}: {why}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

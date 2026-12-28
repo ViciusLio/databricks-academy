@@ -38,3 +38,13 @@ Author: ViciusLio. Facts are checked against the official Databricks documentati
 | [15-sharing](modules/15-sharing/) · Sharing: the data and the knowledge go back down | Explain what a share, a recipient and a provider are, and the difference between Databricks-to-Databricks and open sharing Create a share, add a table, create a recipient and grant SELECT, in SQL | sharing, opensharing, unity-catalog, tags, templates, bundles | Bridge Builder |
 | [99-capstone](modules/99-capstone/) · The Great Work: your end-to-end data product | Assemble an end-to-end data product as one bundle with a dev and a prod target Combine ingestion, a pipeline with expectations, a job and a metric view by reusing the patterns of the earlier modules | capstone, bundles, pipelines, jobs, ci-cd, observability, teaching | Magnum Opus |
 <!-- modules:end -->
+
+## Deploy the whole Academy (Free Edition)
+
+One bundle for all the labs, built from `modules/*/lab` by a script, plus a guide for a first deploy. **None of it has been run against a workspace yet**;
+whether the CLI and bundles work on Free Edition is not stated in the docs, and the guide starts with a smoke test to find out.
+
+- Guide: [docs/DEPLOY_ACADEMY.md](docs/DEPLOY_ACADEMY.md) (Italiano: [docs/DEPLOY_ACADEMY.it.md](docs/DEPLOY_ACADEMY.it.md))
+- What fits Free Edition, module by module: [docs/FREE_EDITION.md](docs/FREE_EDITION.md)
+- Where to record real runs (and who may set `lab_tested`): [docs/LAB_TEST_LOG.md](docs/LAB_TEST_LOG.md)
+- How the bundle is built: [academy-bundle/README.md](academy-bundle/README.md)
