@@ -10,9 +10,9 @@ Note: About 55 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fict
 
 <small>Dante, Inferno V, 4-6</small>
 
-**Remake:** Qui non si ringhia più: ciascuna entrata<br>dice chi cambia, e quanto costa il job;<br>la colonna ha l’origine segnata.
+**Remake:** Il registro non ringhia e non minaccia:<br>dice chi cambia, e quanto costa il job;<br>e ogni colonna lascia la sua traccia.
 
-<small>*Gloss (ours): Nobody growls here any more: at each entrance it says who changes things and what a job costs, and every column has its origin marked.*</small>
+<small>*Gloss (ours): The record does not growl or threaten: it says who changes things and what a job costs, and every column leaves its trace.*</small>
 
 Rubedo, the reddening: audit and observability.
 

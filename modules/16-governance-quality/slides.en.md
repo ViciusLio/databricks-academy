@@ -13,14 +13,14 @@ Note: About 55 minutes. Prerequisites: Unity Catalog (02) and pipelines (05). Sy
 *Dante, Inferno, canto IV, lines 130 to 132. Gloss (ours): when I raised my eyes a little, I saw the master of those who know, seated among the family of philosophers.*
 
 <div class="joke" markdown="1">
-**Remake:** Il maestro dei tag l'elenco ha dato,<br>e solo chi ha ASSIGN lo può attaccare;<br>certified è un valore guadagnato.
+**Remake:** Quale tra mille tabelle è più fida?<br>Lo dice un tag, e lo assegna chi ha ASSIGN,<br>e certified, per chi cerca, è la guida.
 
-*Gloss (ours): The master of the tags has given the list, and only whoever holds ASSIGN may attach it; certified is a value you earn.*
+*Gloss (ours): Which of a thousand tables is the most trustworthy? A tag says so, whoever holds ASSIGN attaches it, and for whoever searches, certified is the guide.*
 </div>
 
 Stage: **rubedo**, the reddening. In the tradition, the Work is done when it is lasting. Here: trust that does not depend on Sara remembering.
 
-Note: 20 seconds. The verse was copied from it.wikisource.org (Inferno IV, lines 130 to 132, read 2026-12-28). The remake is ours; it only restates what the next slides source: a governed tag has a policy with its allowed values, governed tags need ASSIGN to be attached, certified is a value of a system tag.
+Note: 20 seconds. The verse was copied from it.wikisource.org (Inferno IV, lines 130 to 132, read 2026-12-28). The remake is ours; it only restates what the next slides source: certified is a system governed tag, ASSIGN is needed to attach it, and search finds certified assets.
 
 <!-- slide dark | eyebrow: 01 - Mission | src: https://docs.databricks.com/aws/en/data-governance/unity-catalog/ -->
 ## Sara's mission

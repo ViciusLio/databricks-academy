@@ -10,9 +10,9 @@ Note: About 60 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fict
 
 <small>Dante, Paradiso XXXIII, 85-87</small>
 
-**Remake:** Schema e volume, un bundle li governa;<br>il job vi scrive; i nomi son rimandi,<br>e per Sara più nulla si squaderna.
+**Remake:** Un bundle lega schema, job, volume;<br>i nomi, l’uno all’altro, son rimandi;<br>il job già nato adotti: è buon costume.
 
-<small>*Gloss (ours): One bundle governs schema and volume; the job writes there; the names are references; and for Sara nothing comes loose and scatters any more.*</small>
+<small>*Gloss (ours): One bundle binds schema, job, volume; the names point to each other; the job that already exists, you adopt: it is good manners.*</small>
 
 Rubedo, the reddening: advanced bundles, one bundle with many resources.
 

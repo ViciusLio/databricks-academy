@@ -10,9 +10,9 @@ Note: Circa 55 minuti. Personaggi: Sara, data engineer junior di DataDevilAngel 
 
 <small>Dante, Inferno II, vv. 1-3</small>
 
-**Rifacimento:** Il giorno se ne va, ma c’è qualcuno:<br>ha una chiave per una sola porta<br>e un nome suo, che non è di nessuno.
+**Rifacimento:** Cala la sera: il robot non si stanca;<br>un nome tutto suo, e nessun segreto;<br>se lo spegni, a nessuno nulla manca.
 
-<small>*In breve: Dante resta solo; Sara no: resta il robot, che ha una chiave per una sola porta e un’identità propria, non quella di una persona.*</small>
+<small>*In breve: Il robot lavora anche di sera, con un’identità sua (service principal) e, con OIDC, senza segreti Databricks da custodire; spegnerlo non toglie nulla a nessun utente.*</small>
 
 Rubedo, l’arrossamento: CI/CD con GitHub Actions.
 

@@ -10,9 +10,9 @@ Note: About 55 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fict
 
 <small>Dante, Inferno II, 1-3</small>
 
-**Remake:** Il giorno se ne va, ma c’è qualcuno:<br>ha una chiave per una sola porta<br>e un nome suo, che non è di nessuno.
+**Remake:** Cala la sera: il robot non si stanca;<br>un nome tutto suo, e nessun segreto;<br>se lo spegni, a nessuno nulla manca.
 
-<small>*Gloss (ours): The day is leaving, but someone is there: it has a key for one door only, and a name of its own that belongs to no person.*</small>
+<small>*Gloss (ours): Evening falls: the robot does not tire; a name all its own, and no secret to keep; switch it off, and no one is missing anything.*</small>
 
 Rubedo, the reddening: CI/CD with GitHub Actions.
 

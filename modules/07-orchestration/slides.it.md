@@ -10,9 +10,9 @@ Note: Circa 55 minuti. Nome prodotto: Lakeflow Jobs (la documentazione lo descri
 
 <small>Dante, Purgatorio IV, vv. 89-90</small>
 
-**Rifacimento:** Il job, la prima notte, è sempre grave;<br>ritenta il task, ripara dove cade;<br>un solo avviso, e il resto va soave.
+**Rifacimento:** La prima notte è sempre una salita;<br>ritenta il task, ripara dove cade;<br>un solo avviso, e la veglia è finita.
 
-<small>*In breve: Come la salita di Dante, all’inizio è dura: poi arrivano retry, repair e un solo avviso al posto di mille.*</small>
+<small>*In breve: La prima notte è sempre una salita: ritenta il task, ripara da dove è caduto, e un solo avviso basta a chiudere la veglia.*</small>
 
 Albedo, l’imbiancamento: Lakeflow Jobs.
 

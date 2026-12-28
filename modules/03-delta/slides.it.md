@@ -10,9 +10,9 @@ Note: Circa 55 minuti. Prerequisito: modulo 02 (Unity Catalog), perché le tabel
 
 <small>Dante, Inferno V, vv. 122-123</small>
 
-**Rifacimento:** Ricorda il log per te il tempo felice;<br>ogni versione è un ieri messo in salvo,<br>ci torni con RESTORE, e il doc lo dice.
+**Rifacimento:** Non duole ricordare il tempo bello:<br>ogni versione è un ieri messo in salvo,<br>e con RESTORE si riapre il cancello.
 
-<small>*In breve: Il ricordo del tempo felice non fa più male: il log conserva le versioni (time travel) e RESTORE ti ci riporta.*</small>
+<small>*In breve: Non fa male ricordare il tempo bello: ogni versione è un ieri messo in salvo e con RESTORE si torna indietro (finché VACUUM non ha tolto i file).*</small>
 
 Nigredo, l’annerimento: le tabelle Delta e il loro ciclo di vita.
 

@@ -10,9 +10,9 @@ Note: About 60 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fict
 
 <small>Dante, Purgatorio XXVII, 140-142</small>
 
-**Remake:** L’agente scrive il codice in un ramo,<br>ma il sì lo dà soltanto chi rilegge:<br>e se qualcosa sbaglia, lo richiamo.
+**Remake:** L’agente scrive, e non ha la corona;<br>libero sul suo ramo, il test lo vaglia;<br>il sì lo dà soltanto una persona.
 
-<small>*Gloss (ours): The agent writes the code on a branch, but the yes comes only from whoever reads it; and if something goes wrong, I call it back.*</small>
+<small>*Gloss (ours): The agent writes, and has no crown; free on its own branch, the test sifts it; the yes comes only from a person.*</small>
 
 Rubedo, the reddening: the Work repeats itself, and a human still holds the crown.
 

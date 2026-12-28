@@ -13,14 +13,14 @@ Note: Circa 55 minuti. Prerequisiti: Unity Catalog (02) e pipeline (05). Solo da
 *Dante, Inferno, canto IV, versi 130-132.*
 
 <div class="joke" markdown="1">
-**Rifacimento:** Il maestro dei tag l'elenco ha dato,<br>e solo chi ha ASSIGN lo può attaccare;<br>certified è un valore guadagnato.
+**Rifacimento:** Quale tra mille tabelle è più fida?<br>Lo dice un tag, e lo assegna chi ha ASSIGN,<br>e certified, per chi cerca, è la guida.
 
-*In breve: La policy del tag governato fissa i valori ammessi, solo chi ha ASSIGN può attaccarlo, e certified è un valore che ci si guadagna.*
+*In breve: Fra mille tabelle, quale è affidabile? Lo dice un tag di sistema, lo attacca chi ha ASSIGN, e certified fa da guida nella ricerca.*
 </div>
 
 Stadio: **rubedo**, il rossore. Nella tradizione, l'Opera è compiuta quando dura. Qui: una fiducia che non dipende dalla memoria di Sara.
 
-Note: 20 secondi. Il verso è stato copiato da it.wikisource.org (Inferno IV, versi 130-132, letto il 2026-12-28). Il rifacimento è nostro e ripete solo ciò che dicono le slide con fonte: un governed tag ha una policy con i valori ammessi, per attaccarlo serve ASSIGN, certified è un valore di un tag di sistema.
+Note: 20 secondi. Il verso è stato copiato da it.wikisource.org (Inferno IV, versi 130-132, letto il 2026-12-28). Il rifacimento è nostro e ripete solo ciò che dicono le slide con fonte: certified è un tag governato di sistema, per attaccarlo serve ASSIGN, e la ricerca trova i dati certified.
 
 <!-- slide dark | eyebrow: 01 - Missione | src: https://docs.databricks.com/aws/en/data-governance/unity-catalog/ -->
 ## La missione di Sara
