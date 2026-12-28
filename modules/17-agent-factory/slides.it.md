@@ -5,7 +5,7 @@ Lascia che gli agenti lavorino davvero nel tuo bundle, e tieni le chiavi della p
 
 Note: Circa 60 minuti. Personaggi: Sara, data engineer junior di DataDevilAngel (fittizia), Gigi, lo script legacy. Prerequisiti: 09 (bundle), 11 (CI/CD e OIDC), 13 (identità, tag, budget), 14 (Genie). Il modulo ha due tipi di affermazioni e le slide dicono quale è quale: "fatto documentato" (letto su una pagina ufficiale il 2026-12-28, con l'etichetta che la pagina mostra) e "nostra pratica" (design dell'Academy, non una funzione di Databricks o GitHub). Le pagine sugli agenti cambiano in fretta: dì "controlla la pagina". Niente del lab è stato eseguito su un workspace o su GitHub.
 
-<!-- slide dark | eyebrow: Il Ritorno - Canto 7 | src: https://it.wikisource.org/wiki/Divina_Commedia/Purgatorio/Canto_XXVII -->
+<!-- slide dark | eyebrow: Il Ritorno - Canto 8 | src: https://it.wikisource.org/wiki/Divina_Commedia/Purgatorio/Canto_XXVII -->
 <p class="canto-verse">libero, dritto e sano è tuo arbitrio,<br>e fallo fora non fare a suo senno:<br>per ch’io te sovra te corono e mitrio</p>
 
 <small>Dante, Purgatorio XXVII, vv. 140-142</small>

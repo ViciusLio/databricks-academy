@@ -5,7 +5,7 @@ Let agents do real work in your bundle, and still keep the keys to production in
 
 Note: About 60 minutes. Cast: Sara, junior data engineer at DataDevilAngel (fictional), Gigi, the legacy script. Prerequisites: 09 (bundles), 11 (CI/CD and OIDC), 13 (identities, tags, budgets), 14 (Genie). This module has two kinds of statements and the slides say which is which: "docs fact" (read on an official page on 2026-12-28, with the label the page shows) and "our practice" (Academy design, not a Databricks or GitHub feature). The agent pages move fast: say "check the page". Nothing in the lab was run on a workspace or on GitHub.
 
-<!-- slide dark | eyebrow: The Return - Canto 7 | src: https://it.wikisource.org/wiki/Divina_Commedia/Purgatorio/Canto_XXVII -->
+<!-- slide dark | eyebrow: The Return - Canto 8 | src: https://it.wikisource.org/wiki/Divina_Commedia/Purgatorio/Canto_XXVII -->
 <p class="canto-verse">libero, dritto e sano è tuo arbitrio,<br>e fallo fora non fare a suo senno:<br>per ch’io te sovra te corono e mitrio</p>
 
 <small>Dante, Purgatorio XXVII, 140-142</small>

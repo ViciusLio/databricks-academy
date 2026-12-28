@@ -5,7 +5,7 @@ Un bundle, nove passi, un collega che lo fa girare senza di te.
 
 Note: Progetto finale, circa 3 ore. Riusa i moduli da 00 a 15 e non insegna funzionalità nuove. Cast: Sara, data engineer junior di DataDevilAngel (fittizia), e Gigi, lo script legacy. Tutto è sintetico; ogni comando CLI porta un profilo segnaposto. Nulla del lab è stato eseguito dall'autore su un workspace.
 
-<!-- slide dark | eyebrow: Il Ritorno - Canto 7 | src: https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_XXXIV -->
+<!-- slide dark | eyebrow: Il Ritorno - Canto 9 | src: https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_XXXIV -->
 <p class="canto-verse">tanto ch’i’ vidi de le cose belle<br>che porta ’l ciel, per un pertugio tondo.<br>E quindi uscimmo a riveder le stelle.</p>
 
 <small>Dante, Inferno XXXIV, vv. 137-139</small>
