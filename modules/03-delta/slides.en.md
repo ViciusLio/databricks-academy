@@ -10,9 +10,9 @@ Note: About 55 minutes. Prerequisite: module 02 (Unity Catalog), because the tab
 
 <small>Dante, Inferno V, 122-123</small>
 
-**Remake:** Ricorda il log per te il tempo felice;<br>ogni versione è un ieri messo in salvo,<br>ci torni con RESTORE, e il doc lo dice.
+**Remake:** Non duole ricordare il tempo bello:<br>ogni versione è un ieri messo in salvo,<br>e con RESTORE si riapre il cancello.
 
-<small>*Gloss (ours): The log remembers the happy time for you; every version is a yesterday put in safekeeping; you go back there with RESTORE, and the docs say so.*</small>
+<small>*Gloss (ours): It does not hurt to remember the good time: every version is a yesterday kept safe, and with RESTORE the gate opens again (as long as VACUUM has not removed the files).*</small>
 
 Nigredo, the blackening: Delta tables and their lifecycle.
 

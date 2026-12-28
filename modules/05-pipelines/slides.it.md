@@ -10,9 +10,9 @@ Note: Circa 55 minuti. Nome attuale: Lakeflow Spark Declarative Pipelines (SDP).
 
 <small>Dante, Purgatorio I, vv. 1-3</small>
 
-**Rifacimento:** Sara dichiara soltanto il disegno;<br>dove si va, lo dicono le query,<br>e a tutto il resto pensa un altro ingegno.
+**Rifacimento:** Sara dichiara soltanto la mappa;<br>il grafo sa chi viene prima e dopo,<br>e il resto va da sé, di tappa in tappa.
 
-<small>*In breve: Sara dichiara solo il disegno (cosa devono contenere le tabelle); la rotta la ricava la pipeline dalle query, un altro ingegno.*</small>
+<small>*In breve: Sara dichiara solo la mappa: la pipeline costruisce il grafo delle dipendenze e sa l’ordine, senza che si programmi ogni passo.*</small>
 
 Albedo, l’imbiancamento: Lakeflow Pipelines.
 

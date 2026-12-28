@@ -10,9 +10,9 @@ Note: Circa 60 minuti. Personaggi: Sara, data engineer junior a DataDevilAngel (
 
 <small>Dante, Paradiso XXXIII, vv. 85-87</small>
 
-**Rifacimento:** Schema e volume, un bundle li governa;<br>il job vi scrive; i nomi son rimandi,<br>e per Sara più nulla si squaderna.
+**Rifacimento:** Un bundle lega schema, job, volume;<br>i nomi, l’uno all’altro, son rimandi;<br>il job già nato adotti: è buon costume.
 
-<small>*In breve: Quello che era sparso sta in un solo volume: schema, volume e job in un bundle, con i nomi come riferimenti.*</small>
+<small>*In breve: Un bundle lega schema, job e volume; le risorse si richiamano per nome; il job che esiste già si adotta, non si duplica.*</small>
 
 Rubedo, l’arrossamento: DABs avanzato, un bundle con tante risorse.
 

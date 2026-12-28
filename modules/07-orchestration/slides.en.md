@@ -10,9 +10,9 @@ Note: About 55 minutes. Product name: Lakeflow Jobs (the docs describe it as wor
 
 <small>Dante, Purgatorio IV, 89-90</small>
 
-**Remake:** Il job, la prima notte, è sempre grave;<br>ritenta il task, ripara dove cade;<br>un solo avviso, e il resto va soave.
+**Remake:** La prima notte è sempre una salita;<br>ritenta il task, ripara dove cade;<br>un solo avviso, e la veglia è finita.
 
-<small>*Gloss (ours): The job, the first night, is always heavy; retry the task, repair from where it fell; one single alert, and the rest goes smoothly.*</small>
+<small>*Gloss (ours): The first night is always a climb; retry the task, repair where it fell; one single alert, and the vigil is over.*</small>
 
 Albedo, the whitening: Lakeflow Jobs.
 

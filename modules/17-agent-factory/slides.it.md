@@ -10,9 +10,9 @@ Note: Circa 60 minuti. Personaggi: Sara, data engineer junior di DataDevilAngel 
 
 <small>Dante, Purgatorio XXVII, vv. 140-142</small>
 
-**Rifacimento:** L’agente scrive il codice in un ramo,<br>ma il sì lo dà soltanto chi rilegge:<br>e se qualcosa sbaglia, lo richiamo.
+**Rifacimento:** L’agente scrive, e non ha la corona;<br>libero sul suo ramo, il test lo vaglia;<br>il sì lo dà soltanto una persona.
 
-<small>*In breve: l’agente scrive il codice su un ramo, ma il sì lo dà solo chi rilegge; e se qualcosa va storto, si richiama la versione precedente.*</small>
+<small>*In breve: L’agente scrive, ma non ha corona: libero sul suo ramo, il test lo vaglia, e il sì lo dà solo una persona.*</small>
 
 Rubedo, l’arrossamento: l’Opera si ripete, e la corona resta a una persona.
 

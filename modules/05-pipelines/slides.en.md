@@ -10,9 +10,9 @@ Note: About 55 minutes. Product name today: Lakeflow Spark Declarative Pipelines
 
 <small>Dante, Purgatorio I, 1-3</small>
 
-**Remake:** Sara dichiara soltanto il disegno;<br>dove si va, lo dicono le query,<br>e a tutto il resto pensa un altro ingegno.
+**Remake:** Sara dichiara soltanto la mappa;<br>il grafo sa chi viene prima e dopo,<br>e il resto va da sé, di tappa in tappa.
 
-<small>*Gloss (ours): Sara declares only the design; where it goes, the queries tell; and another wit takes care of all the rest.*</small>
+<small>*Gloss (ours): Sara declares only the map; the graph knows who comes first and who after, and the rest goes by itself, stage by stage.*</small>
 
 Albedo, the whitening: Lakeflow Pipelines.
 
