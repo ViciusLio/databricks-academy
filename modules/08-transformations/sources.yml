@@ -179,3 +179,24 @@
   checked_on: 2026-12-22
   status: corrected
   note: "Reviewer re-read every cited page. environment_version values: not listed on the dependencies page; still UNVERIFIED."
+
+- claim: "ALTER TABLE accepts SET TAGS ( tag_name = tag_value [, ...] ) and UNSET TAGS ( tag_name [, ...] ) with string literals; Databricks SQL and Databricks Runtime 13.3 LTS and above; needs APPLY TAG."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-table
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Read live 2026-12-29 (page 'Last updated on Dec 23, 2026'). Used by the third job task (govern). Running it from a serverless wheel task is UNTESTED."
+- claim: "COMMENT ON TABLE <name> IS <text>, and COMMENT ON COLUMN <relation>.<column> IS <text> (DBR 16.1+, relation may be a table, streaming table, view or materialized view; needs MODIFY on the table)."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-comment
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Read live 2026-12-29. Not run."
+- claim: "experimental.skip_name_prefix_for_schema keeps the CLI development prefix off schemas declared by the bundle (added in CLI 0.255.0)."
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/reference
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Read 2026-12-29 (phase 1 of the naming standard). The key is experimental: confirm in a real deploy."
+- claim: "Naming of the lab tables (bronze.pos_orders, silver.pos_order, gold_sales.pos_daily_revenue), the `pos_` prefix and the tags domain, owner, classification, pii are OUR convention (docs/NAMING_STANDARD.md), not a docs rule."
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Until 2026-12-29 the lab wrote orders_raw, orders_clean and daily_revenue into one schema (orderstx_dev). The lab was NOT run after the change; the pure Python tests (8) were."

@@ -1,6 +1,6 @@
 # Standard dei nomi degli schemi dell'Academy
 
-Stato: **una nostra convenzione, non una regola di Databricks.** La fase 1 (i nomi nel bundle unico) è fatta; la fase 2 (i lab scrivono negli schemi per livello) è fatta nel codice per i moduli 04, 05 e 06 e pianificata per gli altri. Chi scrive questa pagina non ha eseguito nulla: il primo deploy l'ha fatto il proprietario (vedi `docs/LAB_TEST_LOG.md`).
+Stato: **una nostra convenzione, non una regola di Databricks.** La fase 1 (i nomi nel bundle unico) è fatta; la fase 2 (i lab scrivono negli schemi per livello) è fatta nel codice per i moduli 04, 05, 06 e 08 e pianificata per gli altri. Chi scrive questa pagina non ha eseguito nulla: il primo deploy l'ha fatto il proprietario (vedi `docs/LAB_TEST_LOG.md`).
 
 ## Perché
 
@@ -38,7 +38,8 @@ Stato per modulo (chi scrive non ha eseguito nulla; il proprietario prova su un 
 | 04 ingestion | **fatto nel codice, non provato** | volume `landing.partner_orders`, tabella `bronze.partner_orders` |
 | 05 pipelines | **fatto nel codice, non provato** | volume `landing.web_feed`; `bronze.web_orders`, `bronze.web_customer_events`; `silver.web_order`, `silver.web_customer`; `gold_sales.web_revenue_by_city` |
 | 06 medallion | **fatto nel codice, non provato** | volume `landing.shop_changes`; `bronze.orders`, `bronze.customers`; `silver.order`, `silver.order_event_checked`, `silver.order_rejected`, `silver.customer_history`; `gold_shared.customer`; `gold_sales.order_fact`, `gold_sales.daily_revenue`, `gold_sales.revenue_by_city` |
-| 08, 15, 99 | pianificato (PR a parte) | scrivono ancora in uno schema con prefissi di tabella |
+| 08 transformations | **fatto nel codice, non provato** | `bronze.pos_orders`, `silver.pos_order`, `gold_sales.pos_daily_revenue` (job con wheel, commenti e tag applicati dal terzo task) |
+| 15, 99 | pianificato (PR a parte) | scrivono ancora in uno schema con prefissi di tabella |
 
 Come funziona:
 

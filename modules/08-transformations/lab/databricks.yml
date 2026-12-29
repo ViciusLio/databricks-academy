@@ -1,5 +1,7 @@
 # Lab bundle for module 08 (Transformations & testing). Synthetic data only. No host, no profile, no secrets:
 # pass --profile <your-profile> on the CLI. Layout follows the module 09 pilot lab.
+# Schema names follow docs/NAMING_STANDARD.md: bronze (raw), silver (clean) and gold_sales (daily revenue), with the environment
+# prefix in front (dev: `dev_silver`; prod: `silver`).
 bundle:
   name: orders_tx_lab
 
@@ -11,13 +13,18 @@ artifacts:
     type: whl
     build: uv build --wheel
 
+# Without this the CLI adds its own `dev_<user>_` prefix to schemas declared here (development mode), and the job
+# would use another name than the bundle. Same switch as the big bundle (see docs/NAMING_STANDARD.md).
+experimental:
+  skip_name_prefix_for_schema: true
+
 variables:
   catalog:
-    description: Unity Catalog catalog that holds the lab schema (must already exist).
-    default: main
-  schema:
-    description: Schema created by the job for the lab tables.
-    default: orderstx_dev
+    description: Unity Catalog catalog that holds the lab schemas (must already exist). On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.
+    default: workspace
+  env_prefix:
+    description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
+    default: dev_
   row_count:
     description: How many synthetic raw rows to generate.
     default: "1000"
@@ -27,12 +34,12 @@ targets:
     mode: development
     default: true
     variables:
-      schema: orderstx_dev
+      env_prefix: dev_
 
   prod:
     mode: production
     variables:
-      schema: orderstx_prod
+      env_prefix: ""
       row_count: "5000"
     # In production mode the CLI validates that run_as and permissions are set.
     # A service principal is the recommended identity; the lab uses your own user to stay simple.

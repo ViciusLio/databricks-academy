@@ -14,6 +14,7 @@ dev = [
 [project.scripts]
 transform = "orders_tx.main:main"
 check = "orders_tx.main:check"
+govern = "orders_tx.main:govern"
 
 [build-system]
 requires = ["hatchling"]
