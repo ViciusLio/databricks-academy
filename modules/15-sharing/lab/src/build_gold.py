@@ -1,4 +1,4 @@
-"""Builds one synthetic DataDevilAngel gold table WITH a table comment and a comment on every column.
+"""Builds one synthetic DataDevilAngel gold table (`gold_sales.store_order`) WITH a table comment and a comment on every column.
 No real data, fixed seed. Not executed by the author against a workspace (see sources.yml): run it once and read the log."""
 import argparse
 import random
@@ -15,10 +15,9 @@ def main() -> None:
     p.add_argument("--schema", required=True)
     a = p.parse_args()
     spark = SparkSession.builder.getOrCreate()
-    fq = f"`{a.catalog}`.`{a.schema}`"
-    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {fq}")
+    fq = f"`{a.catalog}`.`{a.schema}`"  # the schema is a bundle resource (gold_sales), not created here
     spark.sql(f"""
-        CREATE OR REPLACE TABLE {fq}.gold_orders (
+        CREATE OR REPLACE TABLE {fq}.store_order (
           order_id BIGINT COMMENT 'Unique order number. One row per order.',
           city STRING COMMENT 'City of the store that sold the order.',
           order_date DATE COMMENT 'Calendar day the order was placed.',
@@ -32,9 +31,9 @@ def main() -> None:
         for i in range(1, 501)
     ]
     spark.createDataFrame(rows, "order_id bigint, city string, order_date date, order_total_eur double") \
-        .write.mode("append").saveAsTable(f"{a.catalog}.{a.schema}.gold_orders")
-    n = spark.table(f"{a.catalog}.{a.schema}.gold_orders").count()
-    print(f"Built gold_orders ({n} rows) in {a.catalog}.{a.schema}")
+        .write.mode("append").saveAsTable(f"{a.catalog}.{a.schema}.store_order")
+    n = spark.table(f"{a.catalog}.{a.schema}.store_order").count()
+    print(f"Built store_order ({n} rows) in {a.catalog}.{a.schema}")
 
 
 if __name__ == "__main__":

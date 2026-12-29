@@ -1,9 +1,11 @@
--- Step: share the table. Replace <catalog>, <schema>. Needs CREATE SHARE on the metastore.
+-- Step: share the table. Replace <catalog>, <schema> (`dev_gold_sales` in dev, `gold_sales` in prod). Needs CREATE SHARE on the metastore.
 -- Syntax from the create-share, create-recipient and grant-access pages. Not executed by the author.
 
 CREATE SHARE IF NOT EXISTS orders_gold_share COMMENT "Gold orders, synthetic";
 
-ALTER SHARE orders_gold_share ADD TABLE <catalog>.<schema>.gold_orders;
+-- AS gives the table a fixed share name, so the recipient sees gold_sales.store_order whatever the dev prefix is
+-- (ALTER SHARE page: the name can be qualified with a schema name).
+ALTER SHARE orders_gold_share ADD TABLE <catalog>.<schema>.store_order AS gold_sales.store_order;
 
 -- Recipient of type Databricks-to-Databricks. <sharing-identifier> comes from the recipient (cloud:region:uuid),
 -- who finds it with: SELECT CURRENT_METASTORE();

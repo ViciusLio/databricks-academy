@@ -14,16 +14,16 @@ secret or workspace id.
   Whether `CREATE SHARE` works there is UNVERIFIED: test it, do not promise it.
 
 ## Steps
-1. `cd modules/15-sharing/lab`. Read `databricks.yml`, `resources/gold_job.yml`, `src/build_gold.py`. Note the table and column `COMMENT`s.
+1. `cd modules/15-sharing/lab`. Read `databricks.yml`, `resources/gold_job.yml`, `src/build_gold.py`. Note the table and column `COMMENT`s, and the schema: the table to share is `gold_sales.store_order` (the [naming standard](../../../docs/NAMING_STANDARD.md): layer schema `gold_sales`, `dev_` in front in dev, no user name).
 2. Validate: `databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: `Validation OK!`.
 3. Deploy: `databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test).
 4. Run: `databricks bundle run build_gold -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected log line:
-   `Built gold_orders (500 rows) in <your-catalog>.sharing_lab_dev`. (Written from the code, not from a run.)
-5. Open `sql/01_document.sql`, replace `<catalog>` and `<schema>` (`sharing_lab_dev`), run it in the SQL editor. Then open the table in Catalog Explorer:
-   the comment and tags are visible. The certified tag may fail without `ASSIGN` on the governed tag: read the error, it is the docs' rule in action.
-6. Open `sql/02_share.sql`, replace the placeholders, run the first two statements (`CREATE SHARE`, `ALTER SHARE ... ADD TABLE`). Check the share in Catalog Explorer.
+   `Built store_order (500 rows) in <your-catalog>.dev_gold_sales`. (Written from the code, not from a run.)
+5. Open `sql/01_document.sql`, replace `<catalog>` and `<schema>` (`dev_gold_sales`), run it in the SQL editor. Then open the table in Catalog Explorer:
+   the comment and the four proposed tags (`domain`, `owner`, `classification`, `pii`) are visible. The certified tag may fail without `ASSIGN` on the governed tag: read the error, it is the docs' rule in action.
+6. Open `sql/02_share.sql`, replace the placeholders, run the first two statements (`CREATE SHARE`, `ALTER SHARE ... ADD TABLE ... AS gold_sales.store_order`). The `AS` clause gives the table a fixed name in the share, so the recipient does not see your `dev_` prefix. Check the share in Catalog Explorer.
 7. With a colleague's sharing identifier, run `CREATE RECIPIENT` and `GRANT SELECT ON SHARE`.
-8. On the recipient's side, they run `sql/03_recipient_side.sql` (they replace `<provider-name>`). Expected: four rows (one per city) whose counts add up to 500.
+8. On the recipient's side, they run `sql/03_recipient_side.sql` (they replace `<provider-name>`). Expected: four rows (one per city) whose counts add up to 500. **UNVERIFIED:** that the recipient sees the table as `partner_orders.gold_sales.store_order` is read from the `AS` clause description (the name can be qualified with a schema name), not tested.
 9. Try `REVOKE`, ask the recipient to query again, and read what the docs say about already issued cloud tokens (up to one hour).
 10. Template: `cd team-template`. Read `databricks_template_schema.json` and the `template/` folder. From an empty folder elsewhere run
     `databricks bundle init <path-to-team-template> --profile <your-profile>`. Expected: it asks for `project_name` and `catalog` and prints the success message.
@@ -31,7 +31,7 @@ secret or workspace id.
 11. Put the template in its own Git repository, root = the folder with `databricks_template_schema.json` (the docs require it at the root for a Git URL),
     and run `bundle init` with that URL. Add a short runbook to the generated README and open a pull request for review.
 12. Clean up: delete the share and the recipient (Catalog Explorer, or SQL as the owner: `DROP SHARE IF EXISTS orders_gold_share;` and `DROP RECIPIENT IF EXISTS partner_team;`, before the `DROP SCHEMA`; `DROP SHARE` and `DROP RECIPIENT` need the owner, and `IF EXISTS` avoids an error if they are already gone), `databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`,
-    then `DROP SCHEMA <catalog>.sharing_lab_dev CASCADE;`.
+    then drop the table you built (the schema `dev_gold_sales` is shared with other labs and is a bundle resource): `DROP TABLE IF EXISTS <catalog>.dev_gold_sales.store_order;`.
 
 ## Notes
 - "Expected" outputs come from the docs and the code, not from a real run. The job and the SQL were not executed.
