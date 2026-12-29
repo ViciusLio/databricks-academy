@@ -28,7 +28,7 @@ Synthetic only. Every command carries `--profile <your-profile>`: use a profile 
    ```
    databricks bundle deploy -t dev --profile <your-profile>
    ```
-   Expected: `Deployment complete!`. In the workspace, under Compute > Policies, you find `angel-jobs-policy` (development mode may add a `[dev <you>]` prefix to names).
+   Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test). In the workspace, under Compute > Policies, you find `angel-jobs-policy` (development mode may add a `[dev <you>]` prefix to names).
 6. Open the policy and check the two rules: auto-termination is limited to a maximum of 60 minutes, and the `cost_center` tag only accepts the two allowed values. Try to create classic compute with the policy and a different tag value: the UI should not allow it. (If you have no permission to create compute, skip the try.)
 7. Run the job to produce a little usage:
    ```

@@ -40,7 +40,7 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
    ```
    databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
    ```
-   Expected: `Deployment complete!`. Schema, volume, pipeline and job now exist. In development mode the pipeline and job names get the
+   Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test). Schema, volume, pipeline and job now exist. In development mode the pipeline and job names get the
    `[dev <your-short-name>]` prefix. The docs say volumes are *not* prefixed in development mode, and they do not mention a prefix for schemas
    (check the names in Catalog Explorer).
 6. **Day 1**: land batch 1 and refresh the pipeline (the job does both, in order):

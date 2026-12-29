@@ -38,7 +38,7 @@ So the script copies each lab's `src/` (and `sql/`) into `build/mNN/` and writes
 | Resource keys | `<key>` becomes `mNN_<key>`; every `${resources.<type>.<key>...}` reference is rewritten to match |
 | Names of jobs, pipelines, cluster policies | prefixed with `mNN_` |
 | Variable `catalog` | shared by all modules (one catalog) |
-| Variables `schema` and `schema_name` | replaced by `${var.schema_prefix}_mNN`: **one schema per module**, for example `academy_dev_m03` (dev) or `academy_prod_m03` (prod) |
+| Variables `schema` and `schema_name` | replaced by `${var.env_prefix}sandbox_mNN`: **one schema per module**, for example `dev_sandbox_m03` (dev) or `sandbox_m03` (prod); see [the naming standard](../docs/NAMING_STANDARD.md) |
 | Any other variable | becomes `mNN_<name>` with the lab's own default; the lab's per-target overrides (for example `row_count: "5000"` in prod) are carried over |
 | Relative paths | `../src/x.py` becomes `../mNN/src/x.py` |
 | Targets | two shared targets, `dev` (development mode) and `prod` (production mode, `run_as` your own user, `CAN_VIEW` for `users`). Lab-level `run_as`, `permissions` and `presets` are not carried over; `build/BUILD_REPORT.md` lists them |

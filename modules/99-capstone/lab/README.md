@@ -43,7 +43,7 @@ All commands run from this folder. If your catalog is not `main`, add `--var="ca
    databricks bundle plan -t dev --profile <your-profile>
    databricks bundle deploy -t dev --profile <your-profile>
    ```
-   *Expected:* a schema, a volume, a pipeline and a job to create; then `Deployment complete!`. Names carry the `[dev <you>]` prefix
+   *Expected:* a schema, a volume, a pipeline and a job to create; then the deploy ends without an error (older CLIs print `Deployment complete!`). Names carry the `[dev <you>]` prefix
    because development mode adds it. *Stuck? Module 09, 10.*
 4. **Run batch 1** (the job lands files, refreshes the pipeline, publishes the metric view):
    ```

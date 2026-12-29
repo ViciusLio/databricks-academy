@@ -39,7 +39,7 @@ Never paste a host, token or secret into a file in this folder, and never open `
    ```
    databricks bundle deploy -t dev --profile <your-profile>
    ```
-   Expected: `Deployment complete!`. The job is named `[dev <your-short-name>] academy_hello_job` (development mode adds the prefix).
+   Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test). The job is named `[dev <your-short-name>] academy_hello_job` (development mode adds the prefix).
    The default workspace path is `~/.bundle/hello_academy/dev`.
 9. Run it:
    ```

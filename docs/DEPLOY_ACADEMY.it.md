@@ -29,9 +29,9 @@ Ogni comando CLI qui sotto ha `--profile <your-profile>`: sostituisci il segnapo
 
 ## 2. Trova il catalogo dove scrivere
 
-Serve **un catalogo esistente** in cui puoi creare schemi (`USE CATALOG` e `CREATE SCHEMA`). I lab usano `main` come default; le pagine Free Edition che abbiamo letto non nominano i tuoi cataloghi.
+Serve **un catalogo esistente** in cui puoi creare schemi (`USE CATALOG` e `CREATE SCHEMA`). Il bundle unico usa `workspace` come default (il catalogo in cui abbiamo potuto scrivere nel primo test su Free Edition; le pagine che abbiamo letto non nominano i tuoi cataloghi, quindi controlla Catalog nel workspace). I lab singoli usano ancora `main`.
 Apri Catalog nel workspace, scegli un catalogo utilizzabile e annota il nome: lo passi come `catalog` al passo 7. Gli schemi sono creati dal bundle e dai job, uno per modulo:
-`<schema_prefix>_mNN`, per esempio `academy_dev_m03` (target `dev`) o `academy_prod_m03` (target `prod`).
+`<env_prefix>sandbox_mNN`, per esempio `dev_sandbox_m03` (target `dev`) o `sandbox_m03` (target `prod`). I nomi seguono lo [standard dei nomi](NAMING_STANDARD.it.md).
 
 ## 3. Installa la CLI e il resto
 
@@ -107,7 +107,7 @@ Atteso (docs: [bundle validate](https://docs.databricks.com/aws/en/dev-tools/cli
 ```powershell
 databricks bundle deploy -t dev --profile <your-profile>
 ```
-Atteso: `Deployment complete!` (il testo può cambiare). Il job ha il prefisso di sviluppo `[dev <tuo nome breve>]` ([deployment modes](https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes#development-mode)).
+Atteso: il deploy finisce senza errori. Le versioni più vecchie della CLI stampano `Deployment complete!`; nel nostro primo test con la CLI 1.14 non è comparso. Il job ha il prefisso di sviluppo `[dev <tuo nome breve>]` ([deployment modes](https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes#development-mode)).
 
 ```powershell
 databricks bundle run hello_job -t dev --profile <your-profile>
@@ -132,8 +132,8 @@ una variabile d'ambiente `BUNDLE_VAR_<nome>`, oppure le `variables` di un target
 
 | Variabile | Default | Significato |
 |---|---|---|
-| `catalog` | `main` | l'unico catalogo di tutti i moduli |
-| `schema_prefix` | `academy_dev` (dev) / `academy_prod` (prod) | il modulo NN scrive in `<schema_prefix>_mNN` |
+| `catalog` | `workspace` | l'unico catalogo di tutti i moduli |
+| `env_prefix` | `dev_` (dev) / vuoto (prod) | il modulo NN scrive in `<env_prefix>sandbox_mNN`; nessun nome utente |
 | `m03_row_count`, `m08_row_count`, `m09_row_count`, `m10_rows` | `"1000"` (prod `"5000"`) | numero di righe sintetiche |
 | `m02_reader_group` | `account users` | gruppo che riceve i grant di lettura nel modulo 02; su Free Edition potrebbe non esistere (ignoto), cambialo se il deploy si lamenta |
 | `m07_alert_email` | `data-team@example.com` | non porta da nessuna parte; metti il tuo indirizzo |
@@ -178,7 +178,7 @@ databricks bundle run m00_hello_job -t dev --profile <your-profile> --var="catal
 ```
 Atteso: un URL di run, poi successo. Le chiavi dei job seguono lo schema `mNN_<chiave del job nel lab>`. Nei lab singoli le chiavi restano senza prefisso (`hello_job`, `explore_trips`, `delta_lifecycle`, `land_and_ingest`, `build_gold`). Ordine suggerito (ognuno aspetta il precedente; è lo stile Free Edition: una cosa alla volta):
 
-| Ordine | Run | Cosa produce (schema `<schema_prefix>_mNN`) |
+| Ordine | Run | Cosa produce (schema `<env_prefix>sandbox_mNN`) |
 |---|---|---|
 | 1 | `m00_hello_job` | stampa un saluto (lo stesso job dello smoke test, ora dal bundle grande) |
 | 2 | `m01_explore_trips` | un riepilogo della tabella di esempio `samples.nyctaxi.trips` |
@@ -203,7 +203,7 @@ Anche questo non e testato. Salta 05 (passo manuale della pipeline) e 07 (fan-ou
 
 - L'output di `bundle run` finisce con lo stato del run e un URL. Aprilo per vedere ogni task e il suo log.
 - `databricks bundle summary` (passo 9) da i link diretti a ogni risorsa.
-- Tabelle e volumi: Catalog nel workspace, `<your-catalog>`, schema `academy_dev_mNN`.
+- Tabelle e volumi: Catalog nel workspace, `<your-catalog>`, schema `dev_sandbox_mNN`.
 - Il README di ogni modulo (`modules/<NN>-.../lab/README.md`) dice cosa guardare e quale output aspettarsi.
 - Un task che fallisce è un dato, non un verdetto su di te. Copia il testo dell'errore nel log. Le ipotesi sbagliate costano quota; le domande giuste sono gratis.
 
@@ -227,7 +227,7 @@ Attenzione ai dati:
 - **Schemi e volumi definiti come risorse del bundle** (moduli 02, 06, 10, 16, 17 e 99) sono risorse del bundle: la pagina di `bundle destroy` elenca job, pipeline e artefatti e non nomina né schemi né volumi, quindi `destroy` probabilmente li elimina, ma va verificato eseguendo. Le pagine che abbiamo letto non dicono cosa succede alle tabelle dentro. `DROP SCHEMA` rifiuta per default uno schema non vuoto (`RESTRICT`)
   ([DROP SCHEMA](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-drop-schema)); se il destroy fallisca o faccia cascade e **ignoto**. Guarda cosa c'è dentro prima di fare destroy.
 - **Schemi creati dagli script dei job** (tutti gli altri moduli, cioè esclusi 02, 06, 10, 16, 17 e 99) **non** sono risorse del bundle: `destroy` li lascia, con le loro tabelle. Toglili tu nell'editor SQL a fine lavoro, per esempio
-  `DROP SCHEMA IF EXISTS <your-catalog>.academy_dev_m03 CASCADE;` (secondo la pagina citata, CASCADE fa un soft delete dello schema e dei suoi oggetti; i dati di tabelle managed e volumi restano per un periodo di recupero, 7 giorni di default). Controlla il nome due volte. Poi ricontrolla.
+  `DROP SCHEMA IF EXISTS <your-catalog>.dev_sandbox_m03 CASCADE;` (secondo la pagina citata, CASCADE fa un soft delete dello schema e dei suoi oggetti; i dati di tabelle managed e volumi restano per un periodo di recupero, 7 giorni di default). Controlla il nome due volte. Poi ricontrolla.
 - La cartella `.databricks/` accanto a `databricks.yml` è stato locale; sta dentro la cartella `build/`, ignorata da git.
 - I file deployati stanno nel workspace sotto il root path del bundle (default `~/.bundle/<nome bundle>/<target>`, secondo le docs del deploy). La pagina di destroy parla di job, pipeline e artefatti: guarda quella cartella dopo e cancella ciò che resta.
 - Cambiare nome del bundle, target o workspace fa dimenticare alla CLI il legame con le risorse deployate ([docs del deploy](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands#bundle-target-and-identity)): prima destroy, poi cambia.

@@ -7,7 +7,7 @@ What it does, per selected module:
   * reads lab/databricks.yml and the files named in its `include`;
   * renames every resource key to mNN_<key> (and every ${resources.<type>.<key>} reference to match);
   * prefixes the `name` of jobs, pipelines and cluster policies with mNN_;
-  * maps variables: `catalog` is shared, `schema` / `schema_name` become ${var.schema_prefix}_mNN (one schema per module),
+  * maps variables: `catalog` is shared, `schema` / `schema_name` become ${var.env_prefix}sandbox_mNN (one schema per module, standard in docs/NAMING_STANDARD.md),
     every other variable becomes mNN_<name> with the module's own default;
   * rewrites relative paths (../src/x.py -> ../mNN/src/x.py) and copies lab/src (and lab/sql) to <out>/mNN/;
   * carries over the per-target variable overrides and per-target resource overrides of the module.
@@ -73,6 +73,7 @@ MODULES: dict[str, dict] = {
 }
 TIER_ORDER = ["core", "ops", "capstone"]
 SCHEMA_VARS = {"schema", "schema_name"}
+SCHEMA_NAME_RE = r"\$\{var\.env_prefix\}(landing|bronze|silver|gold_[a-z]+|sandbox_m\d\d)"
 SHARED_VARS = {"catalog"}
 PREFIXED_NAME_TYPES = {"jobs", "pipelines", "cluster_policies"}
 ALLOWED_TYPES = {"jobs", "pipelines", "schemas", "volumes", "cluster_policies"}
@@ -152,7 +153,7 @@ class ModuleBuild:
         if name in SHARED_VARS:
             return "${var." + name + "}"
         if name in SCHEMA_VARS:
-            return "${var.schema_prefix}_m" + self.mid
+            return "${var.env_prefix}sandbox_m" + self.mid
         return "${var.m" + self.mid + "_" + name + "}"
 
     def new_var_name(self, name: str) -> str:
@@ -325,6 +326,10 @@ def lint(resources: dict, pipelines_allowed: int | None) -> list[str]:
     for key, p in (resources.get("pipelines") or {}).items():
         if p.get("serverless") is not True:
             problems.append(f"pipelines.{key}: `serverless: true` is required (Free Edition: serverless only)")
+    # naming standard (docs/NAMING_STANDARD.md): every schema declared by the bundle is landing, bronze, silver, gold_<domain> or sandbox_mNN
+    for key, sc in (resources.get("schemas") or {}).items():
+        if not re.fullmatch(SCHEMA_NAME_RE, str(sc.get("name", ""))):
+            problems.append(f"schemas.{key}: name `{sc.get('name')}` is outside the naming standard (docs/NAMING_STANDARD.md)")
     n_pipes = len(resources.get("pipelines") or {})
     if pipelines_allowed is not None and n_pipes > pipelines_allowed:
         problems.append(f"{n_pipes} pipelines in one bundle; limit chosen for this build: {pipelines_allowed}")
@@ -356,14 +361,14 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
                         raise BuildError(f"duplicate resource key {typ}.{key}")
                 all_resources.setdefault(typ, {}).update(items)
     variables = {
-        "catalog": {"description": "Unity Catalog catalog that holds every Academy schema. It must already exist and you must be able to create schemas in it.",
-                    "default": "main"},
-        "schema_prefix": {"description": "Every module writes to the schema <schema_prefix>_mNN (for example academy_dev_m03). Set per target.",
-                          "default": "academy_dev"},
+        "catalog": {"description": "Unity Catalog catalog that holds every Academy schema. It must already exist and you must be able to create schemas in it. On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.",
+                    "default": "workspace"},
+        "env_prefix": {"description": "Environment prefix of every schema name: `dev_` in dev, empty in prod. Module NN writes to <env_prefix>sandbox_mNN (for example dev_sandbox_m03). It does not contain your user name: the CLI development prefix is switched off for schemas (experimental.skip_name_prefix_for_schema), so the bundle and the jobs use the same name.",
+                       "default": "dev_"},
     }
     targets = {
-        "dev": {"mode": "development", "default": True, "variables": {"schema_prefix": "academy_dev"}},
-        "prod": {"mode": "production", "variables": {"schema_prefix": "academy_prod"},
+        "dev": {"mode": "development", "default": True, "variables": {"env_prefix": "dev_"}},
+        "prod": {"mode": "production", "variables": {"env_prefix": ""},
                  "run_as": {"user_name": "${workspace.current_user.userName}"},
                  "permissions": [{"level": "CAN_VIEW", "group_name": "users"}]},
     }
@@ -411,6 +416,8 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
         raise BuildError("Free Edition lint failed:\n  - " + "\n  - ".join(problems))
 
     root = {"bundle": {"name": f"academy_{tier}"}, "include": ["resources/*.yml"]}
+    # one name for a schema in the bundle and in the jobs: switch the development prefix off for Unity Catalog schemas (prod has no prefix anyway)
+    root["experimental"] = {"skip_name_prefix_for_schema": True}
     if with_cluster_policy:
         root["bundle"]["engine"] = "direct"
     if artifacts:
@@ -447,7 +454,7 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
     lines = ["# BUILD_REPORT (generated)", "",
              "Nothing here was executed against a workspace. This file says what the build did, so you can check it.", "",
              f"- tier: `{tier}`, pipeline slot: `{applied}`, cluster policy: `{'yes' if with_cluster_policy else 'no'}`",
-             f"- bundle name: `academy_{tier}`; targets: `dev`, `prod`; schema of module NN: `<schema_prefix>_mNN`",
+             f"- bundle name: `academy_{tier}`; targets: `dev`, `prod`; schema of module NN: `<env_prefix>sandbox_mNN` (dev: `dev_sandbox_mNN`, prod: `sandbox_mNN`; see docs/NAMING_STANDARD.md)",
              f"- jobs: {len(all_resources.get('jobs', {}))}, pipelines: {len(all_resources.get('pipelines', {}))}, "
              f"schemas: {len(all_resources.get('schemas', {}))}, volumes: {len(all_resources.get('volumes', {}))}, "
              f"cluster policies: {len(all_resources.get('cluster_policies', {}))}", "",

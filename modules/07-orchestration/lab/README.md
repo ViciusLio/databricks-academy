@@ -25,7 +25,7 @@ or `alert_on_failure`. Everything is **synthetic**. Every command carries `--pro
    ```
    databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
    ```
-   Expected: `Deployment complete!`. The job is named `[dev <your-short-name>] orch_daily_orders`. Its schedule is PAUSED.
+   Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test). The job is named `[dev <your-short-name>] orch_daily_orders`. Its schedule is PAUSED.
 6. Run it with defaults:
    ```
    databricks bundle run daily_orders -t dev --profile <your-profile> --var="catalog=<your-catalog>"
