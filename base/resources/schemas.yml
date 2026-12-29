@@ -1,0 +1,22 @@
+resources:
+  schemas:
+    landing:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}${var.schema_landing}
+      comment: Raw files in volumes, one volume per source system (synthetic Academy data)
+    bronze:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}${var.schema_bronze}
+      comment: Raw data, one table per source entity, append only (synthetic Academy data)
+    silver:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}${var.schema_silver}
+      comment: Cleaned entities with business names (synthetic Academy data)
+    gold_shared:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}${var.schema_gold_shared}
+      comment: Gold data products, shared dimensions (synthetic Academy data)
+    gold_sales:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}${var.schema_gold_sales}
+      comment: Gold data products, sales (synthetic Academy data)

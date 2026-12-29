@@ -112,6 +112,7 @@ Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, m
 | 18 | personal Free Edition | base bundle (2 schemas), then the standalone lab 04 on top | FAILED | `SCHEMA_ALREADY_EXISTS: Schema 'dev_bronze' already exists`: two bundles cannot declare the same schema |
 | 19 | personal Free Edition | module 04 without schema declarations, deploy + `bundle run` | ok | created the job and the volume only; `TERMINATED SUCCESS` in about 70 s |
 | 20 | personal Free Edition | `bundle destroy` of the module, then of the base | ok | module destroy leaves the base schemas and the table `dev_bronze.partner_orders`; base destroy: `Destroy: 2 deleted` |
+| 21 | personal Free Edition | `base/` bundle: `academy_config.py --apply` (config with `bronze: bronze_raw`), `bundle deploy -t dev` with no `--var`, then `bundle destroy` | ok | created 5 schemas: `dev_bronze_raw`, `dev_gold_sales`, `dev_gold_shared`, `dev_landing`, `dev_silver` (names from the config file, no user name); `Destroy: 5 deleted`; nothing left |
 
 What these rows settle:
 
