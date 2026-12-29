@@ -86,12 +86,32 @@ One block per module you ran. Add the rows you need; the module list follows [FR
 
 Only after the rows above exist does anyone get to say "tested".
 
-## First deploy of the big bundle (2026-12-29)
+## First runs (2026-12-29)
 
-Run by the owner on a personal Free Edition workspace, CLI 1.14. Reported to the coordinator second hand (through the book session); the exact commands and error texts were not seen. Fill in the tables above when you rerun.
+Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, mail and ids removed. Reported to the coordinator through the book session. Rows 1 to 11 were predicted before the result (partial prediction on row 6); row 12 was not.
 
-- Catalog `main` does not exist there; `workspace` is writable. The default catalog of the big bundle is now `workspace`.
-- Development prefix differed between schemas declared by the bundle and schemas used by the jobs. Fixed in the generator (see `docs/NAMING_STANDARD.md`); the fix is NOT yet confirmed by a deploy.
-- `Deployment complete!` was not in the CLI 1.14 output. The lab READMEs now say the deploy ends without an error.
-- Module 02 grants to `account users` succeeded.
+| # | Workspace | Command | Result | Exact text / data |
+|---|---|---|---|---|
+| 1 | company workspace (account A) | `bundle validate -t dev --profile <p>`, lab 00 | ok | `Validation OK!` |
+| 2 | company workspace (account A) | `bundle deploy -t dev --var="greeting=Ciao"`, lab 00 | FAILED | `Files: 4 uploaded`, then job creation refused: organization "has been cancelled or is not active yet" (403 PERMISSION_DENIED) on `POST /api/2.2/jobs/create`. Not a bundle problem: upload and login worked |
+| 3 | personal Free Edition | `validate`, `deploy --var="greeting=Ciao"`, `bundle run hello_job`, lab 00 | ok | three commands OK: the CLI and bundles run on Free Edition |
+| 4 | personal Free Edition | `destroy`, lab 00 | ok | output not recorded |
+| 5 | personal Free Edition | `build_academy_bundle.py --tier core --pipeline 05` | ok | bundle `academy_core` built |
+| 6 | personal Free Edition | `bundle deploy -t dev --var="catalog=main"` (big bundle) | FAILED | `uv` not recognised during `uv build --wheel` (the build starts it in `cmd`: `uv` must be on the PATH of the process). Then `Catalog 'main' does not exist. (404 CATALOG_DOES_NOT_EXIST)` |
+| 7 | personal Free Edition | `databricks catalogs list` | info | `system`, `samples`, `workspace`: the writable catalog is `workspace` |
+| 8 | personal Free Edition | `bundle deploy -t dev --var="catalog=workspace"` | ok | `Resources: 9 created, 9 changed, 0 deleted, 0 unchanged`. No `Deployment complete!` line. Module 02 grants were created: the group `account users` exists. The failed first deploy had already created 9 jobs |
+| 9 | personal Free Edition | `bundle summary` | info | 11 jobs, 1 pipeline, 2 schemas, 2 volumes. Declared schemas were named `dev_<user>_academy_dev_m02` and `..._m10` (development prefix applied) while jobs used `academy_dev_mNN`. Fixed in the generator, see NAMING_STANDARD.md |
+| 10 | personal Free Edition | `bundle run m00_hello_job` | ok | `TERMINATED SUCCESS` in about 30 s; log: `Hello from the Academy! target=dev catalog=workspace schema=academy_dev_m00` |
+| 11 | personal Free Edition | `bundle destroy -t dev --var="catalog=workspace"` (asks to confirm, answered `y`) | ok | `Destroy: 16 deleted`: 11 jobs, 1 pipeline, 2 declared schemas, 2 volumes. CLI warnings: "Any underlying data may be lost" for schemas; managed volume files are deleted from cloud storage within 30 days; for the pipeline, managed streaming tables and materialized views are deleted (`cascade_on_destroy: false` keeps them); all files under `.bundle/academy_core/dev` are deleted. No `complete` line |
+| 12 | personal Free Edition | job `academy_chain` of the big bundle (after the rename, via `bundle run`) | ok | the owner reported the chain finished successfully; no per-module detail was recorded |
 
+What these rows settle:
+
+- `Deployment complete!` is not in the CLI 1.14.0 output, neither for deploy nor for destroy.
+- `destroy` deletes the declared schemas and volumes (rows 11). Still unknown: a schema that holds tables created by jobs.
+- Development prefix on declared schemas: observed (row 9).
+- The default catalog `main` does not exist on this Free Edition workspace; `workspace` does (rows 6, 7).
+- `uv` must be on the PATH of the process that runs `databricks bundle deploy` (row 6).
+- `-t dev` together with `--profile` was accepted by CLI 1.14.0 in every command. The bundle-commands page still recommends `--profile` without `--target`.
+
+Not run yet: m01, m03, m04, m05 and its pipeline, m07, m08, m09, m10, m15 one by one; tiers `ops` and `capstone`; modules 11 to 17; orphan schemas after destroy (check in Catalog).
