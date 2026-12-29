@@ -7,6 +7,8 @@ secret or workspace id.
 
 ## Prerequisites
 - Databricks CLI and a profile (modules 00 and 09). Unity Catalog workspace, a catalog you may write to, and a SQL warehouse or compute for the SQL files.
+- The **base bundle** deployed first (`base/` in the repo root, README there): it creates the schema `gold_sales`. This lab only uses it.
+- Optional: `academy.config.yml` and `python scripts/academy_config.py --apply` (repo root) so you do not type `--var` for catalog and prefix.
 - Privileges: `CREATE SHARE` and `CREATE RECIPIENT` (or metastore admin) for steps 6 to 8, per the create-share and create-recipient pages.
 - A recipient: a **sharing identifier** from a colleague (they run `SELECT CURRENT_METASTORE();` in their workspace). Without one, stop after step 6
   and read the docs for the recipient side. Whether you can share to your own metastore is not stated on the pages we read: UNVERIFIED.
@@ -31,7 +33,7 @@ secret or workspace id.
 11. Put the template in its own Git repository, root = the folder with `databricks_template_schema.json` (the docs require it at the root for a Git URL),
     and run `bundle init` with that URL. Add a short runbook to the generated README and open a pull request for review.
 12. Clean up: delete the share and the recipient (Catalog Explorer, or SQL as the owner: `DROP SHARE IF EXISTS orders_gold_share;` and `DROP RECIPIENT IF EXISTS partner_team;`, before the `DROP SCHEMA`; `DROP SHARE` and `DROP RECIPIENT` need the owner, and `IF EXISTS` avoids an error if they are already gone), `databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`,
-    then drop the table you built (the schema `dev_gold_sales` is shared with other labs and is a bundle resource): `DROP TABLE IF EXISTS <catalog>.dev_gold_sales.store_order;`.
+    then drop the table you built (destroying this lab removes only the job; the table stays in `dev_gold_sales`, a schema of the base bundle shared with other labs): `DROP TABLE IF EXISTS <catalog>.dev_gold_sales.store_order;`. Destroy the base bundle last, when you are done with the whole Academy.
 
 ## Notes
 - "Expected" outputs come from the docs and the code, not from a real run. The job and the SQL were not executed.
