@@ -2,11 +2,11 @@
 -- Capstone tables carry the source prefix `dda_` (DataDevilAngel), so they never clash with the tables of modules 05 and 06 in the big bundle.
 -- Everything is read as STRING on purpose: a surprise in the source must not drop data here.
 -- Metadata columns (source file, ingestion time) give provenance and make audits and replays possible.
--- Parameters (:orders_path, :bronze_schema, ...) come from the pipeline settings in resources/pipeline.yml.
--- Names are written IDENTIFIER(:bronze_schema || '.dda_orders'): the parameter carries the environment prefix (dev_bronze or bronze).
+-- Parameters (:orders_path, :customers_path) and configuration values (${bronze_schema}, ...) come from the pipeline settings in resources/pipeline.yml.
+-- Names are written ${bronze_schema}.dda_orders: the parameter carries the environment prefix (dev_bronze or bronze).
 -- Docs: https://docs.databricks.com/aws/en/ldp/parameters and https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-names-identifier-clause
 
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:bronze_schema || '.dda_orders')
+CREATE OR REFRESH STREAMING TABLE ${bronze_schema}.dda_orders
 COMMENT 'Raw order change events from the DataDevilAngel app, one row per event, nothing cleaned (synthetic data)'
 AS SELECT
   *,
@@ -18,7 +18,7 @@ FROM STREAM read_files(
   schema => 'order_id STRING, customer_id STRING, product STRING, quantity STRING, unit_price STRING, status STRING, order_date STRING, op STRING, seq STRING'
 );
 
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:bronze_schema || '.dda_customers')
+CREATE OR REFRESH STREAMING TABLE ${bronze_schema}.dda_customers
 COMMENT 'Raw customer change events from the DataDevilAngel app, one row per event, nothing cleaned (synthetic data)'
 AS SELECT
   *,

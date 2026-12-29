@@ -17,7 +17,7 @@ Stato: **un primo percorso prudente, non una promessa.** È costruito solo su ci
 | 1. Subito | 00 Welcome, 01 Platform, 03 Delta, 09 DABs 101, 10 DABs advanced | il job a catena del bundle unico è finito con successo per il proprietario (nessun dettaglio per modulo registrato); il 00 anche da solo |
 | 2. Subito | 02 Unity Catalog | deploy e grant (`account users`) riusciti; il lab non è stato percorso passo per passo |
 | 3. Aspetta qualche giorno | 04 Ingestion, 08 Transformations, 15 Sharing | sono girati nella catena **prima** che la fase 2 dei nomi cambiasse i loro schemi: da allora non eseguiti |
-| 4. Aspetta il test del proprietario | 05 Pipelines, 06 Medallion, 07 Orchestration | pipeline e `IDENTIFIER` nella SQL non sono provati; 05 e 07 restano fuori dalla catena di proposito |
+| 4. Parti dopo l'unione della correzione | 05 Pipelines, 06 Medallion, 07 Orchestration | 05 e 06 sono girati il 2026-12-29 dopo la correzione dei nomi (pipeline COMPLETED; job 06 due volte); 07 non eseguito; 05 e 07 restano fuori dalla catena di proposito |
 | 5. Solo lettura | 11, 12, 13 (CI/CD, audit, sicurezza e costi) | richiedono funzioni da account (service principal, system tables); la Free Edition non ha la console account |
 | 6. Solo lettura | 14 Genie, 16 Governance, 17 Fabbrica agentica | mai eseguiti; `genie_agents` richiede la CLI 1.29.0 o successiva; Genie è gratuito per gli utenti fino al 31 gennaio 2027, il prezzo dopo non è dichiarato; il 17 ha una parte offline (passi 1-4) |
 | 7. Più avanti | 99 Capstone | richiede lo slot della pipeline e i nomi della fase 2 |

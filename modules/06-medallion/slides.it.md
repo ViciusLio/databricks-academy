@@ -75,7 +75,7 @@ Note: La riga "chi è l'utente" della tabella della documentazione è la parte p
 - Aggiungi colonne di provenienza, per esempio `_metadata.file_name`.
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:bronze_schema || '.orders') AS
+CREATE OR REFRESH STREAMING TABLE ${bronze_schema}.orders AS
 SELECT *, _metadata.file_name AS _source_file,
        current_timestamp() AS _ingested_at
 FROM STREAM read_files(:orders_path, format => 'json', schema => '... STRING');
@@ -92,11 +92,11 @@ Note: Nel lab ogni colonna bronze è una STRING. È voluto: le righe sbagliate s
 - Lavoro tipico: schema enforcement, null, deduplicazione, dati in ritardo o fuori ordine, controlli di qualità, cast dei tipi, join.
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:silver_schema || '.order_event_checked') (
+CREATE OR REFRESH STREAMING TABLE ${silver_schema}.order_event_checked (
   CONSTRAINT quantity_positive
     EXPECT (op = 'DELETE' OR quantity > 0) ON VIOLATION DROP ROW
 ) AS SELECT ... try_cast(quantity AS INT) AS quantity ...
-FROM STREAM(IDENTIFIER(:bronze_schema || '.orders'));
+FROM STREAM(${bronze_schema}.orders);
 ```
 
 Note: Le azioni delle expectation sono tre: warn (tiene le righe, è il default), drop, fail. Le metriche di warn e drop si vedono nella UI della pipeline. Noi scartiamo E teniamo le righe sbagliate in una tabella di quarantena, così le prove non si perdono.
@@ -127,7 +127,7 @@ L'esempio della documentazione: un catalog `ops`, uno **schema per livello**.
 | Silver | `ops.silver` | `silver.order` |
 | Gold | `ops.gold` | `gold_sales.order_fact`, `gold_shared.customer` |
 
-- Una pipeline ha un catalog e uno schema di default. Gli altri schemi si raggiungono con nomi completi; nel lab i nomi degli schemi arrivano dai parametri della pipeline (`IDENTIFIER(:silver_schema || '.order')`).
+- Una pipeline ha un catalog e uno schema di default. Gli altri schemi si raggiungono con nomi completi; nel lab i nomi degli schemi arrivano dai valori `configuration` della pipeline, scritti `${silver_schema}.order`.
 - Livello nel nome o livello nello schema: scegli una regola per il team e scrivila. La nostra: schemi per livello più un dominio per il gold (`gold_sales`).
 - Nostro suggerimento, non una regola della doc: i permessi seguano gli utenti previsti di ogni livello secondo la doc.
 
@@ -166,10 +166,10 @@ Note: La sequenza deve essere ordinabile, mai NULL, e una chiave ha un solo even
 ## AUTO CDC: SCD Type 1 e Type 2
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:silver_schema || '.`order`');
+CREATE OR REFRESH STREAMING TABLE ${silver_schema}.`order`;
 
-CREATE FLOW order_cdc AS AUTO CDC INTO IDENTIFIER(:silver_schema || '.`order`')
-FROM STREAM(IDENTIFIER(:silver_schema || '.order_event_checked'))
+CREATE FLOW order_cdc AS AUTO CDC INTO ${silver_schema}.`order`
+FROM STREAM(${silver_schema}.order_event_checked)
 KEYS (order_id)
 APPLY AS DELETE WHEN op = 'DELETE'
 SEQUENCE BY seq
@@ -201,13 +201,13 @@ Note: Il pattern di quarantena della documentazione usa le expectation su una ta
 ## Una piccola stella in gold
 
 ```sql
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_shared_schema || '.customer') AS
+CREATE OR REFRESH MATERIALIZED VIEW ${gold_shared_schema}.customer AS
 SELECT customer_id, name, city
-FROM IDENTIFIER(:silver_schema || '.customer_history') WHERE __END_AT IS NULL;   -- righe attuali
+FROM ${silver_schema}.customer_history WHERE __END_AT IS NULL;   -- righe attuali
 
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_sales_schema || '.daily_revenue') AS
+CREATE OR REFRESH MATERIALIZED VIEW ${gold_sales_schema}.daily_revenue AS
 SELECT order_date, count(*) AS orders, sum(amount) AS revenue
-FROM IDENTIFIER(:gold_sales_schema || '.order_fact') WHERE status <> 'cancelled'
+FROM ${gold_sales_schema}.order_fact WHERE status <> 'cancelled'
 GROUP BY order_date;
 ```
 

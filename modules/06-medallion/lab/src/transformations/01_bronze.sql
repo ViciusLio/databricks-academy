@@ -1,11 +1,11 @@
 -- BRONZE: raw, append-only, as close to the source as possible. Schema `bronze`, one table per source entity.
 -- Everything is read as STRING on purpose: a surprise in the source must not drop data here.
 -- Metadata columns (source file, ingestion time) give provenance and make audits and replays possible.
--- Parameters (:orders_path, :bronze_schema, ...) come from the pipeline settings in resources/medallion.yml.
--- Names are written IDENTIFIER(:bronze_schema || '.orders'): the parameter carries the environment prefix (dev_bronze or bronze).
+-- Parameters (:orders_path, :customers_path) and configuration values (${bronze_schema}, ...) come from the pipeline settings in resources/medallion.yml.
+-- Names are written ${bronze_schema}.orders: the parameter carries the environment prefix (dev_bronze or bronze).
 -- Docs: https://docs.databricks.com/aws/en/ldp/parameters and https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-names-identifier-clause
 
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:bronze_schema || '.orders')
+CREATE OR REFRESH STREAMING TABLE ${bronze_schema}.orders
 COMMENT 'Raw order change events from the shop, one row per event, nothing cleaned (synthetic data)'
 AS SELECT
   *,
@@ -17,7 +17,7 @@ FROM STREAM read_files(
   schema => 'order_id STRING, customer_id STRING, product STRING, quantity STRING, unit_price STRING, status STRING, order_date STRING, op STRING, seq STRING'
 );
 
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:bronze_schema || '.customers')
+CREATE OR REFRESH STREAMING TABLE ${bronze_schema}.customers
 COMMENT 'Raw customer change events from the shop, one row per event, nothing cleaned (synthetic data)'
 AS SELECT
   *,

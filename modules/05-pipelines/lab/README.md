@@ -18,7 +18,7 @@ you created yourself (module 00). Never put a host, token or secret in this fold
 - `resources/landing_job.yml`: job `generate_landing` (writes JSON files) and job `apply_governance` (column comments and tags, run after the pipeline).
 - `resources/orders_pipeline.yml`: the pipeline. Serverless, Python and SQL source files; `configuration` for Python and `parameters` for SQL carry the schema names.
 - `src/pipeline/orders.py`: bronze streaming tables (`bronze.web_orders`, `bronze.web_customer_events`), silver table `silver.web_order` with 3 expectations.
-- `src/pipeline/customers.sql`: AUTO CDC flow (SCD type 1) into `silver.web_customer` and a materialized view `gold_sales.web_revenue_by_city`. Names are written with `IDENTIFIER(:schema || '.table')`.
+- `src/pipeline/customers.sql`: AUTO CDC flow (SCD type 1) into `silver.web_customer` and a materialized view `gold_sales.web_revenue_by_city`. Names are written `${schema}.table` (pipeline `configuration` values).
 - `src/apply_governance.py`: column comments and tags (proposed names `domain`, `owner`, `classification`, `pii`) on the silver and gold tables.
 
 ## Steps
@@ -33,7 +33,7 @@ you created yourself (module 00). Never put a host, token or secret in this fold
 5. Run the pipeline: `databricks bundle run orders_pipeline --profile <your-profile>`
    Expected: update completes. Tables: `<catalog>.dev_bronze.web_orders` (202 rows), `<catalog>.dev_bronze.web_customer_events` (25 rows), `<catalog>.dev_silver.web_order` (200 rows),
    `<catalog>.dev_silver.web_customer` (18 rows: 20 inserts, 2 deleted), `<catalog>.dev_gold_sales.web_revenue_by_city`.
-   **First thing to check:** the pipeline SQL writes names with `IDENTIFIER(:silver_schema || '.web_customer')`. The docs show `IDENTIFIER` in `USE`, `CREATE TABLE` and `SELECT`, not in `CREATE OR REFRESH STREAMING TABLE`, `AUTO CDC INTO` or `STREAM(...)`. If the update rejects it, write down the exact error (fallback: `USE SCHEMA IDENTIFIER(:silver_schema);` at the top of each file, shown on the [parameters page](https://docs.databricks.com/aws/en/ldp/parameters)).
+   **First thing to check:** the pipeline SQL writes names as `${silver_schema}.web_customer`, a text substitution of the pipeline `configuration` (the [parameters page](https://docs.databricks.com/aws/en/ldp/parameters) lists `${key}` for SQL). Our first real run (2026-12-29) showed that `IDENTIFIER(:silver_schema || '.web_customer')` is rejected in `AUTO CDC INTO` (PARSE_SYNTAX_ERROR at `||`), which is why the lab uses `${...}`. The `${...}` form is not yet confirmed by a run: if the update rejects it, write down the exact error.
 6. Look at quality: open the pipeline (`databricks bundle open orders_pipeline --profile <your-profile>`), Tables tab, **View data quality**
    on `web_order`: the two bad rows (null `order_id`, negative `amount`) show as dropped.
 7. Look at CDC: `SELECT * FROM <catalog>.dev_silver.web_customer ORDER BY customer_id;` Customers 11 and 12 are gone, customers 2, 5, 7 have their updated city.

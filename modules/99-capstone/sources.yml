@@ -100,3 +100,8 @@
   checked_on: '2026-12-29'
   status: confirmed
   note: "Until 2026-12-29 the capstone wrote bronze_/silver_/gold_ tables, a volume `landing` and the metric view revenue_metrics into one schema great_work_dev. The lab was NOT run after the change."
+- claim: "In pipeline SQL the table name of CREATE OR REFRESH STREAMING TABLE / MATERIALIZED VIEW, AUTO CDC INTO and STREAM(...) can be written ${key}, a text substitution of a pipeline `configuration` value."
+  url: https://docs.databricks.com/aws/en/ldp/parameters
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "The page lists values referenced with ${key} syntax in SQL for Configuration. Run by the owner on Free Edition 2026-12-29: the pipeline of module 05 COMPLETED with this form (bronze, silver AUTO CDC and gold), module 06 job TERMINATED SUCCESS twice. Module 99 uses the same form and has not been run."

@@ -4,17 +4,18 @@ resources:
     great_work_pipeline:
       name: great_work_orders
       catalog: ${var.catalog}
-      # Default schema for anything left unqualified. Every table of this lab is written with IDENTIFIER(:<layer>_schema || '.<table>').
+      # Default schema for anything left unqualified. Every table of this lab is written as ${<layer>_schema}.<table> (pipeline `configuration` values).
       schema: ${resources.schemas.silver.name}
       serverless: true
       libraries:
         - glob:
             include: ../src/transformations/**
-      # Parameters are strings, read in the SQL files as :orders_path, :bronze_schema and so on (same approach as module 06).
+      # `parameters` (strings) are read in the SQL files as :orders_path and :customers_path; the schema names are in `configuration` below (same approach as module 06).
       # Docs: https://docs.databricks.com/aws/en/ldp/parameters
       parameters:
         orders_path: /Volumes/${var.catalog}/${resources.schemas.landing.name}/capstone_feed/orders/
         customers_path: /Volumes/${var.catalog}/${resources.schemas.landing.name}/capstone_feed/customers/
+      configuration:
         bronze_schema: ${resources.schemas.bronze.name}
         silver_schema: ${resources.schemas.silver.name}
         gold_sales_schema: ${resources.schemas.gold_sales.name}

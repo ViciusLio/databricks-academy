@@ -75,7 +75,7 @@ Note: The "who is the user" row of the docs table is the most useful part: it li
 - Add provenance columns, for example `_metadata.file_name`.
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:bronze_schema || '.orders') AS
+CREATE OR REFRESH STREAMING TABLE ${bronze_schema}.orders AS
 SELECT *, _metadata.file_name AS _source_file,
        current_timestamp() AS _ingested_at
 FROM STREAM read_files(:orders_path, format => 'json', schema => '... STRING');
@@ -92,11 +92,11 @@ Note: In the lab every bronze column is a STRING. That is deliberate: the bad ro
 - Typical work: schema enforcement, nulls, deduplication, late and out-of-order data, quality checks, type casting, joins.
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:silver_schema || '.order_event_checked') (
+CREATE OR REFRESH STREAMING TABLE ${silver_schema}.order_event_checked (
   CONSTRAINT quantity_positive
     EXPECT (op = 'DELETE' OR quantity > 0) ON VIOLATION DROP ROW
 ) AS SELECT ... try_cast(quantity AS INT) AS quantity ...
-FROM STREAM(IDENTIFIER(:bronze_schema || '.orders'));
+FROM STREAM(${bronze_schema}.orders);
 ```
 
 Note: Three expectation actions exist: warn (keep, the default), drop, fail. Metrics for warn and drop show in the pipeline UI. We drop AND keep the bad rows in a quarantine table, so nobody loses evidence.
@@ -127,7 +127,7 @@ The docs example: one catalog `ops`, one **schema per layer**.
 | Silver | `ops.silver` | `silver.order` |
 | Gold | `ops.gold` | `gold_sales.order_fact`, `gold_shared.customer` |
 
-- A pipeline has one default catalog and schema. Other schemas are reachable with fully qualified names; in the lab the schema names come from pipeline parameters (`IDENTIFIER(:silver_schema || '.order')`).
+- A pipeline has one default catalog and schema. Other schemas are reachable with fully qualified names; in the lab the schema names come from pipeline `configuration` values, written `${silver_schema}.order`.
 - Layer in the name or layer in the schema: pick one rule for the team and write it down. Ours: layer schemas plus a domain for gold (`gold_sales`).
 - Our suggestion, not a docs rule: let grants follow the docs' intended users of each layer.
 
@@ -166,10 +166,10 @@ Note: The sequence must be sortable, never NULL, and one key has one event per s
 ## AUTO CDC: SCD Type 1 and Type 2
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:silver_schema || '.`order`');
+CREATE OR REFRESH STREAMING TABLE ${silver_schema}.`order`;
 
-CREATE FLOW order_cdc AS AUTO CDC INTO IDENTIFIER(:silver_schema || '.`order`')
-FROM STREAM(IDENTIFIER(:silver_schema || '.order_event_checked'))
+CREATE FLOW order_cdc AS AUTO CDC INTO ${silver_schema}.`order`
+FROM STREAM(${silver_schema}.order_event_checked)
 KEYS (order_id)
 APPLY AS DELETE WHEN op = 'DELETE'
 SEQUENCE BY seq
@@ -201,13 +201,13 @@ Note: The docs quarantine pattern uses expectations on a private table. Ours is 
 ## A small star in gold
 
 ```sql
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_shared_schema || '.customer') AS
+CREATE OR REFRESH MATERIALIZED VIEW ${gold_shared_schema}.customer AS
 SELECT customer_id, name, city
-FROM IDENTIFIER(:silver_schema || '.customer_history') WHERE __END_AT IS NULL;   -- current rows
+FROM ${silver_schema}.customer_history WHERE __END_AT IS NULL;   -- current rows
 
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_sales_schema || '.daily_revenue') AS
+CREATE OR REFRESH MATERIALIZED VIEW ${gold_sales_schema}.daily_revenue AS
 SELECT order_date, count(*) AS orders, sum(amount) AS revenue
-FROM IDENTIFIER(:gold_sales_schema || '.order_fact') WHERE status <> 'cancelled'
+FROM ${gold_sales_schema}.order_fact WHERE status <> 'cancelled'
 GROUP BY order_date;
 ```
 
