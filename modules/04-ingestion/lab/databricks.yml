@@ -2,16 +2,13 @@
 # pass --profile <your-profile> on the CLI.
 # Schema names follow docs/NAMING_STANDARD.md: this lab writes to the layer schemas `landing` (a volume) and `bronze`,
 # with the environment prefix in front (dev: `dev_landing`, `dev_bronze`; prod: `landing`, `bronze`).
+# It does NOT create them: deploy the base bundle (../../../base) first. Values for the variables come from
+# academy.config.yml (python scripts/academy_config.py --apply writes .databricks/bundle/<target>/variable-overrides.json).
 bundle:
   name: ingestion_lab
 
 include:
   - resources/*.yml
-
-# Without this the CLI adds its own `dev_<user>_` prefix to schemas declared here (development mode), and the job
-# would use another name than the bundle. Same switch as the big bundle (see docs/NAMING_STANDARD.md).
-experimental:
-  skip_name_prefix_for_schema: true
 
 variables:
   catalog:
@@ -20,6 +17,12 @@ variables:
   env_prefix:
     description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
     default: dev_
+  schema_landing:
+    description: Name of the landing schema without the environment prefix. Must match the base bundle.
+    default: landing
+  schema_bronze:
+    description: Name of the bronze schema without the environment prefix. Must match the base bundle.
+    default: bronze
   batch:
     description: Which synthetic batch to land (1, 2 or 3). Batch 2 adds a column, batch 3 adds another.
     default: "1"

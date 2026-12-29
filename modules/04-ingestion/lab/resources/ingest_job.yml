@@ -10,7 +10,7 @@ resources:
               - --catalog
               - ${var.catalog}
               - --landing-schema
-              - ${resources.schemas.landing.name}
+              - ${var.env_prefix}${var.schema_landing}
               - --volume
               - partner_orders
               - --batch
@@ -25,11 +25,11 @@ resources:
               - --catalog
               - ${var.catalog}
               - --landing-schema
-              - ${resources.schemas.landing.name}
+              - ${var.env_prefix}${var.schema_landing}
               - --volume
               - partner_orders
               - --bronze-schema
-              - ${resources.schemas.bronze.name}
+              - ${var.env_prefix}${var.schema_bronze}
               - --mode
               - ${var.evolution_mode}
           environment_key: default

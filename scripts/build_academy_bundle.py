@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import copy
 import glob
+import json
 import re
 import shutil
 import sys
@@ -76,9 +77,13 @@ MODULES: dict[str, dict] = {
 }
 TIER_ORDER = ["core", "ops", "capstone"]
 SCHEMA_VARS = {"schema", "schema_name"}
-SCHEMA_NAME_RE = r"\$\{var\.env_prefix\}(landing|bronze|silver|gold_[a-z]+|sandbox_m\d\d)"
-LAYER_SCHEMA_RE = r"\$\{var\.env_prefix\}(landing|bronze|silver|gold_[a-z]+)"  # phase 2: schemas shared by all modules
-SHARED_VARS = {"catalog", "env_prefix"}
+LAYERS = ("landing", "bronze", "silver", "gold_shared", "gold_sales")   # the layer schemas of base/ (docs/NAMING_STANDARD.md)
+# A layer schema is written either with the layer name (older labs: ${var.env_prefix}bronze) or through the base variable
+# (${var.env_prefix}${var.schema_bronze}, labs that only USE the schemas of base/).
+LAYER_SCHEMA_RE = r"\$\{var\.env_prefix\}(landing|bronze|silver|gold_[a-z]+|\$\{var\.schema_(landing|bronze|silver|gold_[a-z]+)\})"
+SCHEMA_NAME_RE = r"\$\{var\.env_prefix\}(landing|bronze|silver|gold_[a-z]+|sandbox_m\d\d|\$\{var\.schema_(landing|bronze|silver|gold_[a-z]+)\})"
+SHARED_VARS = {"catalog", "env_prefix"} | {f"schema_{x}" for x in LAYERS}   # the same value in every module (set in base/)
+USED_LAYER_RE = re.compile(r"\$\{var\.schema_(landing|bronze|silver|gold_shared|gold_sales)\}|\$\{var\.env_prefix\}(landing|bronze|silver|gold_shared|gold_sales)\b")
 PREFIXED_NAME_TYPES = {"jobs", "pipelines", "cluster_policies"}
 ALLOWED_TYPES = {"jobs", "pipelines", "schemas", "volumes", "cluster_policies"}
 FORBIDDEN_COMPUTE_KEYS = {"new_cluster", "job_clusters", "existing_cluster_id", "clusters"}
@@ -384,11 +389,19 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
                     if key in all_resources.get(typ, {}):
                         raise BuildError(f"duplicate resource key {typ}.{key}")
                 all_resources.setdefault(typ, {}).update(items)
+    # Schemas of base/: every layer a module uses by name gets ONE declaration here (the same as base/resources/schemas.yml).
+    used = {m.group(1) or m.group(2) for m in USED_LAYER_RE.finditer(json.dumps([all_resources, shared_schemas]))}
+    base_schemas = load_yaml(REPO / "base" / "resources" / "schemas.yml")["resources"]["schemas"]
+    for layer in sorted(used | set(shared_schemas)):
+        if layer not in base_schemas:
+            raise BuildError(f"layer `{layer}` is used by a module but base/resources/schemas.yml does not declare it")
+        shared_schemas[layer] = copy.deepcopy(base_schemas[layer])   # one form of the name, with the variable, for every module
     if shared_schemas:
         all_resources.setdefault("schemas", {}).update(shared_schemas)
     variables = {
         "catalog": {"description": "Unity Catalog catalog that holds every Academy schema. It must already exist and you must be able to create schemas in it. On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.",
                     "default": "workspace"},
+        **{f"schema_{x}": {"description": f"Name of the layer schema `{x}` (without the environment prefix). Same variable as in base/.", "default": x} for x in LAYERS},
         "env_prefix": {"description": "Environment prefix of every schema name: `dev_` in dev, empty in prod. Layer schemas are <env_prefix>landing, <env_prefix>bronze, <env_prefix>silver, <env_prefix>gold_<domain> (for example dev_bronze); a module that has not moved to layers yet writes to <env_prefix>sandbox_mNN (for example dev_sandbox_m03). It does not contain your user name: the CLI development prefix is switched off for schemas (experimental.skip_name_prefix_for_schema), so the bundle and the jobs use the same name.",
                        "default": "dev_"},
     }
