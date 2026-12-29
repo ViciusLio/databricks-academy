@@ -48,7 +48,7 @@ whether the CLI and bundles work on Free Edition is not stated in the docs, and 
 
 - Guide: [docs/DEPLOY_ACADEMY.md](docs/DEPLOY_ACADEMY.md) (Italiano: [docs/DEPLOY_ACADEMY.it.md](docs/DEPLOY_ACADEMY.it.md))
 - What fits Free Edition, module by module: [docs/FREE_EDITION.md](docs/FREE_EDITION.md)
-- Modular path: fill `academy.config.example.yml` (copy it to `academy.config.yml`), run `python scripts/academy_config.py --apply`, deploy [`base/`](base/README.md) once (it declares the shared layer schemas), then one module at a time. Steps: the section "The modular path" in the deploy guide above (modules 04, 08 and 15 so far)
+- Modular path: fill `academy.config.example.yml` (copy it to `academy.config.yml`), run `python scripts/academy_config.py --apply`, deploy [`base/`](base/README.md) once (it declares the shared layer schemas), then one module at a time. Steps: the section "The modular path" in the deploy guide above (modules 04, 05, 06, 08, 15 and 99)
 - Pilot path for a first group (what to do now, what to wait for): [docs/PILOT.md](docs/PILOT.md) (Italiano: [docs/PILOT.it.md](docs/PILOT.it.md))
 - Where to record real runs (and who may set `lab_tested`): [docs/LAB_TEST_LOG.md](docs/LAB_TEST_LOG.md)
 - How the bundle is built: [academy-bundle/README.md](academy-bundle/README.md)

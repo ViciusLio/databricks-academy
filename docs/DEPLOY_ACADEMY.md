@@ -259,7 +259,7 @@ Final thought: a deploy that fails with a clear error is a good first date. It t
 
 ## The modular path (base bundle + one module at a time)
 
-This is a second way to deploy, next to the big bundle above. Instead of one generated bundle, you deploy `base/` once and then one module bundle at a time. It was run on a Free Edition workspace for modules 04, 08 and 15 ([LAB_TEST_LOG.md](LAB_TEST_LOG.md), rows 21 to 25). Modules 05, 06 and 99 are on the old path and still work as before; modules 00, 01, 02, 03, 07, 09 and 10 are standalone, declared by the lab itself. Design and reasons: [DESIGN_MODULAR_BUNDLES.md](DESIGN_MODULAR_BUNDLES.md).
+This is a second way to deploy, next to the big bundle above. Instead of one generated bundle, you deploy `base/` once and then one module bundle at a time. It was run on a Free Edition workspace for modules 04, 08, 15, 05, 06 and 99 ([LAB_TEST_LOG.md](LAB_TEST_LOG.md), rows 21 to 28). Modules 05, 06 and 99 (pipelines) also use the base now (rows 26 to 28). Modules 00, 01, 02, 03, 07, 09 and 10 are standalone, declared by the lab itself. Design and reasons: [DESIGN_MODULAR_BUNDLES.md](DESIGN_MODULAR_BUNDLES.md).
 
 **1. Fill the configuration file once.** Copy `academy.config.example.yml` (repo root) to `academy.config.yml`, replace the `<placeholders>` and check the catalog (`workspace` on Free Edition). Names only: no host, token or password. Then:
 
@@ -285,13 +285,13 @@ Why only the base declares the schemas: two bundles declaring the same schema fa
 
 **4. Clean up in this order.**
 
-1. Destroy each module (`databricks bundle destroy -t dev --profile <your-profile>`, from its `lab/` folder). It removes the module's job and its volume or wheel. **It leaves the tables the module wrote** in the base schemas (log rows 20, 23 to 25).
+1. Destroy each module (`databricks bundle destroy -t dev --profile <your-profile>`, from its `lab/` folder). It removes the module's jobs, volume or wheel, and for 05, 06 and 99 the pipeline. **It leaves the tables (and views) the module wrote** in the base schemas (log rows 20, 23 to 28).
 2. Drop those tables (the module README lists them; `DROP TABLE` in the SQL editor, or `databricks tables delete`, which the tests used).
 3. Destroy the base **last**. It deletes the five schemas and **everything inside them** (log rows 20, 21).
 
 **Two things that went wrong once.**
 
 - After a destroy, a redeploy of module 04 uploaded 4 files instead of 6 and the job could not read `src/land_files.py`. Deleting the local folder `.databricks/bundle/dev/sync-snapshots` and deploying again fixed it (log row 22). Only the stale local state was observed; the exact cause is not proven.
-- Free Edition is for non-commercial use and allows one active pipeline per type ([limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)). Modules with a pipeline (05, 06, 99) compete for that slot.
+- Free Edition is for non-commercial use and allows one active pipeline per type ([limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)). Modules with a pipeline (05, 06, 99) compete for that slot: run one at a time and destroy it before the next.
 
-Not tested yet: deploying two modules on the same base and then destroying in the wrong order (base first); a pipeline module on top of the base; how to set the profile from a file.
+Not tested yet: deploying two modules on the same base and then destroying in the wrong order (base first); how to set the profile from a file.

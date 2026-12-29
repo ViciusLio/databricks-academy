@@ -25,8 +25,7 @@ Two bundles that declare the same schema fail with `SCHEMA_ALREADY_EXISTS` (test
 
 | Group | Modules | Meaning |
 |---|---|---|
-| Use the base | 04, 08, 15 | merged, and each ran on a Free Edition workspace after the change (log rows 22 to 25) |
-| Old path, still works as before | 05, 06, 99 | not moved yet; they work as before, so do not deploy `base/` for them. They are being moved: wait for their README to say so |
+| Use the base | 04, 08, 15, 05, 06, 99 | merged, and each ran on a Free Edition workspace after the change (log rows 22 to 28; the SQL share steps of 15 and step 8 and prod of 99 were not run) |
 | Standalone | 00, 01, 02, 03, 07, 09, 10 | declared by the lab itself, as before (their own sandbox schemas); they do not need `base/` |
 
 Modules 11 to 14, 16 and 17 are read-only in the pilot (see the route), so they are not part of this choice.
@@ -38,18 +37,18 @@ Modules 11 to 14, 16 and 17 are read-only in the pilot (see the route), so they 
 | 1. Start now | 00 Welcome, 01 Platform, 03 Delta, 09 DABs 101, 10 DABs advanced | the chained job of the big bundle finished successfully for the owner (no per-module detail recorded); 00 also run alone |
 | 2. Start now | 02 Unity Catalog | deploy and grants (`account users`) worked; the lab itself was not walked through step by step |
 | 3. After the base is deployed | 04 Ingestion, 08 Transformations, 15 Sharing | they use the base schemas by name; each was run alone on Free Edition (log rows 22 to 25; the SQL share steps of 15 were not run) |
-| 4. Old path | 05 Pipelines, 06 Medallion, 07 Orchestration | 05 and 06: old path, still works as before (they ran on 2026-12-29, pipeline COMPLETED; 06 job twice). 07: standalone, not run. Free Edition allows one active pipeline per type: do 05 or 06 first, not both at once |
+| 4. Pipelines | 05 Pipelines, 06 Medallion, 07 Orchestration | 05 and 06 use the base (log rows 26, 27: runs finished, then cleanup). 07: standalone, not run. Free Edition allows one active pipeline per type: do 05, 06 or 99 one at a time and destroy it before the next |
 | 5. Read only | 11, 12, 13 (CI/CD, audit, security and cost) | need account-level features (service principals, system tables); Free Edition has no account console |
 | 6. Read only | 14 Genie, 16 Governance, 17 Agent factory | never run; `genie_agents` needs CLI 1.29.0 or newer; Genie is free for users until 31 January 2027, price afterwards not stated; 17 has an offline part (steps 1 to 4) |
-| 7. Later | 99 Capstone | old path, still works as before; needs the pipeline slot |
+| 7. Later | 99 Capstone | uses the base (log row 28); needs the pipeline slot, so destroy 05 or 06 first |
 
 ## How to work
 
 - Do one module at a time: read its slides and theory page, then its `lab/README.md`. The README of a module that uses the base says so and has its own cleanup step.
 - Deploy only to `-t dev`. Never use `prod` on a shared workspace.
-- When you finish a module, run `databricks bundle destroy -t dev --profile <your-profile>` from its `lab/` folder (add the same `--var` flags if you used any). For a module that uses the base, destroy removes the job and the volume or wheel but **leaves the tables it wrote** in the base schemas (tested, log rows 20 and 23 to 25). Drop those tables as the module README says (`DROP TABLE` in the SQL editor; the tests used `databricks tables delete`).
+- When you finish a module, run `databricks bundle destroy -t dev --profile <your-profile>` from its `lab/` folder (add the same `--var` flags if you used any). For a module that uses the base, destroy removes the job and the volume or wheel but **leaves the tables it wrote** in the base schemas (tested, log rows 20 and 23 to 25). For the pipeline modules (05, 06, 99) destroy removes the pipeline, the jobs and the volume but leaves the pipeline tables and views too (log rows 26 to 28). Drop them as the module README lists them (`DROP TABLE` in the SQL editor; the tests used `databricks tables delete`).
 - Clean up in this order: modules first, `base/` last. Destroying `base/` deletes the five layer schemas **and every table inside them**.
-- Old-path and standalone modules: destroy deletes the schemas and volumes they declare, and **the data inside may be lost**. Schemas created only by a job script (for example `dev_sandbox_*`) stay: drop them yourself.
+- Standalone modules: destroy deletes the schemas and volumes they declare, and **the data inside may be lost**. Schemas created only by a job script (for example `dev_sandbox_*`) stay: drop them yourself.
 - If a redeploy after a destroy skips files (the job cannot read a file of `src/`), delete the folder `.databricks/bundle/dev/sync-snapshots` in that lab and deploy again. Seen once (log row 22), cause not proven beyond the stale local state.
 
 ## What to send back

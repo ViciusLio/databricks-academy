@@ -258,7 +258,7 @@ Pensiero finale: un deploy che fallisce con un errore chiaro è un buon primo ap
 
 ## Il percorso modulare (bundle base + un modulo alla volta)
 
-È un secondo modo di fare il deploy, accanto al bundle grande qui sopra. Invece di un bundle generato, fai il deploy di `base/` una volta e poi di un bundle di modulo alla volta. È stato eseguito su un workspace Free Edition per i moduli 04, 08 e 15 ([LAB_TEST_LOG.md](LAB_TEST_LOG.md), righe 21-25). I moduli 05, 06 e 99 sono sul vecchio percorso e funzionano come prima; i moduli 00, 01, 02, 03, 07, 09 e 10 sono autonomi, dichiarato dal lab stesso. Disegno e motivi: [DESIGN_MODULAR_BUNDLES.it.md](DESIGN_MODULAR_BUNDLES.it.md).
+È un secondo modo di fare il deploy, accanto al bundle grande qui sopra. Invece di un bundle generato, fai il deploy di `base/` una volta e poi di un bundle di modulo alla volta. È stato eseguito su un workspace Free Edition per i moduli 04, 08, 15, 05, 06 e 99 ([LAB_TEST_LOG.md](LAB_TEST_LOG.md), righe 21-28). Anche i moduli 05, 06 e 99 (pipeline) usano ora la base (righe 26-28). I moduli 00, 01, 02, 03, 07, 09 e 10 sono autonomi, dichiarato dal lab stesso. Disegno e motivi: [DESIGN_MODULAR_BUNDLES.it.md](DESIGN_MODULAR_BUNDLES.it.md).
 
 **1. Compila una volta il file di configurazione.** Copia `academy.config.example.yml` (radice del repo) in `academy.config.yml`, sostituisci i `<segnaposto>` e controlla il catalogo (`workspace` su Free Edition). Solo nomi: niente host, token o password. Poi:
 
@@ -284,13 +284,13 @@ Perché solo la base dichiara gli schemi: due bundle che dichiarano lo stesso sc
 
 **4. Pulisci in quest'ordine.**
 
-1. Fai il destroy di ogni modulo (`databricks bundle destroy -t dev --profile <your-profile>`, dalla sua cartella `lab/`). Toglie il job del modulo e il suo volume o wheel. **Lascia le tabelle che il modulo ha scritto** negli schemi della base (righe 20, 23-25 del log).
+1. Fai il destroy di ogni modulo (`databricks bundle destroy -t dev --profile <your-profile>`, dalla sua cartella `lab/`). Toglie i job del modulo, il volume o il wheel e, per 05, 06 e 99, la pipeline. **Lascia le tabelle (e le viste) che il modulo ha scritto** negli schemi della base (righe 20, 23-28 del log).
 2. Cancella quelle tabelle (il README del modulo le elenca; `DROP TABLE` nell'editor SQL, oppure `databricks tables delete`, usato nei test).
 3. Fai il destroy della base **per ultimo**. Cancella i cinque schemi e **tutto quello che contengono** (righe 20, 21 del log).
 
 **Due cose andate storte una volta.**
 
 - Dopo un destroy, un nuovo deploy del modulo 04 ha caricato 4 file invece di 6 e il job non riusciva a leggere `src/land_files.py`. Cancellare la cartella locale `.databricks/bundle/dev/sync-snapshots` e rifare il deploy ha risolto (riga 22 del log). È stato osservato solo lo stato locale vecchio; la causa esatta non è provata.
-- La Free Edition è per uso non commerciale e consente una sola pipeline attiva per tipo ([limiti](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)). I moduli con una pipeline (05, 06, 99) si contendono quello slot.
+- La Free Edition è per uso non commerciale e consente una sola pipeline attiva per tipo ([limiti](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)). I moduli con una pipeline (05, 06, 99) si contendono quello slot: eseguine uno alla volta e fai il destroy prima del successivo.
 
-Non ancora provato: deploy di due moduli sulla stessa base e destroy nell'ordine sbagliato (prima la base); un modulo con pipeline sopra la base; come impostare il profilo da un file.
+Non ancora provato: deploy di due moduli sulla stessa base e destroy nell'ordine sbagliato (prima la base); come impostare il profilo da un file.
