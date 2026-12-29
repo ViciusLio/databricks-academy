@@ -29,9 +29,9 @@ Ogni comando CLI qui sotto ha `--profile <your-profile>`: sostituisci il segnapo
 
 ## 2. Trova il catalogo dove scrivere
 
-Serve **un catalogo esistente** in cui puoi creare schemi (`USE CATALOG` e `CREATE SCHEMA`). Il bundle unico usa `workspace` come default (il catalogo in cui abbiamo potuto scrivere nel primo test su Free Edition; le pagine che abbiamo letto non nominano i tuoi cataloghi, quindi controlla Catalog nel workspace). I lab singoli dei moduli 04, 05, 06, 08 e 15 usano `workspace` come default; gli altri lab singoli usano ancora `main`.
+Serve **un catalogo esistente** in cui puoi creare schemi (`USE CATALOG` e `CREATE SCHEMA`). Il bundle unico usa `workspace` come default (il catalogo in cui abbiamo potuto scrivere nel primo test su Free Edition; le pagine che abbiamo letto non nominano i tuoi cataloghi, quindi controlla Catalog nel workspace). I lab singoli dei moduli 04, 05, 06, 08, 15 e 99 usano `workspace` come default; gli altri lab singoli usano ancora `main`.
 Apri Catalog nel workspace, scegli un catalogo utilizzabile e annota il nome: lo passi come `catalog` al passo 7. Gli schemi sono creati dal bundle e dai job, uno per modulo:
-I moduli 04, 05, 06, 08 e 15 scrivono in schemi per livello, dichiarati una volta e condivisi: `<env_prefix>landing`, `<env_prefix>bronze`, `<env_prefix>silver`, `<env_prefix>gold_sales`, `<env_prefix>gold_shared` (per esempio `dev_bronze` nel target `dev`, `bronze` in `prod`). Gli altri moduli scrivono ancora in uno schema ciascuno, `<env_prefix>sandbox_mNN`, per esempio `dev_sandbox_m03`. I nomi seguono lo [standard dei nomi](NAMING_STANDARD.it.md).
+I moduli 04, 05, 06, 08, 15 e 99 scrivono in schemi per livello, dichiarati una volta e condivisi: `<env_prefix>landing`, `<env_prefix>bronze`, `<env_prefix>silver`, `<env_prefix>gold_sales`, `<env_prefix>gold_shared` (per esempio `dev_bronze` nel target `dev`, `bronze` in `prod`). Gli altri moduli scrivono ancora in uno schema ciascuno, `<env_prefix>sandbox_mNN`, per esempio `dev_sandbox_m03`. I nomi seguono lo [standard dei nomi](NAMING_STANDARD.it.md).
 
 ## 3. Installa la CLI e il resto
 
@@ -178,7 +178,7 @@ databricks bundle run m00_hello_job -t dev --profile <your-profile> --var="catal
 ```
 Atteso: un URL di run, poi successo. Le chiavi dei job seguono lo schema `mNN_<chiave del job nel lab>`. Nei lab singoli le chiavi restano senza prefisso (`hello_job`, `explore_trips`, `delta_lifecycle`, `land_and_ingest`, `build_gold`). Ordine suggerito (ognuno aspetta il precedente; è lo stile Free Edition: una cosa alla volta):
 
-| Ordine | Run | Cosa produce (schema `<env_prefix>sandbox_mNN`, o gli schemi per livello per 04, 05, 06, 08, 15) |
+| Ordine | Run | Cosa produce (schema `<env_prefix>sandbox_mNN`, o gli schemi per livello per 04, 05, 06, 08, 15, 99) |
 |---|---|---|
 | 1 | `m00_hello_job` | stampa un saluto (lo stesso job dello smoke test, ora dal bundle grande) |
 | 2 | `m01_explore_trips` | un riepilogo della tabella di esempio `samples.nyctaxi.trips` |
@@ -204,7 +204,7 @@ Anche questo non e testato. Salta 05 (passo manuale della pipeline) e 07 (fan-ou
 
 - L'output di `bundle run` finisce con lo stato del run e un URL. Aprilo per vedere ogni task e il suo log.
 - `databricks bundle summary` (passo 9) da i link diretti a ogni risorsa.
-- Tabelle e volumi: Catalog nel workspace, `<your-catalog>`, schema `dev_bronze`, `dev_silver`, `dev_gold_sales` e così via (moduli 04, 05, 06, 08, 15) o `dev_sandbox_mNN` (gli altri).
+- Tabelle e volumi: Catalog nel workspace, `<your-catalog>`, schema `dev_bronze`, `dev_silver`, `dev_gold_sales` e così via (moduli 04, 05, 06, 08, 15, 99) o `dev_sandbox_mNN` (gli altri).
 - Il README di ogni modulo (`modules/<NN>-.../lab/README.md`) dice cosa guardare e quale output aspettarsi.
 - Un task che fallisce è un dato, non un verdetto su di te. Copia il testo dell'errore nel log. Le ipotesi sbagliate costano quota; le domande giuste sono gratis.
 

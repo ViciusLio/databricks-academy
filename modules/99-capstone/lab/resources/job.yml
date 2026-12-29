@@ -1,5 +1,5 @@
 resources:
-  # Module 07: one job that lands a batch, refreshes the pipeline, then publishes the metric view and checks the gold tables.
+  # Module 07: one job that lands a batch, refreshes the pipeline, adds comments and tags, then checks the gold tables and publishes the metric view.
   jobs:
     great_work_run:
       name: great_work_run
@@ -22,7 +22,7 @@ resources:
             python_file: ../src/land_files.py
             parameters:
               - --volume-path
-              - /Volumes/${var.catalog}/${resources.schemas.great_work.name}/landing
+              - /Volumes/${var.catalog}/${resources.schemas.landing.name}/capstone_feed
               - --batch
               - "{{job.parameters.batch}}"
 
@@ -32,17 +32,36 @@ resources:
           pipeline_task:
             pipeline_id: ${resources.pipelines.great_work_pipeline.id}
 
-        - task_key: publish_metrics
+        # Column comments and tags on the silver and gold tables (names proposed in docs/NAMING_STANDARD.md). Same step as module 06.
+        - task_key: apply_governance
           depends_on:
             - task_key: refresh_pipeline
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/apply_governance.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --silver-schema
+              - ${resources.schemas.silver.name}
+              - --gold-sales-schema
+              - ${resources.schemas.gold_sales.name}
+              - --gold-shared-schema
+              - ${resources.schemas.gold_shared.name}
+
+        - task_key: publish_metrics
+          depends_on:
+            - task_key: apply_governance
           environment_key: default
           spark_python_task:
             python_file: ../src/publish_metrics.py
             parameters:
               - --catalog
               - ${var.catalog}
-              - --schema
-              - ${resources.schemas.great_work.name}
+              - --gold-sales-schema
+              - ${resources.schemas.gold_sales.name}
+              - --gold-shared-schema
+              - ${resources.schemas.gold_shared.name}
 
       environments:
         - environment_key: default

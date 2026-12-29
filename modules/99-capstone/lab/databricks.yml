@@ -1,18 +1,25 @@
 # Capstone lab bundle (module 99, the Great Work). Synthetic data only. No host, no profile, no secrets:
 # pass --profile <your-profile> on the CLI. Built by combining the patterns of modules 04-14.
+# Schema names follow docs/NAMING_STANDARD.md: landing (volume), bronze, silver, gold_sales and gold_shared, with the environment
+# prefix in front (dev: `dev_silver`; prod: `silver`). Same layers as module 06; the table and volume names carry the prefix `dda_`/`capstone_`.
 bundle:
   name: great_work
 
 include:
   - resources/*.yml
 
+# Without this the CLI adds its own `dev_<user>_` prefix to schemas declared here (development mode), and the pipeline
+# would use another name than the bundle. Same switch as the big bundle (see docs/NAMING_STANDARD.md).
+experimental:
+  skip_name_prefix_for_schema: true
+
 variables:
   catalog:
-    description: Unity Catalog catalog that holds the lab schema (must already exist).
-    default: main
-  schema:
-    description: Schema that holds the landing volume, the pipeline tables and the metric view.
-    default: great_work_dev
+    description: Unity Catalog catalog that holds the lab schemas (must already exist). On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.
+    default: workspace
+  env_prefix:
+    description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
+    default: dev_
 
 # Top-level permissions: accepted by older and newer CLI schemas (see module 09).
 permissions:
@@ -24,12 +31,12 @@ targets:
     mode: development
     default: true
     variables:
-      schema: great_work_dev
+      env_prefix: dev_
 
   prod:
     mode: production
     variables:
-      schema: great_work_prod
+      env_prefix: ""
     # A service principal is the recommended identity (module 11 and 13); the lab uses your own user to stay simple.
     run_as:
       user_name: ${workspace.current_user.userName}
