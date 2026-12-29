@@ -25,10 +25,10 @@ ALLOWED = (  # official / primary sources only
     "openid.net", "learn.microsoft.com/azure/databricks", "it.wikisource.org", "en.wikisource.org",
 )
 UI = {
-    "en": dict(title="Databricks Academy", sub="From Zero to Hero for Data Engineers, built with Declarative Automation Bundles (DABs)",
+    "en": dict(title="Databricks Academy", sub="From Zero to Hero for Data and AI Engineers, built with Declarative Automation Bundles (DABs)",
                slides="Slides", theory="Theory", lab="Lab", sources="Sources", min="min", level="Level", draft="draft", verified="verified",
                prereq="Prerequisites", other="Italiano", notes="Content verified against official Databricks documentation. See each module's sources."),
-    "it": dict(title="Databricks Academy", sub="From Zero to Hero per Data Engineer, sviluppato con Declarative Automation Bundles (DABs)",
+    "it": dict(title="Databricks Academy", sub="From Zero to Hero per Data e AI Engineer, sviluppato con Declarative Automation Bundles (DABs)",
                slides="Slide", theory="Teoria", lab="Lab", sources="Fonti", min="min", level="Livello", draft="bozza", verified="verificato",
                prereq="Prerequisiti", other="English", notes="Contenuti verificati sulla documentazione ufficiale Databricks. Vedi le fonti di ogni modulo."),
 }

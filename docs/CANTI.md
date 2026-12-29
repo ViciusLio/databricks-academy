@@ -11,7 +11,7 @@ which are standard Italian metrics). Our "Remake / Rifacimento" must follow the 
    Silent h does not block a sinalefe (colonna ha = co-lon-na_ha).
 2. **Rhymes**: full rhymes of standard Italian (same sounds from the stressed vowel on, open and closed e/o respected), never assonance,
    never the same word twice. Prefer echoes of Dante's own rhymes. The B line of a lone ABA terzina stays open.
-3. **Meaning**: say something true and specific that the module's own sourced slides state; recognisable to the Data Engineer of the course;
+3. **Meaning**: say something true and specific that the module's own sourced slides state; recognisable to the Data and AI Engineer of the course;
    it must dialogue with the Dante verse above it (same image, inversion or answer). No technical claim beyond the slides. The verse is irony
    and memory aid, not a fact source.
 4. **Tone**: affectionate, witty, no AI-sounding triplets, no long dashes, no forced inversions, no filler, no jokes at people or faith.
