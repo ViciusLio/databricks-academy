@@ -1,6 +1,6 @@
 # Standard dei nomi degli schemi dell'Academy
 
-Stato: **una nostra convenzione, non una regola di Databricks.** La fase 1 (i nomi nel bundle unico) è fatta; la fase 2 (i lab scrivono negli schemi per livello) è fatta nel codice per i moduli 04, 05, 06, 08 e 15 e pianificata per gli altri. Chi scrive questa pagina non ha eseguito nulla: il primo deploy l'ha fatto il proprietario (vedi `docs/LAB_TEST_LOG.md`).
+Stato: **una nostra convenzione, non una regola di Databricks.** La fase 1 (i nomi nel bundle unico) è fatta; la fase 2 (i lab scrivono negli schemi per livello) è fatta nel codice per i moduli 04, 05, 06, 08, 15 e 99: la fase 2 è completa nel codice. Chi scrive questa pagina non ha eseguito nulla: il primo deploy l'ha fatto il proprietario (vedi `docs/LAB_TEST_LOG.md`).
 
 ## Perché
 
@@ -40,7 +40,7 @@ Stato per modulo (chi scrive non ha eseguito nulla; il proprietario prova su un 
 | 06 medallion | **fatto nel codice, non provato** | volume `landing.shop_changes`; `bronze.orders`, `bronze.customers`; `silver.order`, `silver.order_event_checked`, `silver.order_rejected`, `silver.customer_history`; `gold_shared.customer`; `gold_sales.order_fact`, `gold_sales.daily_revenue`, `gold_sales.revenue_by_city` |
 | 08 transformations | **fatto nel codice, non provato** | `bronze.pos_orders`, `silver.pos_order`, `gold_sales.pos_daily_revenue` (job con wheel, commenti e tag applicati dal terzo task) |
 | 15 sharing | **fatto nel codice, non provato** | `gold_sales.store_order`, condivisa come `gold_sales.store_order` con `ADD TABLE ... AS` (il recipient non vede il prefisso dev; non provato) |
-| 99 | pianificato (PR a parte) | scrivono ancora in uno schema con prefissi di tabella |
+| 99 capstone | **fatto nel codice, non provato** | volume `landing.capstone_feed`; `bronze.dda_orders`, `bronze.dda_customers`; `silver.dda_order`, `silver.dda_order_event_checked`, `silver.dda_order_rejected`, `silver.dda_customer_history`; `gold_shared.dda_customer`; `gold_sales.dda_order_fact`, `dda_daily_revenue`, `dda_revenue_by_city`, metric view `gold_sales.dda_revenue_metric` |
 
 Come funziona:
 

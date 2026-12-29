@@ -64,12 +64,13 @@ Note: One bundle, nine steps; each lab step has a checkpoint and a 'stuck? modul
 ```yaml
 resources:
   schemas:
-    great_work: {catalog_name: ${var.catalog}, name: ${var.schema}}
+    landing: {catalog_name: ${var.catalog}, name: "${var.env_prefix}landing"}
+    # ... and bronze, silver, gold_sales, gold_shared the same way
   volumes:
-    landing:
+    capstone_feed:
       catalog_name: ${var.catalog}
-      schema_name: ${resources.schemas.great_work.name}
-      name: landing
+      schema_name: ${resources.schemas.landing.name}
+      name: capstone_feed
       volume_type: MANAGED
 ```
 
@@ -108,10 +109,10 @@ Stuck? Module 05 (expectations), 06 (quarantine, AUTO CDC), 08 (testing).
 Note: SQL files live in src/transformations. Batch 2 brings an update, a delete and a late event.
 
 <!-- slide light | eyebrow: 06 - Step 4 | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/jobs/ -->
-## Orchestrate: one job, three tasks
+## Orchestrate: one job, four tasks
 
 <div class="flow" markdown="1">
-<span class="step">land_files</span><span class="arrow">→</span><span class="step gold">refresh_pipeline</span><span class="arrow">→</span><span class="step">publish_metrics</span>
+<span class="step">land_files</span><span class="arrow">→</span><span class="step gold">refresh_pipeline</span><span class="arrow">→</span><span class="step">apply_governance</span><span class="arrow">→</span><span class="step">publish_metrics</span>
 </div>
 
 ```yaml
@@ -121,7 +122,7 @@ Note: SQL files live in src/transformations. Batch 2 brings an update, a delete 
     pipeline_id: ${resources.pipelines.great_work_pipeline.id}
 ```
 
-The last task fails the job if a gold table is empty, then defines the metric view. The schedule exists and is **paused**.
+`apply_governance` adds column comments and tags. The last task fails the job if a gold table is empty, then defines the metric view. The schedule exists and is **paused**.
 
 <div class="callout tip" markdown="1">
 Stuck? Module 07 (tasks, parameters, schedules).
@@ -135,7 +136,7 @@ Note: A job parameter `batch` picks which files land. Unpause the schedule only 
 <div class="terminal" markdown="1">
 SELECT `Order Date`, MEASURE(`Total Revenue`)
 
-FROM &lt;catalog&gt;.&lt;schema&gt;.revenue_metrics
+FROM &lt;catalog&gt;.&lt;gold_sales_schema&gt;.dda_revenue_metric
 
 GROUP BY ALL
 </div>
@@ -155,7 +156,7 @@ Note: Beatrice (Genie) answers from the light, but only if gold tables have clea
 | | `dev` | `prod` |
 |---|---|---|
 | Mode | `development` | `production` |
-| Schema | `great_work_dev` | `great_work_prod` |
+| Schemas | `dev_bronze`, `dev_silver`, `dev_gold_sales` ... | `bronze`, `silver`, `gold_sales` ... |
 | Names | `[dev <you>]` prefix | no prefix |
 | Schedule | paused | defined, paused here |
 | Identity | you | `run_as` (a service principal is recommended) |

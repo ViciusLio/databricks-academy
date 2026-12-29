@@ -4,6 +4,6 @@
 SELECT event_time, user_identity, service_name, action_name, request_params
 FROM system.access.audit
 WHERE event_date >= current_date() - INTERVAL 7 DAYS
-  AND to_json(request_params) LIKE '%silver_orders%'
+  AND to_json(request_params) LIKE '%dda_order%'
 ORDER BY event_time DESC
 LIMIT 50;
