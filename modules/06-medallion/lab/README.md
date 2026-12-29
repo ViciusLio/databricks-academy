@@ -49,7 +49,7 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
    ```
    Expected: the CLI prints a run URL and waits. Task `land_files` prints `Wrote 40 rows to .../orders/orders_batch1.json` and
    `Wrote 8 rows to .../customers/customers_batch1.json`; task `refresh_pipeline` runs one pipeline update; task `apply_governance` adds column comments and tags.
-   **First thing to check:** the pipeline SQL writes names with `IDENTIFIER(:silver_schema || '.`order`')`. The docs show `IDENTIFIER` in `USE`, `CREATE TABLE` and `SELECT`, not in `CREATE OR REFRESH STREAMING TABLE`, `AUTO CDC INTO` or `STREAM(...)`. If the update rejects it, write down the exact error (fallback: `USE SCHEMA IDENTIFIER(:silver_schema);` at the top of each file, shown on the [parameters page](https://docs.databricks.com/aws/en/ldp/parameters)).
+   **First thing to check:** the pipeline SQL writes names as `${silver_schema}.`order``, a text substitution of the pipeline `configuration` (the [parameters page](https://docs.databricks.com/aws/en/ldp/parameters) lists `${key}` for SQL). The first real run of module 05 (2026-12-29) showed that `IDENTIFIER(:schema || '.table')` is rejected in `AUTO CDC INTO`, so this lab uses `${...}`. Not yet confirmed by a run of this module: if the update rejects it, write down the exact error.
 7. Look at the layers (SQL editor or notebook; replace `<catalog>` with your catalog; the schemas are `dev_bronze`, `dev_silver` and so on in dev, and `order` needs backticks because it is a SQL word):
    ```sql
    SELECT count(*) FROM <catalog>.dev_bronze.orders;                -- 40
@@ -79,7 +79,7 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
 10. Break it on purpose (each is a good discussion, none is required):
     - Change `quantity_positive` from `DROP ROW` to `FAIL UPDATE` in `02_silver.sql`, redeploy, run with batch 2 on a fresh dev schema, and read the failure.
     - Change `STORED AS SCD TYPE 1` to `SCD TYPE 2` for `silver.order`. What happens to `gold_sales.order_fact`, and why?
-    - Add a second gold domain, for example `gold_finance`: which files change (a schema in `medallion.yml`, a parameter, `IDENTIFIER(...)` in the SQL, the script)?
+    - Add a second gold domain, for example `gold_finance`: which files change (a schema in `medallion.yml`, a `configuration` value, `${...}` in the SQL, the script)?
 11. Deploy to prod (production mode runs extra validations, for example that `run_as` and `permissions` are set) and run day 1 there:
     ```
     databricks bundle validate -t prod --profile <your-profile> --var="catalog=<your-catalog>"

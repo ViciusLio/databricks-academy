@@ -14,14 +14,11 @@ resources:
             path: ../src/pipeline/orders.py
         - file:
             path: ../src/pipeline/customers.sql
-      # `configuration` is read by the Python file (spark.conf.get); `parameters` by the SQL file (:name, IDENTIFIER(...)).
+      # `configuration` is read by the Python file (spark.conf.get); the SQL file writes `${key}` for table names (a text substitution of `configuration` values).
       # Docs: https://docs.databricks.com/aws/en/ldp/parameters (parameters are for SQL only; Python uses configuration).
       configuration:
         landing_path: /Volumes/${var.catalog}/${resources.schemas.landing.name}/web_feed
         catalog: ${var.catalog}
-        bronze_schema: ${resources.schemas.bronze.name}
-        silver_schema: ${resources.schemas.silver.name}
-      parameters:
         bronze_schema: ${resources.schemas.bronze.name}
         silver_schema: ${resources.schemas.silver.name}
         gold_sales_schema: ${resources.schemas.gold_sales.name}

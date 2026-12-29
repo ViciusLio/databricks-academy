@@ -4,13 +4,13 @@
 -- Materialized views: precomputed results the pipeline keeps up to date.
 -- Column comments and tags are added after the update by src/apply_governance.py (the job task `apply_governance`).
 
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_shared_schema || '.customer')
+CREATE OR REFRESH MATERIALIZED VIEW ${gold_shared_schema}.customer
 COMMENT 'One row per customer with the current city (dimension). Does not include past cities'
 AS SELECT customer_id, name, city
-FROM IDENTIFIER(:silver_schema || '.customer_history')
+FROM ${silver_schema}.customer_history
 WHERE __END_AT IS NULL;
 
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_sales_schema || '.order_fact')
+CREATE OR REFRESH MATERIALIZED VIEW ${gold_sales_schema}.order_fact
 COMMENT 'One row per order with the amount computed (fact). Cancelled orders are kept, with status cancelled'
 AS SELECT
   order_id,
@@ -20,25 +20,25 @@ AS SELECT
   quantity,
   quantity * unit_price AS amount,
   status
-FROM IDENTIFIER(:silver_schema || '.`order`');
+FROM ${silver_schema}.`order`;
 
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_sales_schema || '.daily_revenue')
+CREATE OR REFRESH MATERIALIZED VIEW ${gold_sales_schema}.daily_revenue
 COMMENT 'Revenue and order count per day, cancelled orders excluded'
 AS SELECT
   order_date,
   count(*) AS orders,
   sum(amount) AS revenue
-FROM IDENTIFIER(:gold_sales_schema || '.order_fact')
+FROM ${gold_sales_schema}.order_fact
 WHERE status <> 'cancelled'
 GROUP BY order_date;
 
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_sales_schema || '.revenue_by_city')
+CREATE OR REFRESH MATERIALIZED VIEW ${gold_sales_schema}.revenue_by_city
 COMMENT 'Revenue per customer city today, cancelled orders excluded'
 AS SELECT
   d.city,
   count(*) AS orders,
   sum(f.amount) AS revenue
-FROM IDENTIFIER(:gold_sales_schema || '.order_fact') f
-JOIN IDENTIFIER(:gold_shared_schema || '.customer') d ON f.customer_id = d.customer_id
+FROM ${gold_sales_schema}.order_fact f
+JOIN ${gold_shared_schema}.customer d ON f.customer_id = d.customer_id
 WHERE f.status <> 'cancelled'
 GROUP BY d.city;

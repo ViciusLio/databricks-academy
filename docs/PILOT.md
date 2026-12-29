@@ -17,7 +17,7 @@ Status: **a cautious first route, not a promise.** It is built only from what wa
 | 1. Start now | 00 Welcome, 01 Platform, 03 Delta, 09 DABs 101, 10 DABs advanced | the chained job of the big bundle finished successfully for the owner (no per-module detail recorded); 00 also run alone |
 | 2. Start now | 02 Unity Catalog | deploy and grants (`account users`) worked; the lab itself was not walked through step by step |
 | 3. Wait a few days | 04 Ingestion, 08 Transformations, 15 Sharing | they ran in the chain **before** the naming phase 2 changed their schemas: not run since |
-| 4. Wait for the owner's test | 05 Pipelines, 06 Medallion, 07 Orchestration | pipelines and `IDENTIFIER` in SQL are untested; 05 and 07 are left out of the chain on purpose |
+| 4. Start after the fix is merged | 05 Pipelines, 06 Medallion, 07 Orchestration | 05 and 06 ran on 2026-12-29 after the naming fix (pipeline COMPLETED; 06 job twice); 07 not run; 05 and 07 are left out of the chain on purpose |
 | 5. Read only | 11, 12, 13 (CI/CD, audit, security and cost) | need account-level features (service principals, system tables); Free Edition has no account console |
 | 6. Read only | 14 Genie, 16 Governance, 17 Agent factory | never run; `genie_agents` needs CLI 1.29.0 or newer; Genie is free for users until 31 January 2027, price afterwards not stated; 17 has an offline part (steps 1 to 4) |
 | 7. Later | 99 Capstone | needs the pipeline slot and the phase 2 names |

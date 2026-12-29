@@ -88,7 +88,7 @@ Only after the rows above exist does anyone get to say "tested".
 
 ## First runs (2026-12-29)
 
-Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, mail and ids removed. Reported to the coordinator through the book session. Rows 1 to 11 were predicted before the result (partial prediction on row 6); row 12 was not.
+Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, mail and ids removed. Reported to the coordinator through the book session. Rows 1 to 11 were predicted before the result (partial prediction on row 6); rows 12 to 17 were not. Rows 13 to 17 were run by the coordinator session in the owner's terminal, on the owner's request, with the profile `academy-free`.
 
 | # | Workspace | Command | Result | Exact text / data |
 |---|---|---|---|---|
@@ -104,14 +104,20 @@ Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, m
 | 10 | personal Free Edition | `bundle run m00_hello_job` | ok | `TERMINATED SUCCESS` in about 30 s; log: `Hello from the Academy! target=dev catalog=workspace schema=academy_dev_m00` |
 | 11 | personal Free Edition | `bundle destroy -t dev --var="catalog=workspace"` (asks to confirm, answered `y`) | ok | `Destroy: 16 deleted`: 11 jobs, 1 pipeline, 2 declared schemas, 2 volumes. CLI warnings: "Any underlying data may be lost" for schemas; managed volume files are deleted from cloud storage within 30 days; for the pipeline, managed streaming tables and materialized views are deleted (`cascade_on_destroy: false` keeps them); all files under `.bundle/academy_core/dev` are deleted. No `complete` line |
 | 12 | personal Free Edition | job `academy_chain` of the big bundle (after the rename, via `bundle run`) | ok | the owner reported the chain finished successfully; no per-module detail was recorded |
+| 13 | personal Free Edition | `bundle deploy` + `bundle run m04_land_and_ingest`, `m08_orders_tx`, `m15_build_gold` (naming phase 2, run by the coordinator session from the owner's terminal) | ok | schemas `dev_landing`, `dev_bronze`, `dev_silver`, `dev_gold_sales` with no user name in them (`experimental.skip_name_prefix_for_schema` works on CLI 1.14.0); 04: 150 rows in `dev_bronze.partner_orders`; 08: comments and tags applied to the three `pos_*` tables; 15: `store_order` 500 rows. The SQL share steps of 15 were not run |
+| 14 | personal Free Edition | `bundle run m05_orders_pipeline` (first form) | FAILED | `PARSE_SYNTAX_ERROR` at or near `||` (line 2, pos 28) in `CREATE FLOW web_customer_cdc_flow AS AUTO CDC INTO IDENTIFIER(:silver_schema || '.web_customer')`. `IDENTIFIER(:p || '.name')` is not accepted in `AUTO CDC INTO` |
+| 15 | personal Free Edition | same pipeline after switching the SQL to `${silver_schema}.web_customer` with the schema names in the pipeline `configuration` | ok | update `COMPLETED`: bronze, silver (AUTO CDC) and gold flows `COMPLETED`; job `m05_apply_governance` TERMINATED SUCCESS (comments and 4 tags on `web_order`, `web_customer`, `web_revenue_by_city`) |
+| 16 | personal Free Edition | deploy with `--pipeline 06`, `bundle run m06_medallion_run`, then again with `--params batch=2` | ok | deploy replaced the 05 pipeline, volume and jobs with the 06 ones and created `dev_gold_shared`; both runs TERMINATED SUCCESS (about 2.5 min each); governance applied to 8 tables including `dev_silver.order` (backticks work); the second run re-applied tags without error |
+| 17 | personal Free Edition | `bundle destroy -t dev --auto-approve` (from the bundle built with `--pipeline 06`) | ok | `Destroy: 23 deleted`: jobs, the 06 pipeline, 7 declared schemas, 4 volumes. The tables written by jobs into declared schemas (`dev_bronze.partner_orders`, `dev_silver.pos_order`, ...) went with the schemas: `schemas get` says the five layer schemas do not exist. Left behind: the schemas `dev_sandbox_m01`, `m03`, `m04`, `m05`, `m07`, `m08`, `m09`, `m15` created by earlier job runs (not declared by the bundle) |
 
 What these rows settle:
 
 - `Deployment complete!` is not in the CLI 1.14.0 output, neither for deploy nor for destroy.
-- `destroy` deletes the declared schemas and volumes (rows 11). Still unknown: a schema that holds tables created by jobs.
+- `destroy` deletes the declared schemas and volumes, and the tables that jobs wrote into those schemas (rows 11 and 17). Schemas created only by jobs (`dev_sandbox_*`) stay.
+- In pipeline SQL, `${key}` substitution of `configuration` works for table names; `IDENTIFIER(:p || '.name')` fails in `AUTO CDC INTO` (rows 14, 15).
 - Development prefix on declared schemas: observed (row 9).
 - The default catalog `main` does not exist on this Free Edition workspace; `workspace` does (rows 6, 7).
 - `uv` must be on the PATH of the process that runs `databricks bundle deploy` (row 6).
 - `-t dev` together with `--profile` was accepted by CLI 1.14.0 in every command. The bundle-commands page still recommends `--profile` without `--target`.
 
-Not run yet: m01, m03, m04, m05 and its pipeline, m07, m08, m09, m10, m15 one by one; tiers `ops` and `capstone`; modules 11 to 17; orphan schemas after destroy (check in Catalog).
+Not run yet: m01, m03, m07, m09, m10 one by one; module 99 and its pipeline; the SQL share steps of m15; tiers `ops` and `capstone`; modules 11 to 17; orphan schemas after destroy (check in Catalog).
