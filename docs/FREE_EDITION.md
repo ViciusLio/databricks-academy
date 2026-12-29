@@ -78,7 +78,7 @@ The status is about the lab as built by `academy-bundle/`, **assuming the CLI an
 ## Riskiest unknowns for a first deploy
 
 1. The CLI and bundle commands may not be usable on Free Edition (docs silent). The smoke test (module 00 job) tells you in minutes.
-2. Catalog and groups: the default `catalog=main` and the groups `account users` and `users` are assumptions copied from the labs, not documented for Free Edition.
+2. Catalog and groups: the single labs default to `catalog=main` and the groups `account users` and `users`, assumptions not documented for Free Edition. In our first test (2026-12-29, reported by the owner, not seen by the generator's author) the catalog `main` did not exist and `workspace` was writable; the module 02 grants to `account users` succeeded. The big bundle now defaults to `workspace`.
 3. "Active pipeline" and "5 concurrent tasks" are not defined in detail. Run one thing at a time and write down what happens when a limit is hit.
 
 ## Riassunto in italiano

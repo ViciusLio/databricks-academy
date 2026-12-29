@@ -16,7 +16,7 @@ secret or workspace id.
 ## Steps
 1. `cd modules/15-sharing/lab`. Read `databricks.yml`, `resources/gold_job.yml`, `src/build_gold.py`. Note the table and column `COMMENT`s.
 2. Validate: `databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: `Validation OK!`.
-3. Deploy: `databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: `Deployment complete!`.
+3. Deploy: `databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test).
 4. Run: `databricks bundle run build_gold -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected log line:
    `Built gold_orders (500 rows) in <your-catalog>.sharing_lab_dev`. (Written from the code, not from a run.)
 5. Open `sql/01_document.sql`, replace `<catalog>` and `<schema>` (`sharing_lab_dev`), run it in the SQL editor. Then open the table in Catalog Explorer:

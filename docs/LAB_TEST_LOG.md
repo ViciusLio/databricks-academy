@@ -85,3 +85,13 @@ One block per module you ran. Add the rows you need; the module list follows [FR
 - Do `CREATE SHARE` and metric views (`WITH METRICS`) work (modules 14, 15, 99)?
 
 Only after the rows above exist does anyone get to say "tested".
+
+## First deploy of the big bundle (2026-12-29)
+
+Run by the owner on a personal Free Edition workspace, CLI 1.14. Reported to the coordinator second hand (through the book session); the exact commands and error texts were not seen. Fill in the tables above when you rerun.
+
+- Catalog `main` does not exist there; `workspace` is writable. The default catalog of the big bundle is now `workspace`.
+- Development prefix differed between schemas declared by the bundle and schemas used by the jobs. Fixed in the generator (see `docs/NAMING_STANDARD.md`); the fix is NOT yet confirmed by a deploy.
+- `Deployment complete!` was not in the CLI 1.14 output. The lab READMEs now say the deploy ends without an error.
+- Module 02 grants to `account users` succeeded.
+

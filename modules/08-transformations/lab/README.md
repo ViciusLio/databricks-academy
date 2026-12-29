@@ -55,7 +55,7 @@ lab/
    ```
    databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
    ```
-   Expected: `Deployment complete!`; the job is named `[dev <your-short-name>] orders_tx`.
+   Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test); the job is named `[dev <your-short-name>] orders_tx`.
 9. Run it:
    ```
    databricks bundle run orders_tx -t dev --profile <your-profile> --var="catalog=<your-catalog>"

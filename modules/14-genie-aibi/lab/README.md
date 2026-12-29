@@ -19,7 +19,7 @@ secret or workspace id of a real workspace into a file you commit.
 
 1. `cd modules/14-genie-aibi/lab`. Read `databricks.yml`, `resources/gold_job.yml` and `src/build_gold.py`. Find the table and column `COMMENT`s and the metric view.
 2. Validate: `databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: `Validation OK!`.
-3. Deploy: `databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: `Deployment complete!`.
+3. Deploy: `databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test).
 4. Run: `databricks bundle run build_gold -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: the task log ends with
    `Built gold_orders (2000 rows), gold_stores (4 rows) and view revenue_metrics in <catalog>.genie_lab_dev`.
 5. In the SQL editor, query the metric view (the docs require `MEASURE()` for measures and do not support `SELECT *` on metric views):

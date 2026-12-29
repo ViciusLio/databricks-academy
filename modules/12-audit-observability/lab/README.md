@@ -29,7 +29,7 @@ replace the placeholder with a profile you created yourself (module 00). Never p
    databricks bundle validate -t dev --profile <your-profile>
    databricks bundle deploy -t dev --profile <your-profile>
    ```
-   Expected: `Validation OK!`, then `Deployment complete!`.
+   Expected: `Validation OK!`, then the deploy ends without an error (older CLIs print `Deployment complete!`).
 6. Run the job that refreshes the pipeline:
    ```
    databricks bundle run refresh_checked_orders -t dev --profile <your-profile>

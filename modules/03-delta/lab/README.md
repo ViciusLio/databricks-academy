@@ -19,7 +19,7 @@ Layout follows the pilot module 09 (`databricks.yml`, `resources/*.yml`, `src/`;
 2. Read `databricks.yml`, `resources/lifecycle_job.yml`, `src/lifecycle.py`. Find: the four tasks, the `CLUSTER BY`, the `MERGE`.
 3. Pick your catalog (default `main`). If different, add `--var="catalog=<your-catalog>"` to every command below.
 4. Validate: `databricks bundle validate -t dev --profile <your-profile>`. Expected: summary and `Validation OK!`.
-5. Deploy: `databricks bundle deploy -t dev --profile <your-profile>`. Expected: `Deployment complete!`.
+5. Deploy: `databricks bundle deploy -t dev --profile <your-profile>`. Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test).
 6. Run: `databricks bundle run delta_lifecycle -t dev --profile <your-profile>`. Expected: four tasks run in order
    (create, merge, evolve, inspect). Task logs should show about: 1000 rows created; 1050 after MERGE (100 updated, 50 new);
    the column list now ends with `coupon`; a history table with one row per commit; `Rows at VERSION AS OF 1: 1000`.

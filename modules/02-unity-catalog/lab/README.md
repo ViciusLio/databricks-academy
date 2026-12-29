@@ -32,7 +32,7 @@ Synthetic data only. Every command carries `--profile <your-profile>`: replace t
    ```
    databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
    ```
-   Expected: `Deployment complete!`. In Catalog Explorer, `<catalog>.uc_lab_dev` exists and contains a volume `landing`.
+   Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test). In Catalog Explorer, `<catalog>.uc_lab_dev` exists and contains a volume `landing`.
    You are the schema owner (the docs say the owner of a bundle schema is always the deploying user).
 6. Check the grants in the SQL editor:
    ```sql
