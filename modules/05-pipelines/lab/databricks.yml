@@ -2,16 +2,13 @@
 # No host, no profile, no secrets: pass --profile <your-profile> on the CLI.
 # Schema names follow docs/NAMING_STANDARD.md: the lab writes to the layer schemas landing, bronze, silver and gold_sales,
 # with the environment prefix in front (dev: `dev_bronze`; prod: `bronze`).
+# It does NOT create the schemas: deploy the base bundle (../../../base) first. Values for the variables come from
+# academy.config.yml (python scripts/academy_config.py --apply writes .databricks/bundle/<target>/variable-overrides.json).
 bundle:
   name: pipelines_05_lab
 
 include:
   - resources/*.yml
-
-# Without this the CLI adds its own `dev_<user>_` prefix to schemas declared here (development mode), and the pipeline
-# would use another name than the bundle. Same switch as the big bundle (see docs/NAMING_STANDARD.md).
-experimental:
-  skip_name_prefix_for_schema: true
 
 variables:
   catalog:
@@ -20,6 +17,18 @@ variables:
   env_prefix:
     description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
     default: dev_
+  schema_landing:
+    description: Name of the landing schema without the environment prefix. Must match the base bundle.
+    default: landing
+  schema_bronze:
+    description: Name of the bronze schema without the environment prefix. Must match the base bundle.
+    default: bronze
+  schema_silver:
+    description: Name of the silver schema without the environment prefix. Must match the base bundle.
+    default: silver
+  schema_gold_sales:
+    description: Name of the gold_sales schema without the environment prefix. Must match the base bundle.
+    default: gold_sales
 
 targets:
   dev:

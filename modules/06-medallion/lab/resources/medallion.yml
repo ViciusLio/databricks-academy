@@ -1,32 +1,12 @@
 resources:
-  # Layer schemas of the naming standard. The key is the layer name: the big bundle declares each of these ONCE and shares it.
-  # The volume holds the raw JSON files the job drops, like an upstream system would.
-  schemas:
-    landing:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}landing
-      comment: Raw files in volumes, one volume per source system (synthetic Academy data)
-    bronze:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}bronze
-      comment: Raw data, one table per source entity, append only (synthetic Academy data)
-    silver:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}silver
-      comment: Business view, cleaned entities with business names (synthetic Academy data)
-    gold_sales:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}gold_sales
-      comment: Sales data products, shared by domain (synthetic Academy data)
-    gold_shared:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}gold_shared
-      comment: Shared dimensions, the same for every domain (synthetic Academy data)
+  # The layer schemas are NOT declared here: the base bundle (../../../base) owns them and this lab only uses them by name.
+  # Deploy the base first (two bundles declaring one schema fail with SCHEMA_ALREADY_EXISTS).
 
+  # The volume holds the raw JSON files the job drops, like an upstream system would.
   volumes:
     shop_changes:
       catalog_name: ${var.catalog}
-      schema_name: ${resources.schemas.landing.name}
+      schema_name: ${var.env_prefix}${var.schema_landing}
       name: shop_changes
       volume_type: MANAGED
       comment: Raw synthetic change files of the shop, one folder per entity
@@ -37,7 +17,7 @@ resources:
       name: medallion_orders
       catalog: ${var.catalog}
       # Default schema for anything left unqualified. Every table of this lab is written as ${<layer>_schema}.<table> (pipeline `configuration` values).
-      schema: ${resources.schemas.silver.name}
+      schema: ${var.env_prefix}${var.schema_silver}
       serverless: true
       libraries:
         - glob:
@@ -45,13 +25,13 @@ resources:
       # `parameters` (strings) are read in the SQL files as :orders_path and :customers_path; the schema names are in `configuration` below, written ${bronze_schema} and so on.
       # Docs: https://docs.databricks.com/aws/en/ldp/parameters
       parameters:
-        orders_path: /Volumes/${var.catalog}/${resources.schemas.landing.name}/shop_changes/orders/
-        customers_path: /Volumes/${var.catalog}/${resources.schemas.landing.name}/shop_changes/customers/
+        orders_path: /Volumes/${var.catalog}/${var.env_prefix}${var.schema_landing}/shop_changes/orders/
+        customers_path: /Volumes/${var.catalog}/${var.env_prefix}${var.schema_landing}/shop_changes/customers/
       configuration:
-        bronze_schema: ${resources.schemas.bronze.name}
-        silver_schema: ${resources.schemas.silver.name}
-        gold_sales_schema: ${resources.schemas.gold_sales.name}
-        gold_shared_schema: ${resources.schemas.gold_shared.name}
+        bronze_schema: ${var.env_prefix}${var.schema_bronze}
+        silver_schema: ${var.env_prefix}${var.schema_silver}
+        gold_sales_schema: ${var.env_prefix}${var.schema_gold_sales}
+        gold_shared_schema: ${var.env_prefix}${var.schema_gold_shared}
 
   # The job: land one batch of files, refresh the pipeline, then add column comments and tags. Run it twice (batch 1, then batch 2).
   jobs:
@@ -66,7 +46,7 @@ resources:
             python_file: ../src/land_files.py
             parameters:
               - --volume-path
-              - /Volumes/${var.catalog}/${resources.schemas.landing.name}/shop_changes
+              - /Volumes/${var.catalog}/${var.env_prefix}${var.schema_landing}/shop_changes
               - --batch
               - "{{job.parameters.batch}}"
           environment_key: default
@@ -84,11 +64,11 @@ resources:
               - --catalog
               - ${var.catalog}
               - --silver-schema
-              - ${resources.schemas.silver.name}
+              - ${var.env_prefix}${var.schema_silver}
               - --gold-sales-schema
-              - ${resources.schemas.gold_sales.name}
+              - ${var.env_prefix}${var.schema_gold_sales}
               - --gold-shared-schema
-              - ${resources.schemas.gold_shared.name}
+              - ${var.env_prefix}${var.schema_gold_shared}
           environment_key: default
       environments:
         - environment_key: default

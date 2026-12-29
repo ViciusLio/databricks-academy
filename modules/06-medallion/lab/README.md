@@ -12,7 +12,7 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
 | File | What it does |
 |---|---|
 | `databricks.yml` | Bundle name, variables (`catalog`, `env_prefix`), targets `dev` and `prod`, `experimental.skip_name_prefix_for_schema` |
-| `resources/medallion.yml` | The layer schemas (`landing`, `bronze`, `silver`, `gold_sales`, `gold_shared`), the landing volume `shop_changes`, the pipeline and a three-task job (land files, refresh the pipeline, apply comments and tags) |
+| `resources/medallion.yml` | The landing volume `shop_changes`, the pipeline and a three-task job (land files, refresh the pipeline, apply comments and tags) |
 | `src/apply_governance.py` | Column comments and tags on the silver and gold tables (proposed tag names `domain`, `owner`, `classification`, `pii`) |
 | `src/land_files.py` | Writes the synthetic JSON files for batch 1 or batch 2 into the volume |
 | `src/transformations/01_bronze.sql` | Two streaming tables: raw orders and raw customers, everything as `STRING` |
@@ -20,6 +20,8 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
 | `src/transformations/03_gold.sql` | A customer dimension, an orders fact and two aggregates (materialized views) |
 
 ## Prerequisites
+- The **base bundle** deployed first (`base/` in the repo root, README there): it creates the layer schemas. This lab only uses them. For the prod step, deploy the base with `-t prod` too.
+- Optional: `academy.config.yml` and `python scripts/academy_config.py --apply` (repo root) so you do not type `--var` for catalog and prefix.
 - Databricks CLI installed. The docs' tutorial for pipeline bundles asks for CLI 0.283.0 or above (check `databricks -v`), so use a recent release.
   Install: https://docs.databricks.com/aws/en/dev-tools/cli/install
 - A profile logged in: `databricks auth login --host <workspace-url> --profile <your-profile>`
@@ -92,8 +94,7 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
     databricks bundle destroy -t prod --profile <your-profile> --var="catalog=<your-catalog>"
     databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
     ```
-    Then check in Catalog Explorer whether the schemas and volumes are gone. If something is left, remove it yourself (check the names twice: in the big bundle these schemas are shared with other modules):
-    `DROP SCHEMA IF EXISTS <catalog>.dev_gold_sales CASCADE;` and the same for `dev_gold_shared`, `dev_silver`, `dev_bronze`, `dev_landing` (and without `dev_` for prod).
+    The module destroy removes the pipeline, the job and the volume. **The tables stay** in the base schemas (tested, 2026-12-29): drop them in the SQL editor (`dev_bronze.customers`, `dev_bronze.orders`, `dev_silver.customer_history`, `` dev_silver.`order` ``, `dev_silver.order_event_checked`, `dev_silver.order_rejected`, `dev_gold_sales.daily_revenue`, `dev_gold_sales.order_fact`, `dev_gold_sales.revenue_by_city`, `dev_gold_shared.customer`, with `DROP TABLE IF EXISTS <catalog>.<schema>.<table>;`). Destroy the base bundle last, when you are done with the whole Academy.
 
 ## Notes (read before trusting the expected output)
 - **This lab was not executed against a workspace.** The "expected" numbers come from simulating the rules of `src/land_files.py` in plain Python
