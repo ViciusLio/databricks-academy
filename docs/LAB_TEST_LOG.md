@@ -113,6 +113,8 @@ Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, m
 | 19 | personal Free Edition | module 04 without schema declarations, deploy + `bundle run` | ok | created the job and the volume only; `TERMINATED SUCCESS` in about 70 s |
 | 20 | personal Free Edition | `bundle destroy` of the module, then of the base | ok | module destroy leaves the base schemas and the table `dev_bronze.partner_orders`; base destroy: `Destroy: 2 deleted` |
 | 21 | personal Free Edition | `base/` bundle: `academy_config.py --apply` (config with `bronze: bronze_raw`), `bundle deploy -t dev` with no `--var`, then `bundle destroy` | ok | created 5 schemas: `dev_bronze_raw`, `dev_gold_sales`, `dev_gold_shared`, `dev_landing`, `dev_silver` (names from the config file, no user name); `Destroy: 5 deleted`; nothing left |
+| 22 | personal Free Edition | module 04 on the base bundle: base deploy, module deploy (schemas not declared), `bundle run land_and_ingest` | FAILED first | `Cannot read the python file .../src/land_files.py`: the module deploy uploaded 4 files, not 6. Cause: stale local `sync-snapshots` from an earlier deploy + destroy. Deleting `.databricks/bundle/dev/sync-snapshots` and deploying again uploaded 6 files |
+| 23 | personal Free Edition | same, after the fix | ok | job succeeded, `workspace.dev_bronze.partner_orders` 150 rows. Cleanup in the documented order: module destroy (2 deleted), `databricks tables delete` of the table, base destroy (5 deleted); no `dev_` layer schema left |
 
 What these rows settle:
 
