@@ -268,3 +268,44 @@ The field `lab_tested: true` in a module's `module.yml` is set **only by the own
 | Everything stopped for the day | the quota behaviour above; tomorrow is another day |
 
 Final thought: a deploy that fails with a clear error is a good first date. It tells you something true about the other party.
+
+---
+
+## The modular path (base bundle + one module at a time)
+
+This is a second way to deploy, next to the big bundle above. Instead of one generated bundle, you deploy `base/` once and then one module bundle at a time. It was run on a Free Edition workspace for modules 04, 08, 15, 05, 06 and 99 ([LAB_TEST_LOG.md](LAB_TEST_LOG.md), rows 21 to 28). Modules 05, 06 and 99 (pipelines) also use the base now (rows 26 to 28). Modules 00, 01, 02, 03, 07, 09 and 10 are standalone, declared by the lab itself. Design and reasons: [DESIGN_MODULAR_BUNDLES.md](DESIGN_MODULAR_BUNDLES.md).
+
+**1. Fill the configuration file once.** Copy `academy.config.example.yml` (repo root) to `academy.config.yml`, replace the `<placeholders>` and check the catalog (`workspace` on Free Edition). Names only: no host, token or password. Then:
+
+```powershell
+python scripts/academy_config.py --apply
+```
+
+It writes `.databricks/bundle/dev/variable-overrides.json` into each bundle that declares those variables. The CLI reads it on `validate`, `deploy` and `run` ([variables](https://docs.databricks.com/aws/en/dev-tools/bundles/variables)). If you also pass `--var`, the `--var` wins. The profile is **not** in the file: every command below keeps `--profile <your-profile>`.
+
+**2. Deploy the base once** (from the `base/` folder). It creates the layer schemas `landing`, `bronze`, `silver`, `gold_shared`, `gold_sales`, with the prefix `dev_` in dev:
+
+```powershell
+databricks bundle deploy -t dev --profile <your-profile>
+```
+
+**3. Deploy and run a module** (from its `lab/` folder, for example `modules/04-ingestion/lab`). The module does not declare the schemas, it uses them by name. Follow the steps of its `lab/README.md` for the run command and the variables it needs:
+
+```powershell
+databricks bundle deploy -t dev --profile <your-profile>
+```
+
+Why only the base declares the schemas: two bundles declaring the same schema fail with `SCHEMA_ALREADY_EXISTS` (log row 18).
+
+**4. Clean up in this order.**
+
+1. Destroy each module (`databricks bundle destroy -t dev --profile <your-profile>`, from its `lab/` folder). It removes the module's jobs, volume or wheel, and for 05, 06 and 99 the pipeline. **It leaves the tables (and views) the module wrote** in the base schemas (log rows 20, 23 to 28).
+2. Drop those tables (the module README lists them; `DROP TABLE` in the SQL editor, or `databricks tables delete`, which the tests used).
+3. Destroy the base **last**. It deletes the five schemas and **everything inside them** (log rows 20, 21).
+
+**Two things that went wrong once.**
+
+- After a destroy, a redeploy of module 04 uploaded 4 files instead of 6 and the job could not read `src/land_files.py`. Deleting the local folder `.databricks/bundle/dev/sync-snapshots` and deploying again fixed it (log row 22). Only the stale local state was observed; the exact cause is not proven.
+- Free Edition is for non-commercial use and allows one active pipeline per type ([limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)). Modules with a pipeline (05, 06, 99) compete for that slot: run one at a time and destroy it before the next.
+
+Not tested yet: deploying two modules on the same base and then destroying in the wrong order (base first); how to set the profile from a file.
