@@ -53,7 +53,7 @@ La pagina delle variabili documenta due modi che non richiedono `--var` a ogni c
 
 ## Da provare prima di scrivere codice
 
-- Il file di override in una cartella di modulo: `bundle run` lo legge come `deploy`?
+- Provato il 2026-12-29 (`bundle validate`, senza deploy): un `variable-overrides.json` nella cartella di un modulo prevale sui `variables` del target e sul default (catalogo e `env_prefix` risolti coi valori del file, schemi `zz_bronze` e `zz_landing`). Resta da provare che `deploy` e poi `run` lo leggano allo stesso modo.
 - Il profilo da file (vedi sopra).
 - Due moduli distribuiti in sequenza sulla stessa base, poi distrutti nell'ordine sbagliato (prima la base): cosa resta?
 - Un modulo con pipeline (06) con gli schemi che arrivano dalla base.

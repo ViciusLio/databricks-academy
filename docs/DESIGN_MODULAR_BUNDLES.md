@@ -53,7 +53,7 @@ The variables page documents two ways that need no `--var` on each command: the 
 
 ## Still to test before writing code
 
-- The overrides file in a module folder: does `bundle run` pick it up the same way as `deploy`?
+- Tested 2026-12-29 (`bundle validate`, no deploy): a `variable-overrides.json` in a module folder wins over the target's `variables` and over the default (catalog and `env_prefix` resolved to the values of the file, schemas named `zz_bronze`, `zz_landing`). Still to test: that `deploy` then `run` read it the same way.
 - Profile from a file (see above).
 - Two modules deployed in sequence on the same base, then destroyed in the wrong order (base first): what is left?
 - A pipeline module (06) with the schemas coming from the base.
