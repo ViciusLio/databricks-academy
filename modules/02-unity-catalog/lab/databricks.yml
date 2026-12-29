@@ -3,16 +3,24 @@
 bundle:
   name: uc_governance_lab
 
+# The schema below is declared by this bundle: in development mode the CLI would add your user name in front of it.
+# This key switches that off, so the name is exactly <env_prefix>sandbox_m02 (docs/NAMING_STANDARD.md).
+experimental:
+  skip_name_prefix_for_schema: true
+
 include:
   - resources/*.yml
 
 variables:
   catalog:
-    description: Existing catalog that will contain the lab schema. The bundle does not create it.
-    default: main
+    description: Unity Catalog catalog that holds the lab schemas (must already exist). On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.
+    default: workspace
+  env_prefix:
+    description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
+    default: dev_
   schema_name:
-    description: Name of the schema the bundle creates.
-    default: uc_lab_dev
+    description: Full name of the sandbox schema the bundle creates.
+    default: ${var.env_prefix}sandbox_m02
   reader_group:
     description: Group that receives read access (a group, not a person).
     default: account users
@@ -22,12 +30,12 @@ targets:
     mode: development
     default: true
     variables:
-      schema_name: uc_lab_dev
+      env_prefix: dev_
 
   prod:
     mode: production
     variables:
-      schema_name: uc_lab_prod
+      env_prefix: ""
     # Production mode validates run_as and permissions. The lab uses your own user to stay simple;
     # a service principal is the usual choice.
     run_as:

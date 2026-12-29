@@ -9,7 +9,9 @@ token or secret into a file in this folder.
 - Part A needs only a workspace with Unity Catalog and serverless compute.
 - Part B also needs the Databricks CLI (`databricks -v`) and a logged-in profile:
   `databricks auth login --host <workspace-url> --profile <your-profile>`. Install: https://docs.databricks.com/aws/en/dev-tools/cli/install
-- A catalog you can create schemas in. The default in the bundle is `main`; use `--var="catalog=<your-catalog>"` if yours differs.
+- A catalog you can create schemas in. The default in the bundle is `workspace`; use `--var="catalog=<your-catalog>"` if yours differs.
+- **Standalone: no base bundle needed.** This lab uses no layer schema (`landing`, `bronze`, ...). It writes only to its own schema `<env_prefix>sandbox_m01` (dev: `dev_sandbox_m01`, prod: `sandbox_m01`; see [the naming standard](../../../docs/NAMING_STANDARD.md)). Part A (SQL by hand) needs no bundle at all.
+- Optional: fill your `academy.config.yml` once and run `python scripts/academy_config.py --apply` (repo root): it writes `catalog` and `env_prefix` for this lab, so you do not type `--var`. With the defaults (`workspace`, `dev_`) you need neither.
 - Free Edition: the docs say you can query datasets with the SQL editor and notebooks, but they do not say whether the CLI, bundles
   or the `samples` catalog are available there (UNVERIFIED). Try Part A first; test Part B before promising it to anyone.
 
@@ -54,8 +56,8 @@ token or secret into a file in this folder.
     databricks bundle run explore_trips -t dev --profile <your-profile> --var="catalog=<your-catalog>"
     ```
     Expected: the CLI prints a run URL and waits. The task has no cluster defined, so it runs on serverless compute (docs: for a notebook
-    task you can omit the cluster). In the run output you should see the last cell print `Wrote summary table <catalog>.platform101_dev.trips_by_zip`.
-12. Check the result: `SELECT * FROM <catalog>.platform101_dev.trips_by_zip ORDER BY trips DESC LIMIT 10;` returns the same top zips as step 5
+    task you can omit the cluster). In the run output you should see the last cell print `Wrote summary table <catalog>.dev_sandbox_m01.trips_by_zip`.
+12. Check the result: `SELECT * FROM <catalog>.dev_sandbox_m01.trips_by_zip ORDER BY trips DESC LIMIT 10;` returns the same top zips as step 5
     (with `avg_distance` as an extra column).
 13. Optional, production target (without a service principal, production mode validates that `run_as` and `permissions` are specified; here `run_as` is you; check the deployment modes page before using this pattern for real):
     ```
@@ -67,8 +69,8 @@ token or secret into a file in this folder.
     databricks bundle destroy -t dev  --profile <your-profile> --var="catalog=<your-catalog>"
     databricks bundle destroy -t prod --profile <your-profile> --var="catalog=<your-catalog>"
     ```
-    The docs list jobs, pipelines and artifacts for `destroy`; they do not say what happens to tables, so drop the lab schemas yourself:
-    `DROP SCHEMA <catalog>.platform101_dev CASCADE; DROP SCHEMA <catalog>.platform101_prod CASCADE;`
+    `destroy` removes the job and its files. It **leaves the schema and the table** `trips_by_zip`: the notebook creates them with `CREATE SCHEMA IF NOT EXISTS`, so they are not bundle resources (the same happened with other job-created sandbox schemas in our first big test, 2026-12-29). Drop the schemas yourself (SQL editor):
+    `DROP SCHEMA <catalog>.dev_sandbox_m01 CASCADE; DROP SCHEMA <catalog>.sandbox_m01 CASCADE;` (the second only if you deployed `prod`).
 
 ## Notes
 - "Expected" outputs are written from the docs and the bundle config, not pasted from a real run. Nothing in this lab was executed

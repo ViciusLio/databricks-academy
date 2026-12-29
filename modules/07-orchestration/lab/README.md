@@ -8,6 +8,8 @@ or `alert_on_failure`. Everything is **synthetic**. Every command carries `--pro
 - Databricks CLI installed (`databricks -v`). Use a recent release (see module 09).
 - A logged-in profile: `databricks auth login --host <workspace-url> --profile <your-profile>`
 - A workspace with Unity Catalog and **serverless** jobs, and a catalog where you can create schemas.
+- **Standalone: no base bundle needed.** This lab uses no layer schema (`landing`, `bronze`, ...). It writes only to its own schema `<env_prefix>sandbox_m07` (dev: `dev_sandbox_m07`, prod: `sandbox_m07`; see [the naming standard](../../../docs/NAMING_STANDARD.md)). The first task creates it with `CREATE SCHEMA IF NOT EXISTS`.
+- Optional: fill your `academy.config.yml` once and run `python scripts/academy_config.py --apply` (repo root): it writes `catalog` and `env_prefix` for this lab, so you do not type `--var`. With the defaults (`workspace`, `dev_`) you need neither.
 - Free Edition: the docs do not say whether CLI and bundles work there (UNVERIFIED). Serverless and the 5-concurrent-task cap fit the lab
   (the For each uses concurrency 2). Test before promising it.
 
@@ -15,7 +17,7 @@ or `alert_on_failure`. Everything is **synthetic**. Every command carries `--pro
 1. `cd modules/07-orchestration/lab`
 2. Read `databricks.yml`, then `resources/daily_orders.yml`, then `src/`. Find: the three job parameters, the condition task, the For each,
    the two `run_if` tasks, the schedule, the email notification.
-3. Set your catalog on every command with `--var="catalog=<your-catalog>"`. Optionally set `--var="alert_email=<you@your-domain>"`.
+3. The default catalog is `workspace`; if yours differs, set it on every command with `--var="catalog=<your-catalog>"`. Optionally set `--var="alert_email=<you@your-domain>"`.
 4. Validate:
    ```
    databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"
@@ -37,7 +39,7 @@ or `alert_on_failure`. Everything is **synthetic**. Every command carries `--pro
    databricks bundle run daily_orders -t dev --profile <your-profile> --var="catalog=<your-catalog>" --params run_mode=full
    ```
    Expected: the condition is true and `full_reload_notice` runs.
-8. Check the data: `SELECT * FROM <catalog>.orch_dev.summary_north;` returns one row with `orders` and `revenue`.
+8. Check the data: `SELECT * FROM <catalog>.dev_sandbox_m07.summary_north;` returns one row with `orders` and `revenue`.
 9. Break it. In `resources/daily_orders.yml`, under the nested task `summarize_region`, add to `parameters`:
    `- --fail-region` and `- west`. Redeploy and run. Expected: the `west` iteration fails, the other three succeed, `publish` is skipped
    (its upstream did not all succeed), `alert_on_failure` runs, and the job-level failure email goes to `alert_email` (only if that address is real).
@@ -48,11 +50,11 @@ or `alert_on_failure`. Everything is **synthetic**. Every command carries `--pro
     ```
     databricks bundle validate -t prod --profile <your-profile> --var="catalog=<your-catalog>"
     ```
-12. Clean up (`destroy` asks for confirmation), then drop the schemas yourself:
+12. Clean up (`destroy` asks for confirmation). It removes the job and its files, and **leaves the schema and the tables** (`orders`, `summary_*`): the tasks create them with SQL, so they are not bundle resources. Drop the schemas yourself:
     ```
     databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
     ```
-    `DROP SCHEMA <catalog>.orch_dev CASCADE; DROP SCHEMA <catalog>.orch_prod CASCADE;`
+    `DROP SCHEMA <catalog>.dev_sandbox_m07 CASCADE;` (and `<catalog>.sandbox_m07` if you ever deployed prod, which this lab only validates).
 
 ## Notes
 - "Expected" results come from the docs and the config, **not from a real run**. Wording and graph labels may differ by version.

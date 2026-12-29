@@ -9,6 +9,8 @@ Never paste a host, token or secret into a file in this folder, and never open `
 - A workspace. For learners: Databricks Free Edition (sign up from https://docs.databricks.com/aws/en/getting-started/free-edition).
 - Free Edition and the CLI/bundles: the docs do not mention them (UNVERIFIED). The documented limits (serverless only, 5 concurrent job tasks)
   fit this lab, but your own run is the test. Note the result and tell the maintainers.
+- **Standalone: no base bundle needed.** This lab uses no layer schema (`landing`, `bronze`, ...). It writes only to its own schema `<env_prefix>sandbox_m00` (dev: `dev_sandbox_m00`, prod: `sandbox_m00`; see [the naming standard](../../../docs/NAMING_STANDARD.md)). The job only prints `catalog` and `schema`; it creates nothing in Unity Catalog.
+- Optional: fill your `academy.config.yml` once and run `python scripts/academy_config.py --apply` (repo root): it writes `catalog` and `env_prefix` for this lab, so you do not type `--var`. With the defaults (`workspace`, `dev_`) you need neither.
 
 ## Steps
 
@@ -56,6 +58,7 @@ Never paste a host, token or secret into a file in this folder, and never open `
     ```
     databricks bundle destroy -t dev --profile <your-profile>
     ```
+    That removes everything this lab created (the job and its files in the workspace). The job creates no schema and no table, so there is nothing else to drop.
 12. Check yourself: what happens if you leave out `--profile`? (See the quiz in the theory page.)
 
 ## Notes

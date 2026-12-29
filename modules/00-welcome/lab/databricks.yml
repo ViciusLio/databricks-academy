@@ -8,11 +8,14 @@ include:
 
 variables:
   catalog:
-    description: Catalog name printed by the hello job (the job does not write to it).
-    default: main
+    description: Unity Catalog catalog that the hello job prints (the job does not write to it).
+    default: workspace
+  env_prefix:
+    description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
+    default: dev_
   schema:
-    description: Schema name printed by the hello job (the job does not write to it).
-    default: hello_dev
+    description: Full name of the sandbox schema the hello job prints (the job does not write to it).
+    default: ${var.env_prefix}sandbox_m00
   greeting:
     description: Text the job prints.
     default: Hello from the Academy
@@ -22,12 +25,12 @@ targets:
     mode: development
     default: true
     variables:
-      schema: hello_dev
+      env_prefix: dev_
 
   prod:
     mode: production
     variables:
-      schema: hello_prod
+      env_prefix: ""
     # Production mode validates that run_as and permissions are set.
     # A service principal is recommended for real work; the lab uses your own user to stay simple.
     run_as:
