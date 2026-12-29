@@ -89,7 +89,7 @@
   url: https://docs.databricks.com/aws/en/ldp/parameters
   checked_on: '2026-12-29'
   status: confirmed
-  note: "Read live 2026-12-29 (page 'Last updated on Dec 23, 2026'). The page does NOT show IDENTIFIER(:p || '.name') in CREATE OR REFRESH STREAMING TABLE, AUTO CDC INTO or STREAM(...): the capstone SQL uses it as module 06 does, UNVERIFIED until a pipeline update runs. Fallback: USE SCHEMA IDENTIFIER(:x) at the top of each file."
+  note: "Read live 2026-12-29 (page 'Last updated on Dec 23, 2026'). The page does NOT show IDENTIFIER(:p || '.name') in CREATE OR REFRESH STREAMING TABLE, AUTO CDC INTO or STREAM(...): CORRECTED 2026-12-29: IDENTIFIER(:p || '.name') was rejected in AUTO CDC INTO on a real run (module 05, PARSE_SYNTAX_ERROR). The capstone SQL now writes ${bronze_schema}.table (pipeline `configuration` values), the same as module 06, and a first real run of the capstone pipeline completed (log row 28)."
 - claim: "ALTER TABLE accepts SET TAGS; ALTER STREAMING TABLE and ALTER MATERIALIZED VIEW accept SET TAGS and UNSET TAGS; COMMENT ON COLUMN works on tables, streaming tables, views and materialized views (used by src/apply_governance.py, same as module 06)."
   url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-table
   checked_on: '2026-12-29'

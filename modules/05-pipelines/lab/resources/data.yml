@@ -1,27 +1,10 @@
 resources:
-  # Layer schemas of the naming standard. The key is the layer name: the big bundle declares each of these ONCE and shares it.
-  schemas:
-    landing:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}landing
-      comment: Raw files in volumes, one volume per source system (synthetic Academy data)
-    bronze:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}bronze
-      comment: Raw data, one table per source entity, append only (synthetic Academy data)
-    silver:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}silver
-      comment: Business view, cleaned entities with business names (synthetic Academy data)
-    gold_sales:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}gold_sales
-      comment: Sales data products, shared by domain (synthetic Academy data)
-
+  # The layer schemas are NOT declared here: the base bundle (../../../base) owns them and this lab only uses them by name.
+  # Deploy the base first (two bundles declaring one schema fail with SCHEMA_ALREADY_EXISTS).
   volumes:
     web_feed:
       catalog_name: ${var.catalog}
-      schema_name: ${resources.schemas.landing.name}
+      schema_name: ${var.env_prefix}${var.schema_landing}
       name: web_feed
       volume_type: MANAGED
       comment: Raw synthetic files of the web shop, one folder per entity
