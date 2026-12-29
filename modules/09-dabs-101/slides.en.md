@@ -150,10 +150,10 @@ Note: These are the behaviours listed on the deployment modes page. Some can be 
 
 ```yaml
 variables:
-  schema: {default: dabs101_dev}
+  env_prefix: {default: dev_}
 targets:
   prod:
-    variables: {schema: dabs101_prod}   # used as ${var.schema}
+    variables: {env_prefix: ""}   # used as ${var.env_prefix}sandbox_m09
 ```
 
 Who wins, strongest first:
@@ -238,7 +238,7 @@ Run URL: https://&lt;workspace&gt;/...   (the job is named [dev &lt;you&gt;] dab
 {: .fragment }
 
 <div class="terminal" markdown="1">
-task log: Wrote 1000 synthetic rows to &lt;catalog&gt;.dabs101_dev.orders
+task log: Wrote 1000 synthetic rows to &lt;catalog&gt;.dev_sandbox_m09.orders
 </div>
 {: .fragment }
 
@@ -261,7 +261,7 @@ $ databricks bundle destroy -t prod --profile <your-profile>
 </div>
 {: .fragment }
 
-- Prod: no `[dev ...]` prefix, schema `dabs101_prod`, 5000 rows.
+- Prod: no `[dev ...]` prefix, schema `sandbox_m09`, 5000 rows.
 - `destroy` permanently deletes previously deployed jobs, pipelines, other resources and artifacts. Tables are your cleanup (the docs do not say).
 {: .fragment }
 
