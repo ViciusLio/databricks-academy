@@ -10,7 +10,7 @@ resources:
               - --catalog
               - ${var.catalog}
               - --landing-schema
-              - ${resources.schemas.landing.name}
+              - ${var.env_prefix}${var.schema_landing}
               - --volume
               - web_feed
           environment_key: default
@@ -30,9 +30,9 @@ resources:
               - --catalog
               - ${var.catalog}
               - --silver-schema
-              - ${resources.schemas.silver.name}
+              - ${var.env_prefix}${var.schema_silver}
               - --gold-sales-schema
-              - ${resources.schemas.gold_sales.name}
+              - ${var.env_prefix}${var.schema_gold_sales}
           environment_key: default
       environments:
         - environment_key: default

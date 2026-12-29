@@ -13,7 +13,7 @@ docs and the config, not pasted from a run. Every command carries `--profile <yo
 | File | What it is | Pattern from |
 |---|---|---|
 | `databricks.yml` | bundle, variables (`catalog`, `env_prefix`), targets `dev` and `prod` | 09, 10 |
-| `resources/storage.yml` | the layer schemas (`landing`, `bronze`, `silver`, `gold_sales`, `gold_shared`) and the landing volume `capstone_feed` | 02, 10 |
+| `resources/storage.yml` | the landing volume `capstone_feed` (the layer schemas come from the base bundle) | 02, 10 |
 | `resources/pipeline.yml` | pipeline over `src/transformations/` | 05, 06 |
 | `resources/job.yml` | job: land files, refresh pipeline, apply comments and tags, publish metrics | 07 |
 | `src/land_files.py` | writes synthetic JSON files (batch 1 or 2) into the volume | 04, 06 |
@@ -26,6 +26,9 @@ docs and the config, not pasted from a run. Every command carries `--profile <yo
 ## Prerequisites
 - Databricks CLI installed (recent release, see module 00) and a profile logged in.
 - A workspace with Unity Catalog and serverless compute, and a catalog where you can create schemas.
+- The **base bundle** deployed first (`base/` in the repo root, README there): it creates the five layer schemas. This lab only uses them. For the prod step, deploy the base with `-t prod` too.
+- Optional: `academy.config.yml` and `python scripts/academy_config.py --apply` (repo root) so you do not type `--var` for catalog and prefix.
+- Free Edition allows one active pipeline per type: destroy the pipeline of module 05 or 06 before you deploy this one.
 - Free Edition: the docs are silent on CLI and bundle support there (UNVERIFIED). Test it before you promise it to anyone.
 - For step 8 you need access to the system tables (see module 12): they are not enabled or readable by everybody.
 
@@ -44,7 +47,7 @@ All commands run from this folder. If your catalog is not `workspace` (the catal
    databricks bundle plan -t dev --profile <your-profile>
    databricks bundle deploy -t dev --profile <your-profile>
    ```
-   *Expected:* five schemas, a volume, a pipeline and a job to create; then the deploy ends without an error (older CLIs print `Deployment complete!`). Names of the pipeline and the job carry the `[dev <you>]` prefix
+   *Expected:* a volume, a pipeline and a job to create (the five schemas come from the base bundle); then the deploy ends without an error (older CLIs print `Deployment complete!`). Names of the pipeline and the job carry the `[dev <you>]` prefix
    because development mode adds it. The schemas are `dev_landing`, `dev_bronze`, `dev_silver`, `dev_gold_sales` and `dev_gold_shared`, without your name, because of `skip_name_prefix_for_schema` (check the names in Catalog Explorer; this key is `experimental`). *Stuck? Module 09, 10.*
 4. **Run batch 1** (the job lands files, refreshes the pipeline, publishes the metric view):
    ```
@@ -87,9 +90,7 @@ All commands run from this folder. If your catalog is not `workspace` (the catal
 10. **Document and share.** Write a one-page README for your data product (what it is, owner, tables, how to run it, how to roll back).
     Then do the "teach it back" exercise from the slides: explain the architecture to a colleague in 5 minutes. Sharing mechanics
     (Delta Sharing and friends) are in module 15. *Checkpoint:* the colleague can deploy to dev without asking you anything.
-11. **Clean up.** `destroy` removes deployed jobs, pipelines and artifacts; the docs do not say what happens to tables, so drop the schemas
-    yourself afterwards. The layer schemas are shared with other labs (module 06 uses the same ones), so drop only the capstone tables and view,
-    and the schemas only if nothing else of yours is in them:
+11. **Clean up.** `destroy` of this lab removes the job, the pipeline and the volume. The tables and views stay in the base schemas (observed for modules 05, 06 and this one, 2026-12-29), so drop them yourself afterwards, and destroy the base bundle last. The layer schemas are shared with other labs (module 06 uses the same ones), so drop only the capstone tables and view:
     ```
     databricks bundle destroy -t prod --profile <your-profile>
     databricks bundle destroy -t dev --profile <your-profile>
@@ -102,7 +103,7 @@ All commands run from this folder. If your catalog is not `workspace` (the catal
     DROP MATERIALIZED VIEW IF EXISTS <catalog>.dev_gold_sales.dda_daily_revenue;
     DROP MATERIALIZED VIEW IF EXISTS <catalog>.dev_gold_sales.dda_order_fact;
     DROP MATERIALIZED VIEW IF EXISTS <catalog>.dev_gold_shared.dda_customer;
-    -- the streaming tables of the pipeline are removed with the pipeline (bundle destroy); if any is left:
+    -- the streaming tables of the pipeline are NOT removed by bundle destroy (observed); drop them:
     DROP TABLE IF EXISTS <catalog>.dev_silver.dda_order;  -- and dda_order_event_checked, dda_order_rejected, dda_customer_history, bronze.dda_orders, bronze.dda_customers
     ```
 
