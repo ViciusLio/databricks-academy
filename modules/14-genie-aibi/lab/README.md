@@ -11,8 +11,8 @@ secret or workspace id of a real workspace into a file you commit.
   (re-read on the page on 2026-12-22; re-check before you rely on the numbers). Both need the `direct` deployment engine: add `engine: direct` under `bundle:` in `databricks.yml` before you deploy a Genie resource (the resources page examples do the same).
   Check yours with `databricks -v`. Install: https://docs.databricks.com/aws/en/dev-tools/cli/install
 - A workspace with Unity Catalog, serverless jobs and a **pro or serverless SQL warehouse** (Genie Agents require one).
-- UNVERIFIED: the create page says metric view creation needs Databricks Runtime 16.4+ (its example needs 17.3+). The docs we read do not say which runtime the serverless job environment (`environment_version: "2"`) provides: the [environment versions page](https://docs.databricks.com/aws/en/release-notes/serverless/environment-version/) lists for version 2 Databricks Connect 15.4.5 and Python 3.11.10, and names no Databricks Runtime. If the `CREATE VIEW ... WITH METRICS` statement in `build_gold.py` fails, run it in the SQL editor on a warehouse instead and read the error.
-- Free Edition: the sign-up page mentions dashboards with Genie and Genie Code, but says nothing about CLI and bundles there (UNVERIFIED). Test first.
+- Observed 2026-12-29: the job created the metric view on `environment_version: "2"` (log row 40). The docs still do not say which runtime that is. The create page says metric view creation needs Databricks Runtime 16.4+ (its example needs 17.3+). The docs we read do not say which runtime the serverless job environment (`environment_version: "2"`) provides: the [environment versions page](https://docs.databricks.com/aws/en/release-notes/serverless/environment-version/) lists for version 2 Databricks Connect 15.4.5 and Python 3.11.10, and names no Databricks Runtime. If the `CREATE VIEW ... WITH METRICS` statement in `build_gold.py` fails, run it in the SQL editor on a warehouse instead and read the error.
+- Free Edition: the sign-up page mentions dashboards with Genie and Genie Code, but says nothing about CLI and bundles there. Observed 2026-12-29 on a personal workspace: steps 2 to 6 work (docs/LAB_TEST_LOG.md, row 40), including the metric view on `environment_version: "2"`. Steps 7 to 11 (Genie Agent, dashboard, `bundle generate`) were not run: they need the UI.
 - Genie usage is free until 31 January 2027 for users (service principals excluded), per the docs on 2026-12-29. Check the Genie page for today's rule.
 
 ## Steps
@@ -27,7 +27,7 @@ secret or workspace id of a real workspace into a file you commit.
    SELECT City, MEASURE(`Total Revenue`), MEASURE(`Order Count`)
    FROM <catalog>.genie_lab_dev.revenue_metrics GROUP BY ALL ORDER BY 2 DESC;
    ```
-   Expected: 4 rows (Napoli, Torino, Bologna, Palermo) whose order counts add up to 2000.
+   Expected: 4 rows (in a real run: Napoli, Bologna, Torino, Palermo, by revenue) whose order counts add up to 2000 (516, 504, 505 and 475).
 6. In Catalog Explorer open `gold_orders`: the table and column comments are visible. They are what Genie reads first.
 7. Create a **Genie Agent** in the UI (sidebar **Genie Agents**, **New** in the upper-right corner, select the data sources, **Create**): pick your SQL warehouse, add `gold_orders`, `gold_stores` and `revenue_metrics`
    (the docs allow up to 50 tables, views or metric views; the best-practices page advises five or fewer tables). Ask: "Which city had the highest revenue?"
@@ -48,7 +48,7 @@ secret or workspace id of a real workspace into a file you commit.
     `DROP SCHEMA <catalog>.genie_lab_dev CASCADE;`. Also delete the UI-created agent and dashboard if they are not bound to the bundle.
 
 ## Notes
-- "Expected" outputs are written from the docs and the code, not pasted from a real run: wording may differ by CLI version. The job was not executed.
+- "Expected" outputs are written from the docs and the code, not pasted from a real run: wording may differ by CLI version. Steps 2 to 6 were run for real (log row 40); steps 7 to 11 were not.
 - The dashboard and Genie YAML are NOT shipped in this folder on purpose: their file contents (`.lvdash.json`, `.geniespace.json`) are produced by the
   CLI from objects you made, so we never hand-write a format we have not read in the docs.
 - `python scripts/validate_bundles.py` checks `databricks.yml` plus `resources/*.yml` against the local CLI schema. The local CLI the author used (v1.14.0)
