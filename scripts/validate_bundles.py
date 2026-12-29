@@ -30,6 +30,16 @@ if GENERATOR.exists():
             print("FAIL " + label); print(f"  {e}"); bad += 1; continue
         g = tmp / f"{tier}-{pipe}" / "databricks.yml"
         files.append(g); LABELS[g] = label
+    # one variant built from the example configuration file (modules, variable defaults)
+    example = ROOT / "academy.config.example.yml"
+    if example.exists():
+        label = "academy-bundle (generated: --config academy.config.example.yml)"
+        try:
+            academy.build("core", "auto", tmp / "from-config", config=academy.load_config(example), select_by_config=True)
+            g = tmp / "from-config" / "databricks.yml"
+            files.append(g); LABELS[g] = label
+        except academy.BuildError as e:
+            print("FAIL " + label); print(f"  {e}"); bad += 1
 if not files:
     print("no lab bundles yet"); sys.exit(0)
 

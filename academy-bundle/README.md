@@ -81,6 +81,20 @@ meets a resource type outside the reviewed list (jobs, pipelines, schemas, volum
 An optional job `academy_chain` runs the other jobs strictly one after the other (`run_job_task`), so one click does not start many tasks at once. It is generated, untested, and it
 skips modules 05 (needs a manual pipeline step) and 07 (for-each fan-out).
 
+## Build from the configuration file
+
+If you filled `academy.config.yml` (copy of `academy.config.example.yml`, see `scripts/academy_config.py`), you can skip the choices above:
+
+```powershell
+python scripts/build_academy_bundle.py --config academy.config.yml
+```
+- The file is used by default when it exists in the repo root; without it the build works exactly as before.
+- `modules` selects the modules. Of the pipeline modules (05, 06, 12, 99) only the first one listed gets the single Free Edition pipeline slot; the others are reported as skipped.
+- `workspace.catalog`, `workspace.env_prefix` and the `schemas` names become the defaults of the bundle variables (and of target `dev`). Governance values become defaults only if a built module declares a variable for them; otherwise `BUILD_REPORT.md` says they were ignored.
+- If you also pass `--tier`, `--pipeline` or `--with-cluster-policy`, the flags choose the modules and `BUILD_REPORT.md` says so.
+- The profile in the file is never written into the bundle. The build also writes `.databricks/bundle/dev/variable-overrides.json` (only variables the bundle declares; `--no-overrides` skips it).
+- Nothing is deployed: you still run `bundle validate` and `bundle deploy` with `--profile <your-profile>`.
+
 ## Files
 
 ```
@@ -90,4 +104,4 @@ academy-bundle/
 scripts/build_academy_bundle.py   the generator (committed)
 ```
 
-`python scripts/validate_bundles.py` builds five variants into a temporary folder and validates them with the module labs.
+`python scripts/validate_bundles.py` builds six variants (five tier/pipeline combinations and one from the example config) into a temporary folder and validates them with the module labs.
