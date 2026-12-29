@@ -119,6 +119,7 @@ Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, m
 | 25 | personal Free Edition | module 15 on the base bundle: base deploy, module deploy (schema `gold_sales` not declared), `bundle run build_gold` | ok | `TERMINATED SUCCESS` in about 40 s, `Built store_order (500 rows) in workspace.dev_gold_sales`. Cleanup: module destroy (job removed), `databricks tables delete`, base destroy (5 deleted); nothing left. The SQL share steps were still not run |
 | 26 | personal Free Edition | module 05 on the base bundle: base deploy, module deploy (volume, 2 jobs, pipeline; schemas not declared), `generate_landing`, pipeline update, `apply_governance` | ok | landing job `TERMINATED SUCCESS`; pipeline update COMPLETED (bronze, silver AUTO CDC, gold `web_revenue_by_city`); governance applied on 3 tables (comments and 4 tags each). `bundle destroy` (4 deleted) removed pipeline, jobs and volume but **left the 5 tables** the pipeline wrote in the base schemas; dropped by hand |
 | 27 | personal Free Edition | module 06 on the base bundle (uses `gold_shared` too): deploy, `medallion_run` batch 1, then `--params batch=2` | ok | both runs `TERMINATED SUCCESS`. `bundle destroy` (3 deleted) left 10 tables in `dev_bronze`, `dev_silver`, `dev_gold_sales`, `dev_gold_shared`; dropped by hand; base destroy (5 deleted); nothing left |
+| 28 | personal Free Edition | module 99 (capstone) on the base bundle, first real run: base deploy, module deploy (volume, pipeline, job; schemas not declared), `bundle run great_work_run` (land files, refresh pipeline, governance, publish metrics) | ok | `TERMINATED SUCCESS`; 11 tables and views in the base schemas, e.g. `dda_customer` 8 rows, `dda_daily_revenue` 21 rows, `dda_revenue_metric` defined. `bundle destroy` (3 deleted) left all 11 tables and views; dropped by hand; base destroy (5 deleted); nothing left. Step 8 (system tables) and prod not run |
 
 What these rows settle:
 
@@ -130,4 +131,4 @@ What these rows settle:
 - `uv` must be on the PATH of the process that runs `databricks bundle deploy` (row 6).
 - `-t dev` together with `--profile` was accepted by CLI 1.14.0 in every command. The bundle-commands page still recommends `--profile` without `--target`.
 
-Not run yet: m01, m03, m07, m09, m10 one by one; module 99 and its pipeline; the SQL share steps of m15; tiers `ops` and `capstone`; modules 11 to 17; orphan schemas after destroy (check in Catalog).
+Not run yet: m07 and the steps of m99 that need system tables or prod; the SQL share steps of m15; tiers `ops` and `capstone`; modules 11 to 17; orphan schemas after destroy (check in Catalog).
