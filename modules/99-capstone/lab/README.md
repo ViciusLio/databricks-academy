@@ -92,8 +92,8 @@ All commands run from this folder. If your catalog is not `main`, add `--var="ca
     databricks bundle destroy -t dev --profile <your-profile>
     ```
     ```sql
-    DROP SCHEMA <catalog>.great_work_dev CASCADE;
-    DROP SCHEMA <catalog>.great_work_prod CASCADE;
+    DROP SCHEMA IF EXISTS <catalog>.great_work_dev CASCADE;
+    DROP SCHEMA IF EXISTS <catalog>.great_work_prod CASCADE;
     ```
 
 ## Notes

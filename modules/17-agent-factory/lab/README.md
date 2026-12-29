@@ -59,7 +59,7 @@ Synthetic data only. No host, client id, secret or token goes into any file here
    ```
    Expected (not captured, wording varies by CLI version): `Validation OK!`, then a plan with a schema, an experiment and a job to create.
    The experiment path must be absolute: edit `experiment_path` if `/Workspace/Shared/...` is not allowed for you.
-8. The kill switch rehearsal, on dev: `databricks bundle destroy -t dev --profile <your-profile>`. The docs warn that destroying a bundle
+8. The kill switch rehearsal, on dev: `databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. The docs warn that destroying a bundle
    permanently deletes its previously deployed jobs, pipelines and artifacts: read the prompt, read the list, then answer.
    Rollback is a redeploy of the previous Git commit, which is why every deploy comes from `main` (our practice).
 
@@ -82,4 +82,4 @@ Synthetic data only. No host, client id, secret or token goes into any file here
     Not tested by the author: expect to fix details.
 
 ## Clean up
-`databricks bundle destroy -t dev --profile <your-profile>` and delete the throwaway branch.
+`databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"` and delete the throwaway branch.

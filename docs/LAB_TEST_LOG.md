@@ -65,9 +65,9 @@ One block per module you ran. Add the rows you need; the module list follows [FR
 | 11 cicd | | | `databricks bundle run m11_orders_report ...` | | | | |
 | 12 audit-observability | | | `m12_refresh_checked_orders` (needs `--pipeline 12`), SQL files by hand | | | | |
 | 13 security-cost | | | `m13_tagged_job`; policy only with `--with-cluster-policy` | | | | |
-| 14 genie-aibi | | | `databricks bundle run m14_build_gold ...` | | | | |
-| 15 sharing | | | `databricks bundle run m15_build_gold ...`; SQL files by hand | | | | |
-| 99 capstone | | | `m99_great_work_run` (needs `--pipeline 99`) | | | | |
+| 14 genie-aibi | | | `databricks bundle run m14_build_gold ...` (big bundle; the single lab key is `build_gold`) | | | | |
+| 15 sharing | | | `databricks bundle run m15_build_gold ...` (big bundle; the single lab key is `build_gold`); SQL files by hand | | | | |
+| 99 capstone | | | `m99_great_work_run` (`--tier capstone` picks pipeline 99 by itself; `--pipeline 99` is optional) | | | | |
 
 ## Limits hit (write the message, it is the missing documentation)
 

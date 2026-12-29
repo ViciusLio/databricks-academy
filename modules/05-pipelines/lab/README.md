@@ -8,7 +8,7 @@ you created yourself (module 00). Never put a host, token or secret in this fold
 ## Prerequisites
 - Databricks CLI installed, a recent release (`databricks -v`). Docs: https://docs.databricks.com/aws/en/dev-tools/cli/install
 - A logged-in profile: `databricks auth login --host <workspace-url> --profile <your-profile>`
-- A workspace with Unity Catalog and serverless compute, and a catalog where you can create a schema and a volume (default `main`).
+- A workspace with Unity Catalog and serverless compute, and a catalog where you can create a schema and a volume (default `main`; to change it, pass `--var="catalog=<your-catalog>"` on every command).
 - Free Edition: serverless pipelines fit the documented limit "One active pipeline per pipeline type". Whether the CLI and bundles work on
   Free Edition is **not documented** (UNVERIFIED): try it, and if it fails paste `src/pipeline/*` into the pipeline editor instead.
 

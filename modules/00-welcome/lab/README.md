@@ -46,11 +46,12 @@ Never paste a host, token or secret into a file in this folder, and never open `
    databricks bundle run hello_job -t dev --profile <your-profile>
    ```
    Expected: a run URL, then success. The task log shows `Hello from the Academy! target=dev ...` and the user who ran it.
-10. Change a variable on the fly and rerun:
+10. Change a variable on the fly: redeploy with the new value, then rerun (the job reads the variable at deploy time):
     ```
+    databricks bundle deploy -t dev --profile <your-profile> --var="greeting=Ciao"
     databricks bundle run hello_job -t dev --profile <your-profile>
     ```
-    after redeploying with `databricks bundle deploy -t dev --profile <your-profile> --var="greeting=Ciao"`. Expected: the log shows `Ciao!`.
+    Expected: the log shows `Ciao!`.
 11. Clean up. `destroy` asks for confirmation and permanently deletes the deployed jobs, pipelines and artifacts of that target:
     ```
     databricks bundle destroy -t dev --profile <your-profile>
