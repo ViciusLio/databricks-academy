@@ -1,6 +1,6 @@
 # Naming standard for the Academy schemas
 
-Status: **our own convention, not a Databricks rule.** Phase 1 (names in the big bundle) is implemented; phase 2 (labs write into layer schemas) is done in code for modules 04, 05, 06, 08 and 15 and planned for the rest. Nothing here was run by the author of this page: the first deploy was done by the owner (see `docs/LAB_TEST_LOG.md`).
+Status: **our own convention, not a Databricks rule.** Phase 1 (names in the big bundle) is implemented; phase 2 (labs write into layer schemas) is done in code for modules 04, 05, 06, 08, 15 and 99: phase 2 is complete in code. Nothing here was run by the author of this page: the first deploy was done by the owner (see `docs/LAB_TEST_LOG.md`).
 
 ## Why
 
@@ -40,7 +40,7 @@ Status per module (nothing here was run by the author; the owner tests on a work
 | 06 medallion | **done in code, untested** | volume `landing.shop_changes`; `bronze.orders`, `bronze.customers`; `silver.order`, `silver.order_event_checked`, `silver.order_rejected`, `silver.customer_history`; `gold_shared.customer`; `gold_sales.order_fact`, `gold_sales.daily_revenue`, `gold_sales.revenue_by_city` |
 | 08 transformations | **done in code, untested** | `bronze.pos_orders`, `silver.pos_order`, `gold_sales.pos_daily_revenue` (wheel job, comments and tags applied by its third task) |
 | 15 sharing | **done in code, untested** | `gold_sales.store_order`, shared as `gold_sales.store_order` through `ADD TABLE ... AS` (the recipient does not see the dev prefix; untested) |
-| 99 | planned (own PR) | still write in one schema with table prefixes |
+| 99 capstone | **done in code, untested** | volume `landing.capstone_feed`; `bronze.dda_orders`, `bronze.dda_customers`; `silver.dda_order`, `silver.dda_order_event_checked`, `silver.dda_order_rejected`, `silver.dda_customer_history`; `gold_shared.dda_customer`; `gold_sales.dda_order_fact`, `dda_daily_revenue`, `dda_revenue_by_city`, metric view `gold_sales.dda_revenue_metric` |
 
 How it works:
 

@@ -66,12 +66,13 @@ Note: Un bundle, nove passi; ogni passo del lab ha un checkpoint e una riga "blo
 ```yaml
 resources:
   schemas:
-    great_work: {catalog_name: ${var.catalog}, name: ${var.schema}}
+    landing: {catalog_name: ${var.catalog}, name: "${var.env_prefix}landing"}
+    # ... and bronze, silver, gold_sales, gold_shared the same way
   volumes:
-    landing:
+    capstone_feed:
       catalog_name: ${var.catalog}
-      schema_name: ${resources.schemas.great_work.name}
-      name: landing
+      schema_name: ${resources.schemas.landing.name}
+      name: capstone_feed
       volume_type: MANAGED
 ```
 
@@ -110,10 +111,10 @@ Bloccato? Modulo 05 (expectations), 06 (quarantena, AUTO CDC), 08 (test).
 Note: I file SQL stanno in src/transformations. Il batch 2 porta un aggiornamento, una cancellazione e un evento in ritardo.
 
 <!-- slide light | eyebrow: 05 - Passo 4 | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/jobs/ -->
-## Orchestrate: un job, tre task
+## Orchestrate: un job, quattro task
 
 <div class="flow" markdown="1">
-<span class="step">land_files</span><span class="arrow">→</span><span class="step gold">refresh_pipeline</span><span class="arrow">→</span><span class="step">publish_metrics</span>
+<span class="step">land_files</span><span class="arrow">→</span><span class="step gold">refresh_pipeline</span><span class="arrow">→</span><span class="step">apply_governance</span><span class="arrow">→</span><span class="step">publish_metrics</span>
 </div>
 
 ```yaml
@@ -123,7 +124,7 @@ Note: I file SQL stanno in src/transformations. Il batch 2 porta un aggiornament
     pipeline_id: ${resources.pipelines.great_work_pipeline.id}
 ```
 
-L'ultimo task fa fallire il job se una tabella gold è vuota, poi definisce la metric view. La schedule esiste ed è **in pausa**.
+`apply_governance` aggiunge commenti di colonna e tag. L'ultimo task fa fallire il job se una tabella gold è vuota, poi definisce la metric view. La schedule esiste ed è **in pausa**.
 
 <div class="callout tip" markdown="1">
 Bloccato? Modulo 07 (task, parametri, schedule).
@@ -137,7 +138,7 @@ Note: Il parametro `batch` sceglie quali file atterrano. Riattiva la schedule so
 <div class="terminal" markdown="1">
 SELECT `Order Date`, MEASURE(`Total Revenue`)
 
-FROM &lt;catalog&gt;.&lt;schema&gt;.revenue_metrics
+FROM &lt;catalog&gt;.&lt;gold_sales_schema&gt;.dda_revenue_metric
 
 GROUP BY ALL
 </div>
@@ -157,7 +158,7 @@ Note: Beatrice (Genie) risponde dalla luce, ma solo se le tabelle gold hanno nom
 | | `dev` | `prod` |
 |---|---|---|
 | Mode | `development` | `production` |
-| Schema | `great_work_dev` | `great_work_prod` |
+| Schemi | `dev_bronze`, `dev_silver`, `dev_gold_sales` ... | `bronze`, `silver`, `gold_sales` ... |
 | Nomi | prefisso `[dev <tu>]` | nessun prefisso |
 | Schedule | in pausa | definita, in pausa qui |
 | Identità | tu | `run_as` (si consiglia un service principal) |

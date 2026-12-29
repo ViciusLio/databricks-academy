@@ -85,3 +85,18 @@
   checked_on: 2026-12-22
   status: confirmed
   note: "Epigraph only. The page prints number 144 at 'mossa'; 145 is the closing line. Page partially proofread (SAL 75%)."
+- claim: "In pipeline code a parameter in an identifier position (catalog, schema or table name) is wrapped in IDENTIFIER(); the parameters page shows USE CATALOG IDENTIFIER(:source_catalog), USE SCHEMA IDENTIFIER(:source_schema) and unqualified table names after USE."
+  url: https://docs.databricks.com/aws/en/ldp/parameters
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Read live 2026-12-29 (page 'Last updated on Dec 23, 2026'). The page does NOT show IDENTIFIER(:p || '.name') in CREATE OR REFRESH STREAMING TABLE, AUTO CDC INTO or STREAM(...): the capstone SQL uses it as module 06 does, UNVERIFIED until a pipeline update runs. Fallback: USE SCHEMA IDENTIFIER(:x) at the top of each file."
+- claim: "ALTER TABLE accepts SET TAGS; ALTER STREAMING TABLE and ALTER MATERIALIZED VIEW accept SET TAGS and UNSET TAGS; COMMENT ON COLUMN works on tables, streaming tables, views and materialized views (used by src/apply_governance.py, same as module 06)."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-table
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "ALTER TABLE and COMMENT ON read live 2026-12-29; ALTER STREAMING TABLE / ALTER MATERIALIZED VIEW read for PR #11 the same day (see module 06 sources.yml). Running them from a serverless job is UNTESTED."
+- claim: "Naming of the capstone objects (dda_ prefix, volume capstone_feed, layer schemas shared with module 06, tags domain, owner, classification, pii) is OUR convention (docs/NAMING_STANDARD.md), not a docs rule."
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Until 2026-12-29 the capstone wrote bronze_/silver_/gold_ tables, a volume `landing` and the metric view revenue_metrics into one schema great_work_dev. The lab was NOT run after the change."
