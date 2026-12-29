@@ -64,6 +64,6 @@ All commands: replace `<your-catalog>`. Run from `modules/04-ingestion/lab`.
 ## Notes
 - `python scripts/validate_bundles.py` checks `databricks.yml` against the CLI JSON schema; the `resources/*.yml` file is merged by the CLI at
   validate time. The author's CLI is v1.14.0, older than the docs era; the keys used here were accepted by that schema.
-- The validator script crashed on the CLI schema's `\p{...}` regex classes with the author's Python (3.11 and 3.15); it was run with the `regex`
-  package patched in. See `sources.yml`.
+- `scripts/validate_bundles.py` translates the CLI schema's `\p{L}` and `\p{N}` regex classes (function `fix_regex`) and drops patterns that still
+  do not compile. An earlier crash on those classes was not reproduced. See `sources.yml`.
 - Landing files with plain Python file I/O on `/Volumes/...` is our choice; check the volumes page if your compute refuses it.

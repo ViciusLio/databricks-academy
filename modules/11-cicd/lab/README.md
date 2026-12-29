@@ -36,8 +36,8 @@ Nothing here uses real data. Local commands carry `--profile <your-profile>` (cr
 
 ### B. The identity (needs an account admin)
 5. In Databricks, create two service principals, one for dev and one for prod, and give each only the permissions it needs on its workspace.
-   Write down each **application ID** (the "client id") and each **numeric id**. Docs: https://docs.databricks.com/aws/en/dev-tools/auth/service-principals
-6. Find your repository's real token subject. Repositories created, renamed or transferred from 15 July 2026 use numeric owner and repo IDs.
+   Write down each **application ID** (the "client id") and each **numeric id**. Docs: https://docs.databricks.com/aws/en/admin/users-groups/manage-service-principals (account console: User management, Service principals tab, Add service principal). With the CLI: `databricks account service-principals create --display-name "<sp-name>" --profile <your-account-admin-profile>` ([reference](https://docs.databricks.com/aws/en/dev-tools/cli/reference/account-service-principals-commands))
+6. Find your repository's real token subject. Repositories created, renamed or transferred from 15 July 2026 use numeric owner and repo IDs (the Databricks page says "on or after" 15 July 2026, the GitHub page says "after": do not rely on the date, read the real `sub`; the GitHub page recommends the `github/actions-oidc-debugger` action to print the claims).
    Read both pages and write down the exact string for each environment:
    - https://docs.databricks.com/aws/en/dev-tools/auth/provider-github
    - https://docs.github.com/en/actions/reference/security/oidc
@@ -78,7 +78,7 @@ Nothing here uses real data. Local commands carry `--profile <your-profile>` (cr
     databricks bundle destroy -t prod --profile <your-profile> --var="catalog=<your-catalog>" --var="run_as_sp=<sp-application-id>"
     databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
     ```
-    Then drop the lab schemas (`cicd_dev`, `cicd_prod`) in SQL and delete the two service principals and the GitHub environments if you no longer need them.
+    Then drop the lab schemas in SQL (`DROP SCHEMA <catalog>.cicd_dev CASCADE;` and `DROP SCHEMA <catalog>.cicd_prod CASCADE;`: they hold the `orders` table, and `DROP SCHEMA` is `RESTRICT` by default, which refuses a non-empty schema) and delete the two service principals and the GitHub environments if you no longer need them.
 
 ## Notes
 - "Expected" outputs are written from the docs and the bundle config, not pasted from a real run.

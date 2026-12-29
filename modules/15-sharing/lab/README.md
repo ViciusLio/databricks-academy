@@ -30,7 +30,7 @@ secret or workspace id.
     Then `databricks bundle validate --profile <your-profile>` inside the new folder.
 11. Put the template in its own Git repository, root = the folder with `databricks_template_schema.json` (the docs require it at the root for a Git URL),
     and run `bundle init` with that URL. Add a short runbook to the generated README and open a pull request for review.
-12. Clean up: delete the share and the recipient (Catalog Explorer, or the SQL reference pages: the drop syntax is not on the pages we read), `databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`,
+12. Clean up: delete the share and the recipient (Catalog Explorer, or SQL as the owner: `DROP SHARE IF EXISTS orders_gold_share;` and `DROP RECIPIENT IF EXISTS partner_team;`, before the `DROP SCHEMA`; `DROP SHARE` and `DROP RECIPIENT` need the owner, and `IF EXISTS` avoids an error if they are already gone), `databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`,
     then `DROP SCHEMA <catalog>.sharing_lab_dev CASCADE;`.
 
 ## Notes

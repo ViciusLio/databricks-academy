@@ -59,8 +59,8 @@ The status is about the lab as built by `academy-bundle/`, **assuming the CLI an
 | 14 genie-aibi | Gold-table job, a metric view (`WITH METRICS`), a dashboard and a Genie space (added with `bundle generate`); a SQL warehouse | One 2X-Small warehouse; sign-up page lists dashboards with Genie as included ([sign-up page](https://docs.databricks.com/aws/en/getting-started/free-edition)) | `unknown` | Job part `likely`. The lab says metric views need a runtime the docs do not tie to `environment_version: "2"` (unverified). Genie resources need a newer CLI and the `direct` engine, per the lab README |
 | 15 sharing | A gold-table job; `CREATE SHARE` and recipient SQL run by hand | Page is silent on Delta Sharing; cannot become Marketplace provider; clean rooms unsupported (not used) | `unknown` | Job part `likely`. Whether `CREATE SHARE` and recipients work is not documented. Needs a second metastore (a colleague's identifier) for the recipient steps |
 | 99 capstone | Schema, volume, serverless pipeline (SQL, expectations, AUTO CDC), three-task job, metric view, paused schedule; step 8 queries system tables | "One active pipeline per pipeline type" ([compute](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations#compute-limitations)); metric view runtime unverified | `likely` | Bundle part. Needs the pipeline slot (`--tier capstone` picks pipeline 99; `--pipeline 99` is optional). Step 8 (system tables) is `unknown` as in module 12 |
-| 16 governance | not on `main` yet | not reviewed | `unknown` | Placeholder. Add it after it lands |
-| 17 agent-factory | not on `main` yet | Apps (up to 3, stop after 24 h), serving endpoints and Lakebase are limited ([compute](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations#compute-limitations)) | `unknown` | Placeholder. Inference: a module about agents is likely to touch those limits; check after it lands |
+| 16 governance-quality | On `main`: `modules/16-governance-quality/lab/resources/gov.yml` (a schema as bundle resource) | not reviewed | `unknown` | Not mapped in the big bundle yet; status stays `unknown` until it is tried |
+| 17 agent-factory | On `main`: `modules/17-agent-factory/lab/resources/agent_eval.yml` (a schema as bundle resource). The lab does not create Apps, Lakebase or serving endpoints | Apps (up to 3, stop after 24 h), serving endpoints and Lakebase are limited ([compute](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations#compute-limitations)) | `unknown` | Not mapped in the big bundle yet; status stays `unknown` until it is tried |
 
 ## What does not fit, and why (nothing is dropped silently)
 
@@ -73,7 +73,7 @@ The status is about the lab as built by `academy-bundle/`, **assuming the CLI an
 | Shares and recipients of 15 | The lab's own README: they are not bundle resources; run the SQL files by hand | `modules/15-sharing/lab/README.md` |
 | Per-lab `run_as`, `permissions`, dev `presets` | One shared setting per target in the big bundle | `BUILD_REPORT.md` |
 | Job `academy_chain` skips 05 and 07 | 05 needs a manual pipeline run; 07 fans out (for-each) | `BUILD_REPORT.md` |
-| Apps, Lakebase, model serving, AI Search | no lab among 00 to 15 and 99 uses them | n/a (modules 16 and 17 to be checked) |
+| Apps, Lakebase, model serving, AI Search | no lab among 00 to 15 and 99 uses them | n/a (modules 16 and 17: the labs on `main` do not create them either; still to be tried) |
 
 ## Riskiest unknowns for a first deploy
 

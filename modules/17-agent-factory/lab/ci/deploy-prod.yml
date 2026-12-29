@@ -8,6 +8,8 @@
 #   - Allow administrators to bypass: OFF (the default is ON, per the GitHub docs)
 #   - environment variable DATABRICKS_HOST, secret DATABRICKS_CLIENT_ID (application ID of the PROD service principal)
 #   - Databricks federation policy whose subject is the environment subject, see module 11 (the numeric-ID format on newer repositories)
+# Create the environments (agent-dev, agent-prod) and their rules BEFORE the first run: a workflow that names an environment that does not exist creates it
+# with no protection rules or secrets (GitHub docs, manage-environments).
 # The builder agent gets NONE of these: not the environment, not admin rights, not a token able to approve.
 # Docs: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
 #       https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments

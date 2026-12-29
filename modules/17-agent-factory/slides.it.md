@@ -224,7 +224,7 @@ Revisori obbligatori (fino a 6, ne basta uno), "Prevent self-review", limite sui
 </div>
 </div>
 
-Note: Di default gli amministratori possono aggirare le regole di protezione dell'ambiente: spegnilo. Gli ambienti con revisori obbligatori su repository privati richiedono un piano a pagamento; controlla la pagina. Il revisore approva dalla pagina della run con "Review deployments".
+Note: Di default gli amministratori possono aggirare le regole di protezione dell'ambiente: spegnilo. Con GitHub Free gli ambienti funzionano solo su repository pubblici; per quelli privati servono Pro, Team o Enterprise, e con Free, Pro e Team i revisori obbligatori e il timer di attesa valgono solo per i repository pubblici (docs GitHub): la pagina non nomina il piano che li abilita sui privati, controllala. Un workflow che cita un ambiente inesistente lo crea senza regole di protezione: crea prima gli ambienti. Il revisore approva dalla pagina della run con "Review deployments".
 
 <!-- slide light | eyebrow: 11 - File di policy | src: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
 ## Due file piccoli che fanno il lavoro pesante

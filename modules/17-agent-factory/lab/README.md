@@ -75,7 +75,8 @@ Synthetic data only. No host, client id, secret or token goes into any file here
     (replace `<org>/...` with your teams), and the lab files to the repository root.
 11. In GitHub settings: create the environments `agent-dev` and `agent-prod`; on `agent-prod` add required reviewers, turn on "Prevent self-review", restrict deployment branches
     to `main`, and turn off administrator bypass. Protect `main`: require a pull request, "Require review from Code Owners", and the `pr-validate` checks.
-    Plan note: required reviewers on environments in private repositories need a paid plan (check the page).
+    Plan note: per the GitHub page (manage-environments), GitHub Free can configure environments only for public repositories; private ones need GitHub Pro, Team or Enterprise; and on Free, Pro and Team "other deployment protection rules, such as a wait timer or required reviewers, are only available for public repositories". So required reviewers on a private repository are not available on those three plans; the page does not name the plan that enables them there, check it.
+    A workflow that names an environment that does not exist creates it with no protection rules or secrets: create `agent-dev` and `agent-prod` and set the rules BEFORE the first run.
 12. Create the federation policies per module 11, one for the dev service principal and one for the prod service principal, subject = environment subject. The builder agent gets
     neither a service principal nor access to the environments.
 13. Open a PR as the "builder agent" (a branch `agent/<topic>`), watch `pr-validate` run, then merge as a human and watch `deploy-prod` wait for approval.

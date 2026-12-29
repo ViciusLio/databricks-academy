@@ -12,10 +12,10 @@ Counts: 62 claims checked, 53 confirmed, 7 corrected/softened, 0 removed, 2 UNVE
 5. Theory EN/IT, best practices: secure storage sentence gets "by default ... since CLI 1.0.0".
 6. Theory EN/IT, unverified list: "Unity Catalog is not named" -> not named on the Free Edition pages; limits page says one metastore per account.
 7. Theory EN/IT, best practices: "Keep names, hosts and catalogs as variables or CLI flags" (attributed to variables page) -> "names and catalogs as bundle variables, per target or with --var" (what the page shows).
-Also: slide 12 src gained deployment-modes (mode: dev/prod is explained there, not on settings). Theory step 4 (EN/IT) notes `--profile` on `auth login` is shown only in the device-code example.
+Also: slide 12 src gained deployment-modes (mode: dev/prod is explained there, not on settings). Theory step 4 (EN/IT): `--profile` on `auth login` is documented on the auth-commands page (re-read 2026-12-29).
 
 ## UNVERIFIED
-- Plain `databricks auth login --host ... --profile ...`: docs show plain login without --profile, and --profile only with --use-device-code (CLI 1.29.0+). Kept (owner rule: always --profile), caveat in theory, not in slide 08.
+- `databricks auth login --host ... --profile ...`: the auth-commands page (re-read 2026-12-29) says the command takes a host and a profile name (`--profile`) and shows `auth login --profile my-profile --configure-cluster`. Closed; kept (owner rule: always --profile).
 - CLI and bundles on Free Edition: docs silent (taught as "test it").
 - Lab: environment_version "2" appears only in a doc example; that group `users` exists and that a task without compute runs serverless were not found on a page.
 - Not re-checked: the `default-minimal` "no sample code" wording (tool paraphrase), "releases are frequent" (GitHub API shows v1.30.0, v1.31.0, v1.32.0 on weekly dates: consistent).

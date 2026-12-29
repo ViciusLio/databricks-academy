@@ -226,9 +226,9 @@ It asks you to confirm; `--auto-approve` skips the question (do not use it while
 
 Mind the data:
 
-- **Schemas and volumes defined as bundle resources** (modules 02, 06, 10 and 99) are deleted with the bundle. The docs pages we read do not say what happens to the tables inside. `DROP SCHEMA` refuses a non-empty schema by default (`RESTRICT`)
+- **Schemas and volumes defined as bundle resources** (modules 02, 06, 10, 16, 17 and 99) are bundle resources: the `bundle destroy` page lists jobs, pipelines and artifacts and does not name schemas or volumes, so `destroy` probably deletes them, but this has to be verified by running it. The docs pages we read do not say what happens to the tables inside. `DROP SCHEMA` refuses a non-empty schema by default (`RESTRICT`)
   ([DROP SCHEMA](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-drop-schema)); whether the destroy fails or cascades is **unknown**. Look at what is inside before you destroy.
-- **Schemas created by the job scripts** (every other module) are **not** bundle resources, so `destroy` leaves them and their tables. Remove them yourself in the SQL editor when you are done, for example
+- **Schemas created by the job scripts** (every other module, i.e. all except 02, 06, 10, 16, 17 and 99) are **not** bundle resources, so `destroy` leaves them and their tables. Remove them yourself in the SQL editor when you are done, for example
   `DROP SCHEMA IF EXISTS <your-catalog>.academy_dev_m03 CASCADE;` (per the page above, CASCADE soft-deletes the schema and its child objects; data of managed tables and volumes stays for a recovery period, 7 days by default). Check the schema name twice. Then check again.
 - The `.databricks/` folder next to `databricks.yml` is local state; it sits under the git-ignored `build/` folder.
 - Deployed files live in the workspace under the bundle's root path (default `~/.bundle/<bundle name>/<target>`, per the deploy docs). The destroy page speaks of jobs, pipelines and artifacts; look at that folder afterwards and delete what is left.

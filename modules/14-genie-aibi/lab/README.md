@@ -11,9 +11,9 @@ secret or workspace id of a real workspace into a file you commit.
   (re-read on the page on 2026-12-22; re-check before you rely on the numbers). Both need the `direct` deployment engine: add `engine: direct` under `bundle:` in `databricks.yml` before you deploy a Genie resource (the resources page examples do the same).
   Check yours with `databricks -v`. Install: https://docs.databricks.com/aws/en/dev-tools/cli/install
 - A workspace with Unity Catalog, serverless jobs and a **pro or serverless SQL warehouse** (Genie Agents require one).
-- UNVERIFIED: the create page says metric view creation needs Databricks Runtime 16.4+ (its example needs 17.3+). The docs we read do not say which runtime the serverless job environment (`environment_version: "2"`) provides. If the `CREATE VIEW ... WITH METRICS` statement in `build_gold.py` fails, run it in the SQL editor on a warehouse instead and read the error.
+- UNVERIFIED: the create page says metric view creation needs Databricks Runtime 16.4+ (its example needs 17.3+). The docs we read do not say which runtime the serverless job environment (`environment_version: "2"`) provides: the [environment versions page](https://docs.databricks.com/aws/en/release-notes/serverless/environment-version/) lists for version 2 Databricks Connect 15.4.5 and Python 3.11.10, and names no Databricks Runtime. If the `CREATE VIEW ... WITH METRICS` statement in `build_gold.py` fails, run it in the SQL editor on a warehouse instead and read the error.
 - Free Edition: the sign-up page mentions dashboards with Genie and Genie Code, but says nothing about CLI and bundles there (UNVERIFIED). Test first.
-- Genie usage is free until 31 January 2027 for users (service principals excluded), per the docs on 2026-12-22. Check the Genie page for today's rule.
+- Genie usage is free until 31 January 2027 for users (service principals excluded), per the docs on 2026-12-29. Check the Genie page for today's rule.
 
 ## Steps
 
@@ -29,8 +29,8 @@ secret or workspace id of a real workspace into a file you commit.
    ```
    Expected: 4 rows (Napoli, Torino, Bologna, Palermo) whose order counts add up to 2000.
 6. In Catalog Explorer open `gold_orders`: the table and column comments are visible. They are what Genie reads first.
-7. Create a **Genie Agent** in the UI (Genie, new agent): pick your SQL warehouse, add `gold_orders`, `gold_stores` and `revenue_metrics`
-   (the docs allow up to 50 tables, views or metric views, and recommend five or fewer). Ask: "Which city had the highest revenue?"
+7. Create a **Genie Agent** in the UI (sidebar **Genie Agents**, **New** in the upper-right corner, select the data sources, **Create**): pick your SQL warehouse, add `gold_orders`, `gold_stores` and `revenue_metrics`
+   (the docs allow up to 50 tables, views or metric views; the best-practices page advises five or fewer tables). Ask: "Which city had the highest revenue?"
    Expected: an answer with the SQL it ran. Compare it with step 5. Add two or more benchmark questions and run them.
 8. Create a small **dashboard** in the UI (one dataset on `revenue_metrics` or `gold_orders`, one chart), and publish it.
 9. Pull both into the bundle. Find the ids in the URLs of the two objects, then:
