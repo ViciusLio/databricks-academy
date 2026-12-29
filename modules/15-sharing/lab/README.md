@@ -11,19 +11,19 @@ secret or workspace id.
 - Optional: `academy.config.yml` and `python scripts/academy_config.py --apply` (repo root) so you do not type `--var` for catalog and prefix.
 - Privileges: `CREATE SHARE` and `CREATE RECIPIENT` (or metastore admin) for steps 6 to 8, per the create-share and create-recipient pages.
 - A recipient: a **sharing identifier** from a colleague (they run `SELECT CURRENT_METASTORE();` in their workspace). Without one, stop after step 6
-  and read the docs for the recipient side. Whether you can share to your own metastore is not stated on the pages we read: UNVERIFIED.
+  and read the docs for the recipient side. Tested: `CREATE RECIPIENT` with the sharing identifier of your OWN metastore works and `GRANT SELECT ON SHARE` too (log row 35), but you will not see anything on the recipient side: `SHOW PROVIDERS` stays empty, so step 8 needs a second metastore.
 - Free Edition: the Free Edition limitations page does not mention sharing at all (silent), and says Free accounts cannot become Marketplace providers.
-  Whether `CREATE SHARE` works there is UNVERIFIED: test it, do not promise it.
+  Tested 2026-12-29 on a personal Free Edition workspace: `CREATE SHARE`, `ALTER SHARE ... ADD TABLE`, `CREATE RECIPIENT` and `GRANT` all worked (log row 35). `ADD TABLE` needed `USE CATALOG` and `USE SCHEMA` granted to you first (step 6).
 
 ## Steps
 1. `cd modules/15-sharing/lab`. Read `databricks.yml`, `resources/gold_job.yml`, `src/build_gold.py`. Note the table and column `COMMENT`s, and the schema: the table to share is `gold_sales.store_order` (the [naming standard](../../../docs/NAMING_STANDARD.md): layer schema `gold_sales`, `dev_` in front in dev, no user name).
 2. Validate: `databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: `Validation OK!`.
 3. Deploy: `databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test).
 4. Run: `databricks bundle run build_gold -t dev --profile <your-profile> --var="catalog=<your-catalog>"`. Expected log line:
-   `Built store_order (500 rows) in <your-catalog>.dev_gold_sales`. (Written from the code, not from a run.)
+   `Built store_order (500 rows) in <your-catalog>.dev_gold_sales`. (Seen in a real run, log row 35.)
 5. Open `sql/01_document.sql`, replace `<catalog>` and `<schema>` (`dev_gold_sales`), run it in the SQL editor. Then open the table in Catalog Explorer:
    the comment and the four proposed tags (`domain`, `owner`, `classification`, `pii`) are visible. The certified tag may fail without `ASSIGN` on the governed tag: read the error, it is the docs' rule in action.
-6. Open `sql/02_share.sql`, replace the placeholders, run the first two statements (`CREATE SHARE`, `ALTER SHARE ... ADD TABLE ... AS gold_sales.store_order`). The `AS` clause gives the table a fixed name in the share, so the recipient does not see your `dev_` prefix. Check the share in Catalog Explorer.
+6. Open `sql/02_share.sql`, replace the placeholders, run the first two statements (`CREATE SHARE`, `ALTER SHARE ... ADD TABLE ... AS gold_sales.store_order`). The `AS` clause gives the table a fixed name in the share, so the recipient does not see your `dev_` prefix. Check the share in Catalog Explorer. If `ADD TABLE` fails with `PERMISSION_DENIED ... grant yourself USE_CATALOG / USE_SCHEMA` (it did on Free Edition), run `GRANT USE_CATALOG ON CATALOG <your-catalog> TO `<you>`;` and `GRANT USE_SCHEMA ON SCHEMA <your-catalog>.dev_gold_sales TO `<you>`;` and retry. Take those two grants away again at the end (`REVOKE`).
 7. With a colleague's sharing identifier, run `CREATE RECIPIENT` and `GRANT SELECT ON SHARE`.
 8. On the recipient's side, they run `sql/03_recipient_side.sql` (they replace `<provider-name>`). Expected: four rows (one per city) whose counts add up to 500. **UNVERIFIED:** that the recipient sees the table as `partner_orders.gold_sales.store_order` is read from the `AS` clause description (the name can be qualified with a schema name), not tested.
 9. Try `REVOKE`, ask the recipient to query again, and read what the docs say about already issued cloud tokens (up to one hour).

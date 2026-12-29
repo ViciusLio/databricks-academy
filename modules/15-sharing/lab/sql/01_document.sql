@@ -1,5 +1,6 @@
 -- Step: document the data product. Replace <catalog> and <schema> (`dev_gold_sales` in dev, `gold_sales` in prod). Run in the SQL editor.
--- Syntax: comments and tags pages (see sources.yml). Not executed by the author.
+-- Syntax: comments and tags pages (see sources.yml). Run on a personal Free Edition workspace on 2026-12-29: every statement succeeded,
+-- including the certified tag (docs/LAB_TEST_LOG.md, row 35).
 
 -- Add or change a column comment (ALTER TABLE ... ALTER COLUMN ... COMMENT).
 ALTER TABLE <catalog>.<schema>.store_order ALTER COLUMN city COMMENT 'City of the store that sold the order (synthetic).';
