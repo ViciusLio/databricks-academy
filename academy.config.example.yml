@@ -1,0 +1,33 @@
+# Academy configuration: copy this file to `academy.config.yml` (it is ignored by git) and edit it once.
+# Then run:  python scripts/academy_config.py --apply
+# Every value below is the recommended one. Delete a line you do not need, or change it. Placeholders look like <this>.
+# Never put a host, a token or a password in this file: it only holds names.
+
+workspace:
+  # The name of YOUR Databricks CLI profile (module 00). Used to print the right commands; not written into any bundle.
+  profile: <your-profile>
+  # The catalog the Academy writes into. On Free Edition the writable catalog we saw was `workspace`; check Catalog in your workspace.
+  catalog: workspace
+  # Put in front of every schema name in the dev target (dev_bronze). Empty in prod. It never contains your user name.
+  env_prefix: dev_
+
+schemas:
+  # One schema per data layer, not per module (docs/NAMING_STANDARD.md). Rename a layer here if you want other names.
+  landing: landing          # raw files in volumes
+  bronze: bronze            # raw data, one table per source entity
+  silver: silver            # cleaned entities with business names
+  gold:                     # shared data products, one schema per domain
+    - gold_shared
+    - gold_sales
+
+governance:
+  # Tags the Academy puts on silver and gold tables. Delete one to skip it.
+  tags: [domain, owner, classification, pii]
+  # Written in the `owner` tag. Use your name or your team.
+  owner: <your-name>
+  # The group that may read the gold schemas. `account users` exists on Free Edition; other groups are untested.
+  readers_group: account users
+
+# Which modules to set up. Remove the ones you do not want yet.
+# 05, 06 and 99 each use a pipeline: Free Edition allows one active pipeline per type, so start with one of them.
+modules: ["00", "01", "02", "03", "04", "05", "08", "09", "10", "15"]
