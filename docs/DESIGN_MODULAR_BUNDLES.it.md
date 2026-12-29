@@ -53,7 +53,7 @@ La pagina delle variabili documenta due modi che non richiedono `--var` a ogni c
 
 ## Da provare prima di scrivere codice
 
-- Provato il 2026-12-29 (`bundle validate`, senza deploy): un `variable-overrides.json` nella cartella di un modulo prevale sui `variables` del target e sul default (catalogo e `env_prefix` risolti coi valori del file, schemi `zz_bronze` e `zz_landing`). Resta da provare che `deploy` e poi `run` lo leggano allo stesso modo.
-- Il profilo da file (vedi sopra).
+- Provato il 2026-12-29 (`bundle validate`, senza deploy): un `variable-overrides.json` nella cartella di un modulo prevale sui `variables` del target e sul default (catalogo e `env_prefix` risolti coi valori del file, schemi `zz_bronze` e `zz_landing`). Provato lo stesso giorno con `deploy` e `run` veri (riga 33 del log): lo leggono entrambi.
+- Profilo: provato con la variabile d'ambiente `DATABRICKS_CONFIG_PROFILE` (citata nella [pagina di autenticazione unificata](https://docs.databricks.com/aws/en/dev-tools/auth/unified-auth), letta il 2026-12-29): deploy e run funzionano senza `--profile` (riga 33 del log). Senza alcun profilo la CLI ripiega sul profilo predefinito della macchina (riga 34): non lanciare mai comandi senza profilo. Il profilo non va in un file della repo.
 - Due moduli distribuiti in sequenza sulla stessa base, poi distrutti nell'ordine sbagliato (prima la base): cosa resta?
 - Un modulo con pipeline (06) con gli schemi che arrivano dalla base.
