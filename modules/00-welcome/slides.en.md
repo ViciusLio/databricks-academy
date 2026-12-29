@@ -3,7 +3,7 @@
 
 Sign up, install the CLI, log in with OAuth, deploy a hello job. About 45 minutes.
 
-Note: Who it is for: data engineers going from zero to deploying real pipelines with bundles. Today is setup day.
+Note: Who it is for: data and AI engineers going from zero to deploying real pipelines, and data and AI products, with bundles. Today is setup day.
 
 <!-- slide dark | eyebrow: Prologue - Canto 1 | src: https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_I -->
 <p class="canto-verse">Nel mezzo del cammin di nostra vita<br>mi ritrovai per una selva oscura,<br>ché la diritta via era smarrita.</p>

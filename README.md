@@ -1,6 +1,6 @@
 # Databricks Academy
 
-From Zero to Hero for Data Engineers, with development through **Declarative Automation Bundles (DABs)**.
+From Zero to Hero for Data and AI Engineers, with development through **Declarative Automation Bundles (DABs)**.
 Modular: each module is a puzzle piece with slides, a theory recap and a hands-on lab. English default, Italian available.
 
 - Course map: [docs/CURRICULUM.md](docs/CURRICULUM.md)

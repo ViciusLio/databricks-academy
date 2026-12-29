@@ -3,7 +3,7 @@
 
 Registrati, installa la CLI, fai login con OAuth, fai il deploy di un hello job. Circa 45 minuti.
 
-Note: A chi serve: data engineer che vogliono arrivare da zero al deploy di pipeline vere con i bundle. Oggi è il giorno del setup.
+Note: A chi serve: data e AI engineer che vogliono arrivare da zero al deploy di pipeline vere, e di prodotti dati e AI, con i bundle. Oggi è il giorno del setup.
 
 <!-- slide dark | eyebrow: Prologo - Canto 1 | src: https://it.wikisource.org/wiki/Divina_Commedia/Inferno/Canto_I -->
 <p class="canto-verse">Nel mezzo del cammin di nostra vita<br>mi ritrovai per una selva oscura,<br>ché la diritta via era smarrita.</p>

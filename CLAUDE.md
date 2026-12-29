@@ -1,6 +1,6 @@
 # Databricks Academy: project rules
 
-Goal: a modular "From Zero to Hero" Academy for Data Engineers on Databricks, developed with Declarative Automation Bundles (DABs,
+Goal: a modular "From Zero to Hero" Academy for Data and AI Engineers on Databricks, developed with Declarative Automation Bundles (DABs,
 formerly Databricks Asset Bundles). Bilingual: English default, Italian alongside. Published as HTML decks on GitHub Pages.
 
 ## ABSOLUTE ISOLATION RULE (applies to every agent, session and subagent)
