@@ -9,13 +9,13 @@ from pyspark.sql import SparkSession
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--catalog", required=True)
-    p.add_argument("--schema", required=True)
+    p.add_argument("--landing-schema", required=True, help="schema of the landing volume (created by the bundle)")
+    p.add_argument("--volume", required=True, help="landing volume name (created by the bundle)")
     a = p.parse_args()
 
     spark = SparkSession.builder.getOrCreate()
-    spark.sql(f"CREATE SCHEMA IF NOT EXISTS `{a.catalog}`.`{a.schema}`")
-    spark.sql(f"CREATE VOLUME IF NOT EXISTS `{a.catalog}`.`{a.schema}`.landing")
-    base = f"/Volumes/{a.catalog}/{a.schema}/landing"
+    # The schema and the volume are declared as bundle resources (resources/data.yml): nothing to create here.
+    base = f"/Volumes/{a.catalog}/{a.landing_schema}/{a.volume}"
 
     rnd = random.Random(7)
     orders = [

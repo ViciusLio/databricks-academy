@@ -29,9 +29,8 @@ Every CLI command below carries `--profile <your-profile>`: replace the placehol
 
 ## 2. Find the catalog you will write to
 
-The bundle needs **one existing catalog** where you may create schemas (`USE CATALOG` and `CREATE SCHEMA`). The big bundle defaults to `workspace` (the catalog we could write to in our first Free Edition test; the Free Edition pages we read do not name your catalogs, so check Catalog in your workspace). The single labs still default to `main`.
-Open Catalog in the workspace, find a catalog you can use, and note its name: you pass it as `catalog` in step 7. Schemas are created by the bundle and the jobs, one per module:
-`<env_prefix>sandbox_mNN`, for example `dev_sandbox_m03` (the `dev` target) or `sandbox_m03` (the `prod` target). The names follow [the naming standard](NAMING_STANDARD.md).
+The bundle needs **one existing catalog** where you may create schemas (`USE CATALOG` and `CREATE SCHEMA`). The big bundle defaults to `workspace` (the catalog we could write to in our first Free Edition test; the Free Edition pages we read do not name your catalogs, so check Catalog in your workspace). The single labs of modules 04, 05 and 06 default to `workspace` too; the other single labs still default to `main`.
+Open Catalog in the workspace, find a catalog you can use, and note its name: you pass it as `catalog` in step 7. Schemas are created by the bundle and the jobs. Modules 04, 05 and 06 write to layer schemas, declared once and shared: `<env_prefix>landing`, `<env_prefix>bronze`, `<env_prefix>silver`, `<env_prefix>gold_sales`, `<env_prefix>gold_shared` (for example `dev_bronze` in the `dev` target, `bronze` in `prod`). The other modules still write to one schema each, `<env_prefix>sandbox_mNN`, for example `dev_sandbox_m03`. The names follow [the naming standard](NAMING_STANDARD.md).
 
 ## 3. Install the CLI and Python bits
 
@@ -135,7 +134,7 @@ an environment variable named `BUNDLE_VAR_<name>`, or the `variables` of a targe
 | Variable | Default | Meaning |
 |---|---|---|
 | `catalog` | `workspace` | the one catalog for every module |
-| `env_prefix` | `dev_` (dev) / empty (prod) | module NN writes to `<env_prefix>sandbox_mNN`; no user name in it |
+| `env_prefix` | `dev_` (dev) / empty (prod) | prefix of every schema: layer schemas (`dev_bronze`) and `<env_prefix>sandbox_mNN` for modules not moved yet; no user name in it |
 | `m03_row_count`, `m08_row_count`, `m09_row_count`, `m10_rows` | `"1000"` (prod `"5000"`) | synthetic row counts |
 | `m02_reader_group` | `account users` | group that gets read grants in module 02; may not exist on Free Edition (unknown), change it if deploy complains |
 | `m07_alert_email` | `data-team@example.com` | goes nowhere; put your own address |
@@ -180,13 +179,14 @@ databricks bundle run m00_hello_job -t dev --profile <your-profile> --var="catal
 ```
 Expected: a run URL, then success. Job keys follow the pattern `mNN_<lab job key>`. In a single lab the keys stay without the prefix (`hello_job`, `explore_trips`, `delta_lifecycle`, `land_and_ingest`, `build_gold`). Suggested order (each waits for the previous one; this is the Free Edition way: one thing at a time):
 
-| Order | Run | What it makes (schema `<env_prefix>sandbox_mNN`) |
+| Order | Run | What it makes (schema `<env_prefix>sandbox_mNN`, or the layer schemas for 04, 05, 06) |
 |---|---|---|
 | 1 | `m00_hello_job` | prints a greeting (the same job you already ran in the smoke test, now from the big bundle) |
 | 2 | `m01_explore_trips` | a summary of the `samples.nyctaxi.trips` sample table |
 | 3 | `m03_delta_lifecycle` | a Delta table through create, merge, evolve, inspect |
-| 4 | `m04_land_and_ingest` | JSON files in a volume, then bronze via Auto Loader |
-| 5 | `m05_generate_landing`, then `bundle run m05_orders_pipeline` | landing files, then the pipeline update (only if the pipeline slot is 05) |
+| 4 | `m04_land_and_ingest` | JSON files in the volume `landing.partner_orders`, then `bronze.partner_orders` via Auto Loader |
+| 5 | `m05_generate_landing`, then `bundle run m05_orders_pipeline`, then `m05_apply_governance` | landing files in `landing.web_feed`, then the pipeline update (bronze, silver, `gold_sales`; only if the pipeline slot is 05), then column comments and tags |
+| 5b | `m06_medallion_run` (job parameter `batch`: 1, then 2) | landing, bronze, silver, `gold_sales`, `gold_shared`, comments and tags (only if the pipeline slot is 06, see `--pipeline 06`) |
 | 6 | `m07_daily_orders` | ingest, branch, for-each over regions (concurrency 2), publish |
 | 7 | `m08_orders_tx` | wheel job: transform, then check |
 | 8 | `m09_generate_data` | synthetic orders table |
@@ -205,7 +205,7 @@ It is untested too. It skips 05 (manual pipeline step) and 07 (fan-out). Pass jo
 
 - The `bundle run` output ends with the run status and a URL. Open it to see each task and its log.
 - `databricks bundle summary` (step 9) gives deep links to every resource.
-- Tables and volumes: Catalog in the workspace, `<your-catalog>`, schema `dev_sandbox_mNN`.
+- Tables and volumes: Catalog in the workspace, `<your-catalog>`, schema `dev_bronze`, `dev_silver`, `dev_gold_sales` and so on (modules 04, 05, 06) or `dev_sandbox_mNN` (the others).
 - Each module's own README (`modules/<NN>-.../lab/README.md`) says what to look at and what the expected output is.
 - A task that fails is data, not a verdict on you. Copy the error text to the log. Wrong guesses cost quota; right questions are free.
 
@@ -226,9 +226,9 @@ It asks you to confirm; `--auto-approve` skips the question (do not use it while
 
 Mind the data:
 
-- **Schemas and volumes defined as bundle resources** (modules 02, 06, 10, 16, 17 and 99) are bundle resources: the `bundle destroy` page lists jobs, pipelines and artifacts and does not name schemas or volumes, so `destroy` probably deletes them, but this has to be verified by running it. The docs pages we read do not say what happens to the tables inside. `DROP SCHEMA` refuses a non-empty schema by default (`RESTRICT`)
+- **Schemas and volumes defined as bundle resources** (modules 02, 04, 05, 06, 10, 16, 17 and 99; the layer schemas `landing`, `bronze`, `silver`, `gold_*` are declared once and shared by every module that uses them) are bundle resources: the `bundle destroy` page lists jobs, pipelines and artifacts and does not name schemas or volumes, so `destroy` probably deletes them, but this has to be verified by running it. The docs pages we read do not say what happens to the tables inside. `DROP SCHEMA` refuses a non-empty schema by default (`RESTRICT`)
   ([DROP SCHEMA](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-drop-schema)); whether the destroy fails or cascades is **unknown**. Look at what is inside before you destroy.
-- **Schemas created by the job scripts** (every other module, i.e. all except 02, 06, 10, 16, 17 and 99) are **not** bundle resources, so `destroy` leaves them and their tables. Remove them yourself in the SQL editor when you are done, for example
+- **Schemas created by the job scripts** (every other module, i.e. all except 02, 04, 05, 06, 10, 16, 17 and 99) are **not** bundle resources, so `destroy` leaves them and their tables. Remove them yourself in the SQL editor when you are done, for example
   `DROP SCHEMA IF EXISTS <your-catalog>.dev_sandbox_m03 CASCADE;` (per the page above, CASCADE soft-deletes the schema and its child objects; data of managed tables and volumes stays for a recovery period, 7 days by default). Check the schema name twice. Then check again.
 - The `.databricks/` folder next to `databricks.yml` is local state; it sits under the git-ignored `build/` folder.
 - Deployed files live in the workspace under the bundle's root path (default `~/.bundle/<bundle name>/<target>`, per the deploy docs). The destroy page speaks of jobs, pipelines and artifacts; look at that folder afterwards and delete what is left.

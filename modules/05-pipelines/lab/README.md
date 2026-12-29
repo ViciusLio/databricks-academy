@@ -8,16 +8,18 @@ you created yourself (module 00). Never put a host, token or secret in this fold
 ## Prerequisites
 - Databricks CLI installed, a recent release (`databricks -v`). Docs: https://docs.databricks.com/aws/en/dev-tools/cli/install
 - A logged-in profile: `databricks auth login --host <workspace-url> --profile <your-profile>`
-- A workspace with Unity Catalog and serverless compute, and a catalog where you can create a schema and a volume (default `main`; to change it, pass `--var="catalog=<your-catalog>"` on every command).
+- A workspace with Unity Catalog and serverless compute, and a catalog where you can create a schema and a volume (default `workspace`, the catalog we could write to on Free Edition; to change it, pass `--var="catalog=<your-catalog>"` on every command).
 - Free Edition: serverless pipelines fit the documented limit "One active pipeline per pipeline type". Whether the CLI and bundles work on
   Free Edition is **not documented** (UNVERIFIED): try it, and if it fails paste `src/pipeline/*` into the pipeline editor instead.
 
 ## Files
-- `databricks.yml`: variables `catalog`, `schema`; targets `dev` (mode development) and `prod` (mode production).
-- `resources/landing_job.yml`: job that creates the schema and volume `landing`, and writes JSON files.
-- `resources/orders_pipeline.yml`: the pipeline. Serverless, Python and SQL source files, `configuration.landing_path`.
-- `src/pipeline/orders.py`: bronze streaming tables, silver table with 3 expectations.
-- `src/pipeline/customers.sql`: AUTO CDC flow (SCD type 1) and a materialized view.
+- `databricks.yml`: variables `catalog` (default `workspace`) and `env_prefix` (`dev_` in dev, empty in prod); targets `dev` (mode development) and `prod` (mode production). Names follow [the naming standard](../../../docs/NAMING_STANDARD.md): the lab writes to the layer schemas `<env_prefix>landing`, `<env_prefix>bronze`, `<env_prefix>silver` and `<env_prefix>gold_sales`, so dev uses `dev_bronze` and so on (no user name: `experimental.skip_name_prefix_for_schema`).
+- `resources/data.yml`: the four schemas and the volume `landing.web_feed`, as bundle resources.
+- `resources/landing_job.yml`: job `generate_landing` (writes JSON files) and job `apply_governance` (column comments and tags, run after the pipeline).
+- `resources/orders_pipeline.yml`: the pipeline. Serverless, Python and SQL source files; `configuration` for Python and `parameters` for SQL carry the schema names.
+- `src/pipeline/orders.py`: bronze streaming tables (`bronze.web_orders`, `bronze.web_customer_events`), silver table `silver.web_order` with 3 expectations.
+- `src/pipeline/customers.sql`: AUTO CDC flow (SCD type 1) into `silver.web_customer` and a materialized view `gold_sales.web_revenue_by_city`. Names are written with `IDENTIFIER(:schema || '.table')`.
+- `src/apply_governance.py`: column comments and tags (proposed names `domain`, `owner`, `classification`, `pii`) on the silver and gold tables.
 
 ## Steps
 1. `cd modules/05-pipelines/lab`
@@ -27,20 +29,22 @@ you created yourself (module 00). Never put a host, token or secret in this fold
 3. Deploy to dev: `databricks bundle deploy --profile <your-profile>`
    Expected: files uploaded, job and pipeline created. In dev mode names get the prefix `[dev <your user>]`, and the pipeline is deployed with `development: true`.
 4. Generate the landing files: `databricks bundle run generate_landing --profile <your-profile>`
-   Expected: the run ends with success and prints `Wrote synthetic files under /Volumes/<catalog>/pipelines05_dev/landing`.
+   Expected: the run ends with success and prints `Wrote synthetic files under /Volumes/<catalog>/dev_landing/web_feed`.
 5. Run the pipeline: `databricks bundle run orders_pipeline --profile <your-profile>`
-   Expected: update completes. Tables in `<catalog>.pipelines05_dev`: `orders_bronze` (202 rows), `orders_silver` (200 rows),
-   `customers_bronze` (25 rows), `customers_current` (18 rows: 20 inserts, 2 deleted), `revenue_by_city`.
+   Expected: update completes. Tables: `<catalog>.dev_bronze.web_orders` (202 rows), `<catalog>.dev_bronze.web_customer_events` (25 rows), `<catalog>.dev_silver.web_order` (200 rows),
+   `<catalog>.dev_silver.web_customer` (18 rows: 20 inserts, 2 deleted), `<catalog>.dev_gold_sales.web_revenue_by_city`.
+   **First thing to check:** the pipeline SQL writes names with `IDENTIFIER(:silver_schema || '.web_customer')`. The docs show `IDENTIFIER` in `USE`, `CREATE TABLE` and `SELECT`, not in `CREATE OR REFRESH STREAMING TABLE`, `AUTO CDC INTO` or `STREAM(...)`. If the update rejects it, write down the exact error (fallback: `USE SCHEMA IDENTIFIER(:silver_schema);` at the top of each file, shown on the [parameters page](https://docs.databricks.com/aws/en/ldp/parameters)).
 6. Look at quality: open the pipeline (`databricks bundle open orders_pipeline --profile <your-profile>`), Tables tab, **View data quality**
-   on `orders_silver`: the two bad rows (null `order_id`, negative `amount`) show as dropped.
-7. Look at CDC: `SELECT * FROM <catalog>.pipelines05_dev.customers_current ORDER BY customer_id;` Customers 11 and 12 are gone, customers 2, 5, 7 have their updated city.
+   on `web_order`: the two bad rows (null `order_id`, negative `amount`) show as dropped.
+7. Look at CDC: `SELECT * FROM <catalog>.dev_silver.web_customer ORDER BY customer_id;` Customers 11 and 12 are gone, customers 2, 5, 7 have their updated city.
 8. Break it on purpose: change `expect_or_drop("positive_amount", ...)` to `expect_or_fail`, deploy and run again. Expected: the update fails and rolls back. Change it back.
 9. Full refresh (reprocesses everything): `databricks bundle run orders_pipeline --full-refresh-all --profile <your-profile>`. Check the flag with `databricks bundle run --help` on your CLI version.
-10. Prod target: `databricks bundle deploy --target prod --profile <your-profile>`, run the job and the pipeline with `--target prod`. Prod uses the schema `pipelines05_prod` and `development: false`.
-11. Clean up: `databricks bundle destroy --target dev --profile <your-profile>` (and `--target prod`). The schema and volume were created by the job, not by the bundle: drop them with
-    `DROP SCHEMA <catalog>.pipelines05_dev CASCADE` when you are done.
+10. Prod target: `databricks bundle deploy --target prod --profile <your-profile>`, run the job and the pipeline with `--target prod`. Prod uses the schemas without prefix (`bronze`, `silver`, `gold_sales`) and `development: false`.
+11. Comments and tags: run `databricks bundle run apply_governance --profile <your-profile>` (after the pipeline update). Then check in Catalog, on `dev_silver.web_order`: the table comment (from the pipeline), the column comments and the tags `domain`, `owner`, `classification`, `pii`; or `SELECT * FROM <catalog>.information_schema.table_tags WHERE schema_name = 'dev_silver';` (the tags page lists `INFORMATION_SCHEMA.TABLE_TAGS`). Run the job a second time: the script clears its own tag keys before setting them, because `SET TAG` raises an error when the key exists (SET TAG page). Whether that works on a serverless job is **untested**; write down any error.
+12. Clean up: `databricks bundle destroy --target dev --profile <your-profile>` (and `--target prod`). The schemas and the volume are bundle resources now, but the `destroy` page does not say what happens to the tables the pipeline created inside them (**not verified**). Look in Catalog and drop what is left with
+    `DROP SCHEMA IF EXISTS <catalog>.dev_gold_sales CASCADE` (and `dev_silver`, `dev_bronze`, `dev_landing`) when you are done. Check the names twice: the big bundle shares these schemas with other modules.
 
 ## Notes
-- The expected row counts come from the fixed seed in `src/generate_landing.py` (200 good orders + 2 bad; 20 customers, 3 updates, 2 deletes).
+- Table names changed in phase 2 of the naming standard (before: one schema with `orders_bronze`, `orders_silver`, `customers_current`, `revenue_by_city`). The expected row counts come from the fixed seed in `src/generate_landing.py` (200 good orders + 2 bad; 20 customers, 3 updates, 2 deletes).
   They were derived from the generator, not from a live run: if your numbers differ, trust the run and tell us.
 - `edition` and `development` are not set in the pipeline resource: serverless pipelines require ADVANCED edition, and the target `mode` sets `development`.

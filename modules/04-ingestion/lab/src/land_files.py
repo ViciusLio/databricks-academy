@@ -6,8 +6,6 @@ import os
 import random
 from datetime import date, timedelta
 
-from pyspark.sql import SparkSession
-
 FILES_PER_BATCH = 3
 ROWS_PER_FILE = 50
 
@@ -15,14 +13,13 @@ ROWS_PER_FILE = 50
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--catalog", required=True)
-    p.add_argument("--schema", required=True)
+    p.add_argument("--landing-schema", required=True, help="schema of the landing volume (created by the bundle)")
+    p.add_argument("--volume", required=True, help="volume name inside the landing schema (created by the bundle)")
     p.add_argument("--batch", type=int, default=1)
     a = p.parse_args()
 
-    spark = SparkSession.builder.getOrCreate()
-    spark.sql(f"CREATE SCHEMA IF NOT EXISTS `{a.catalog}`.`{a.schema}`")
-    spark.sql(f"CREATE VOLUME IF NOT EXISTS `{a.catalog}`.`{a.schema}`.landing")
-    src = f"/Volumes/{a.catalog}/{a.schema}/landing/orders"
+    # The schema and the volume are declared as bundle resources (resources/data.yml): nothing to create here.
+    src = f"/Volumes/{a.catalog}/{a.landing_schema}/{a.volume}/orders"
 
     rnd = random.Random(1000 + a.batch)
     products = ["notebook", "pen", "backpack", "lamp", "mug"]

@@ -11,8 +11,9 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
 
 | File | What it does |
 |---|---|
-| `databricks.yml` | Bundle name, variables (`catalog`, `schema`), targets `dev` and `prod` |
-| `resources/medallion.yml` | A schema, a landing volume, the pipeline and a two-task job (land files, then refresh the pipeline) |
+| `databricks.yml` | Bundle name, variables (`catalog`, `env_prefix`), targets `dev` and `prod`, `experimental.skip_name_prefix_for_schema` |
+| `resources/medallion.yml` | The layer schemas (`landing`, `bronze`, `silver`, `gold_sales`, `gold_shared`), the landing volume `shop_changes`, the pipeline and a three-task job (land files, refresh the pipeline, apply comments and tags) |
+| `src/apply_governance.py` | Column comments and tags on the silver and gold tables (proposed tag names `domain`, `owner`, `classification`, `pii`) |
 | `src/land_files.py` | Writes the synthetic JSON files for batch 1 or batch 2 into the volume |
 | `src/transformations/01_bronze.sql` | Two streaming tables: raw orders and raw customers, everything as `STRING` |
 | `src/transformations/02_silver.sql` | Typed + checked orders, quarantine table, `AUTO CDC` SCD1 for orders, SCD2 for customers |
@@ -29,8 +30,8 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
 ## Steps
 
 1. Go to the lab folder: `cd modules/06-medallion/lab`
-2. Read the files in the order of the table above. Find: the two variables, the pipeline `parameters`, the job `batch` parameter.
-3. Pick your catalog. The default is `main`; if your workspace uses another one, add `--var="catalog=<your-catalog>"` to every command below.
+2. Read the files in the order of the table above. Find: the two variables, the schema names (they follow [the naming standard](../../../docs/NAMING_STANDARD.md): the layer, with `dev_` in front in dev, no user name), the pipeline `parameters`, the job `batch` parameter.
+3. Pick your catalog. The default is `workspace` (the catalog we could write to on Free Edition); if your workspace uses another one, add `--var="catalog=<your-catalog>"` to every command below.
 4. Validate (no deployment):
    ```
    databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"
@@ -40,24 +41,24 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
    ```
    databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
    ```
-   Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test). Schema, volume, pipeline and job now exist. In development mode the pipeline and job names get the
-   `[dev <your-short-name>]` prefix. The docs say volumes are *not* prefixed in development mode, and they do not mention a prefix for schemas
-   (check the names in Catalog Explorer).
+   Expected: the deploy ends without an error (older CLI versions print `Deployment complete!`; CLI 1.14 did not in our first test). The schemas, the volume, the pipeline and the job now exist. In development mode the pipeline and job names get the
+   `[dev <your-short-name>]` prefix. The schemas are named `dev_landing`, `dev_bronze`, `dev_silver`, `dev_gold_sales` and `dev_gold_shared`, without your name, because of `skip_name_prefix_for_schema` (check the names in Catalog Explorer; this key is `experimental`).
 6. **Day 1**: land batch 1 and refresh the pipeline (the job does both, in order):
    ```
    databricks bundle run medallion_run -t dev --profile <your-profile> --var="catalog=<your-catalog>"
    ```
    Expected: the CLI prints a run URL and waits. Task `land_files` prints `Wrote 40 rows to .../orders/orders_batch1.json` and
-   `Wrote 8 rows to .../customers/customers_batch1.json`; task `refresh_pipeline` runs one pipeline update.
-7. Look at the layers (SQL editor or notebook; replace `<catalog>` and `<schema>` with your values, `medallion_dev` unless you changed it):
+   `Wrote 8 rows to .../customers/customers_batch1.json`; task `refresh_pipeline` runs one pipeline update; task `apply_governance` adds column comments and tags.
+   **First thing to check:** the pipeline SQL writes names with `IDENTIFIER(:silver_schema || '.`order`')`. The docs show `IDENTIFIER` in `USE`, `CREATE TABLE` and `SELECT`, not in `CREATE OR REFRESH STREAMING TABLE`, `AUTO CDC INTO` or `STREAM(...)`. If the update rejects it, write down the exact error (fallback: `USE SCHEMA IDENTIFIER(:silver_schema);` at the top of each file, shown on the [parameters page](https://docs.databricks.com/aws/en/ldp/parameters)).
+7. Look at the layers (SQL editor or notebook; replace `<catalog>` with your catalog; the schemas are `dev_bronze`, `dev_silver` and so on in dev, and `order` needs backticks because it is a SQL word):
    ```sql
-   SELECT count(*) FROM <catalog>.<schema>.bronze_orders;           -- 40
-   SELECT count(*) FROM <catalog>.<schema>.silver_orders;           -- 37
-   SELECT order_id, quantity, customer_id FROM <catalog>.<schema>.silver_orders_quarantine;  -- orders 7, 13, 21
-   SELECT * FROM <catalog>.<schema>.gold_daily_revenue ORDER BY order_date;
+   SELECT count(*) FROM <catalog>.dev_bronze.orders;                -- 40
+   SELECT count(*) FROM <catalog>.dev_silver.`order`;               -- 37
+   SELECT order_id, quantity, customer_id FROM <catalog>.dev_silver.order_rejected;  -- orders 7, 13, 21
+   SELECT * FROM <catalog>.dev_gold_sales.daily_revenue ORDER BY order_date;
    ```
    The three bad rows (negative quantity, zero quantity, missing customer) never reach silver, and you can still see them in quarantine.
-   In the pipeline UI, open the **Tables** tab and the data quality view of `silver_orders_checked` to see the expectation counts.
+   In the pipeline UI, open the **Tables** tab and the data quality view of `order_event_checked` to see the expectation counts.
 8. **Day 2**: land batch 2 and refresh again:
    ```
    databricks bundle run medallion_run --params batch=2 -t dev --profile <your-profile> --var="catalog=<your-catalog>"
@@ -65,33 +66,34 @@ yourself (see module 00). Never paste a host, token or secret into a file in thi
    Expected: 22 order events and 3 customer events are landed; the pipeline processes only the new files (streaming tables are incremental).
 9. Check what the change feed did:
    ```sql
-   SELECT count(*) FROM <catalog>.<schema>.bronze_orders;           -- 62: bronze keeps every event
-   SELECT count(*) FROM <catalog>.<schema>.silver_orders;           -- 45: 37 + 9 new valid orders - 1 deleted (order 12)
-   SELECT status, count(*) FROM <catalog>.<schema>.silver_orders GROUP BY status;  -- paid 36, shipped 7, cancelled 2
-   SELECT order_id, status FROM <catalog>.<schema>.silver_orders WHERE order_id = 9;  -- cancelled (the stale "shipped" with a lower seq was ignored)
-   SELECT count(*) FROM <catalog>.<schema>.silver_orders_quarantine;  -- 5 (order 7 again, and order 45)
-   SELECT customer_id, city, __START_AT, __END_AT FROM <catalog>.<schema>.silver_customers_history
+   SELECT count(*) FROM <catalog>.dev_bronze.orders;                -- 62: bronze keeps every event
+   SELECT count(*) FROM <catalog>.dev_silver.`order`;               -- 45: 37 + 9 new valid orders - 1 deleted (order 12)
+   SELECT status, count(*) FROM <catalog>.dev_silver.`order` GROUP BY status;  -- paid 36, shipped 7, cancelled 2
+   SELECT order_id, status FROM <catalog>.dev_silver.`order` WHERE order_id = 9;  -- cancelled (the stale "shipped" with a lower seq was ignored)
+   SELECT count(*) FROM <catalog>.dev_silver.order_rejected;        -- 5 (order 7 again, and order 45)
+   SELECT customer_id, city, __START_AT, __END_AT FROM <catalog>.dev_silver.customer_history
    WHERE customer_id IN ('C002', 'C005') ORDER BY customer_id, __START_AT;  -- two rows each; the old row has __END_AT = 2
-   SELECT * FROM <catalog>.<schema>.gold_dim_customer ORDER BY customer_id;   -- 9 customers, current city
+   SELECT * FROM <catalog>.dev_gold_shared.customer ORDER BY customer_id;   -- 9 customers, current city
    ```
+   Comments and tags (task `apply_governance`): open `dev_silver.order` in Catalog and read the table comment, the column comments and the tags `domain`, `owner`, `classification`, `pii` (proposed names, see the naming standard); or `SELECT * FROM <catalog>.information_schema.table_tags WHERE schema_name = 'dev_silver';` (the tags page lists `INFORMATION_SCHEMA.TABLE_TAGS`). The first time, the script has nothing to clear; on the second run (day 2) it clears its own tag keys and sets them again. `SET TAG` raises an error when the key exists (SET TAG page), so write down what happens on the serverless job (**untested**).
 10. Break it on purpose (each is a good discussion, none is required):
     - Change `quantity_positive` from `DROP ROW` to `FAIL UPDATE` in `02_silver.sql`, redeploy, run with batch 2 on a fresh dev schema, and read the failure.
-    - Change `STORED AS SCD TYPE 1` to `SCD TYPE 2` for `silver_orders`. What happens to `gold_fact_orders`, and why?
-    - Move the three layers into three schemas (`bronze`, `silver`, `gold`) as in the docs' example, using fully qualified names. What breaks in the bundle?
+    - Change `STORED AS SCD TYPE 1` to `SCD TYPE 2` for `silver.order`. What happens to `gold_sales.order_fact`, and why?
+    - Add a second gold domain, for example `gold_finance`: which files change (a schema in `medallion.yml`, a parameter, `IDENTIFIER(...)` in the SQL, the script)?
 11. Deploy to prod (production mode runs extra validations, for example that `run_as` and `permissions` are set) and run day 1 there:
     ```
     databricks bundle validate -t prod --profile <your-profile> --var="catalog=<your-catalog>"
     databricks bundle deploy -t prod --profile <your-profile> --var="catalog=<your-catalog>"
     databricks bundle run medallion_run -t prod --profile <your-profile> --var="catalog=<your-catalog>"
     ```
-    Expected: no `[dev ...]` prefix, schema `medallion_prod`.
+    Expected: no `[dev ...]` prefix, schemas without prefix (`bronze`, `silver`, `gold_sales`, ...).
 12. Clean up. `destroy` asks for confirmation:
     ```
     databricks bundle destroy -t prod --profile <your-profile> --var="catalog=<your-catalog>"
     databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
     ```
-    Then check in Catalog Explorer whether the schemas and volumes are gone. If something is left, remove it yourself:
-    `DROP SCHEMA <catalog>.medallion_dev CASCADE; DROP SCHEMA <catalog>.medallion_prod CASCADE;`
+    Then check in Catalog Explorer whether the schemas and volumes are gone. If something is left, remove it yourself (check the names twice: in the big bundle these schemas are shared with other modules):
+    `DROP SCHEMA IF EXISTS <catalog>.dev_gold_sales CASCADE;` and the same for `dev_gold_shared`, `dev_silver`, `dev_bronze`, `dev_landing` (and without `dev_` for prod).
 
 ## Notes (read before trusting the expected output)
 - **This lab was not executed against a workspace.** The "expected" numbers come from simulating the rules of `src/land_files.py` in plain Python

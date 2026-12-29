@@ -9,15 +9,17 @@ from pyspark.sql.functions import current_timestamp
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--catalog", required=True)
-    p.add_argument("--schema", required=True)
+    p.add_argument("--landing-schema", required=True, help="schema of the landing volume")
+    p.add_argument("--volume", required=True, help="landing volume name")
+    p.add_argument("--bronze-schema", required=True, help="schema of the bronze table")
     p.add_argument("--mode", default="addNewColumns")
     a = p.parse_args()
 
     spark = SparkSession.builder.getOrCreate()
-    base = f"/Volumes/{a.catalog}/{a.schema}/landing"
+    base = f"/Volumes/{a.catalog}/{a.landing_schema}/{a.volume}"
     src = f"{base}/orders"
-    state = f"{base}/_state/orders_bronze"      # schema + checkpoint live OUTSIDE the source folder
-    target = f"`{a.catalog}`.`{a.schema}`.orders_bronze"
+    state = f"{base}/_state/partner_orders"     # schema + checkpoint live OUTSIDE the source folder
+    target = f"`{a.catalog}`.`{a.bronze_schema}`.partner_orders"   # bronze: one table per source entity, named after the source
 
     stream = (
         spark.readStream.format("cloudFiles")
@@ -36,6 +38,8 @@ def main() -> None:
         .toTable(target)
     )
     query.awaitTermination()
+    # COMMENT ON TABLE: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-comment
+    spark.sql(f"COMMENT ON TABLE {target} IS 'Raw partner order files, one row per order, append only (synthetic data)'")
     print(f"Ingest finished (mode={a.mode}). Rows now in {target}: {spark.table(target).count()}")
 
 

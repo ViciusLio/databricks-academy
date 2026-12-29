@@ -9,8 +9,10 @@ resources:
             parameters:
               - --catalog
               - ${var.catalog}
-              - --schema
-              - ${var.schema}
+              - --landing-schema
+              - ${resources.schemas.landing.name}
+              - --volume
+              - partner_orders
               - --batch
               - ${var.batch}
           environment_key: default
@@ -22,8 +24,12 @@ resources:
             parameters:
               - --catalog
               - ${var.catalog}
-              - --schema
-              - ${var.schema}
+              - --landing-schema
+              - ${resources.schemas.landing.name}
+              - --volume
+              - partner_orders
+              - --bronze-schema
+              - ${resources.schemas.bronze.name}
               - --mode
               - ${var.evolution_mode}
           environment_key: default

@@ -170,7 +170,7 @@ Auto Loader adds a `_rescued_data` column when it infers the schema.
 
 ```sql
 SELECT order_id, _rescued_data
-FROM <catalog>.<schema>.orders_bronze
+FROM <catalog>.dev_bronze.partner_orders
 WHERE _rescued_data IS NOT NULL;
 ```
 
@@ -267,7 +267,7 @@ $ databricks bundle run land_and_ingest -t dev --profile <your-profile>
 
 *Landed 3 files (150 rows) for batch 1*
 
-*Rows now in orders_bronze: 150*
+*Rows now in ...bronze.partner_orders: 150*
 </div>
 {: .fragment }
 

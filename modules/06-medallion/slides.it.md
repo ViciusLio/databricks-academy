@@ -75,7 +75,7 @@ Note: La riga "chi è l'utente" della tabella della documentazione è la parte p
 - Aggiungi colonne di provenienza, per esempio `_metadata.file_name`.
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE bronze_orders AS
+CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:bronze_schema || '.orders') AS
 SELECT *, _metadata.file_name AS _source_file,
        current_timestamp() AS _ingested_at
 FROM STREAM read_files(:orders_path, format => 'json', schema => '... STRING');
@@ -92,11 +92,11 @@ Note: Nel lab ogni colonna bronze è una STRING. È voluto: le righe sbagliate s
 - Lavoro tipico: schema enforcement, null, deduplicazione, dati in ritardo o fuori ordine, controlli di qualità, cast dei tipi, join.
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE silver_orders_checked (
+CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:silver_schema || '.order_event_checked') (
   CONSTRAINT quantity_positive
     EXPECT (op = 'DELETE' OR quantity > 0) ON VIOLATION DROP ROW
 ) AS SELECT ... try_cast(quantity AS INT) AS quantity ...
-FROM STREAM(bronze_orders);
+FROM STREAM(IDENTIFIER(:bronze_schema || '.orders'));
 ```
 
 Note: Le azioni delle expectation sono tre: warn (tiene le righe, è il default), drop, fail. Le metriche di warn e drop si vedono nella UI della pipeline. Noi scartiamo E teniamo le righe sbagliate in una tabella di quarantena, così le prove non si perdono.
@@ -114,7 +114,7 @@ Note: Le azioni delle expectation sono tre: warn (tiene le righe, è il default)
 Test: un analista riesce a trovare una tabella, leggerne il nome e rispondere a una domanda di business senza chiedere a te?
 </div>
 
-Note: L'esempio della documentazione è la materialized view weekly_bookings. Nel lab: gold_dim_customer, gold_fact_orders, gold_daily_revenue, gold_revenue_by_city.
+Note: L'esempio della documentazione è la materialized view weekly_bookings. Nel lab: gold_shared.customer, gold_sales.order_fact, gold_sales.daily_revenue, gold_sales.revenue_by_city.
 
 <!-- slide light | eyebrow: 06 - Progettazione | src: https://docs.databricks.com/aws/en/lakehouse/medallion, https://docs.databricks.com/aws/en/ldp/unity-catalog, https://docs.databricks.com/aws/en/dev-tools/bundles/resources -->
 ## Struttura e nomi
@@ -123,15 +123,15 @@ L'esempio della documentazione: un catalog `ops`, uno **schema per livello**.
 
 | Livello | Esempio docs | Lab (scelta nostra) |
 |---|---|---|
-| Bronze | `ops.bronze` | `bronze_orders` |
-| Silver | `ops.silver` | `silver_orders` |
-| Gold | `ops.gold` | `gold_fact_orders` |
+| Bronze | `ops.bronze` | `bronze.orders` (dev: `dev_bronze`) |
+| Silver | `ops.silver` | `silver.order` |
+| Gold | `ops.gold` | `gold_sales.order_fact`, `gold_shared.customer` |
 
-- Una pipeline ha un catalog e uno schema di default. Gli altri schemi si raggiungono con nomi completi.
-- Livello nel nome o livello nello schema: scegli una regola per il team e scrivila.
+- Una pipeline ha un catalog e uno schema di default. Gli altri schemi si raggiungono con nomi completi; nel lab i nomi degli schemi arrivano dai parametri della pipeline (`IDENTIFIER(:silver_schema || '.order')`).
+- Livello nel nome o livello nello schema: scegli una regola per il team e scrivila. La nostra: schemi per livello più un dominio per il gold (`gold_sales`).
 - Nostro suggerimento, non una regola della doc: i permessi seguano gli utenti previsti di ogni livello secondo la doc.
 
-Note: La documentazione descrive l'esempio con uno schema per livello, non vieta i prefissi. Nel lab usiamo i prefissi solo per avere un solo schema e una sola pipeline (la Free Edition ammette una pipeline attiva per tipo, sempre che la CLI funzioni lì: non verificato). L'esercizio 10 del README del lab sposta le tabelle in tre schemi.
+Note: Stessa forma dell'esempio della documentazione (uno schema per livello), più regole nostre da docs/NAMING_STANDARD.md: prefisso `dev_` in dev e nessuno in prod, nomi di business nel silver, un dominio nello schema gold. Sono scelte nostre, non regole di Databricks. Una pipeline scrive in cinque schemi (la Free Edition ammette una pipeline attiva per tipo, sempre che la CLI funzioni lì: non verificato). NON VERIFICATO: `IDENTIFIER(...)` come nome in `CREATE OR REFRESH STREAMING TABLE` e in `STREAM(...)`; la documentazione lo mostra in USE, CREATE TABLE e SELECT. Lo decide una prima prova vera. `order` è una parola SQL, quindi si scrive con i backtick.
 
 <!-- slide light | eyebrow: 07 - Costi | src: https://docs.databricks.com/aws/en/lakehouse/medallion -->
 ## Ogni quanto muovere i dati?
@@ -166,10 +166,10 @@ Note: La sequenza deve essere ordinabile, mai NULL, e una chiave ha un solo even
 ## AUTO CDC: SCD Type 1 e Type 2
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE silver_orders;
+CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:silver_schema || '.`order`');
 
-CREATE FLOW silver_orders_cdc AS AUTO CDC INTO silver_orders
-FROM STREAM(silver_orders_checked)
+CREATE FLOW order_cdc AS AUTO CDC INTO IDENTIFIER(:silver_schema || '.`order`')
+FROM STREAM(IDENTIFIER(:silver_schema || '.order_event_checked'))
 KEYS (order_id)
 APPLY AS DELETE WHEN op = 'DELETE'
 SEQUENCE BY seq
@@ -187,7 +187,7 @@ Note: Gli ordini usano Type 1 (ci serve lo stato attuale). I clienti usano Type 
 ## Controlla la qualità prima del passo CDC
 
 - AUTO CDC valuta le expectation sulla **riga risultante nella tabella target**, non sull'evento in ingresso.
-- Per questo il lab valida prima lo stream (`silver_orders_checked`) e poi applica le modifiche.
+- Per questo il lab valida prima lo stream (`silver.order_event_checked`) e poi applica le modifiche.
 - Le righe sbagliate non si buttano: una tabella di quarantena le conserva insieme al file di origine.
 - Nostra nota, non una frase della doc: un controllo che vale NULL si perde facilmente. La nostra regola di quarantena avvolge il test in `coalesce(..., false)`.
 
@@ -201,13 +201,13 @@ Note: Il pattern di quarantena della documentazione usa le expectation su una ta
 ## Una piccola stella in gold
 
 ```sql
-CREATE OR REFRESH MATERIALIZED VIEW gold_dim_customer AS
+CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_shared_schema || '.customer') AS
 SELECT customer_id, name, city
-FROM silver_customers_history WHERE __END_AT IS NULL;   -- righe attuali
+FROM IDENTIFIER(:silver_schema || '.customer_history') WHERE __END_AT IS NULL;   -- righe attuali
 
-CREATE OR REFRESH MATERIALIZED VIEW gold_daily_revenue AS
+CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_sales_schema || '.daily_revenue') AS
 SELECT order_date, count(*) AS orders, sum(amount) AS revenue
-FROM gold_fact_orders WHERE status <> 'cancelled'
+FROM IDENTIFIER(:gold_sales_schema || '.order_fact') WHERE status <> 'cancelled'
 GROUP BY order_date;
 ```
 
@@ -246,10 +246,10 @@ Note: I numeri vengono dalla simulazione delle regole del generatore: il lab non
 
 | Controllo | Atteso |
 |---|---|
-| `bronze_orders` | 62 righe: ogni evento è conservato |
-| `silver_orders` | 45 righe: 37 + 9 nuove valide - 1 cancellata |
+| `bronze.orders` | 62 righe: ogni evento è conservato |
+| `silver.order` | 45 righe: 37 + 9 nuove valide - 1 cancellata |
 | ordine 9 | `cancelled` (il "shipped" più vecchio perde) |
-| `silver_orders_quarantine` | 5 righe (ordine 7 due volte, 13, 21, 45) |
+| `silver.order_rejected` | 5 righe (ordine 7 due volte, 13, 21, 45) |
 | cliente C002 | due righe nella storia silver, una attuale in gold |
 
 Bronze cresce, silver ha la dimensione della verità, gold resta piccola.

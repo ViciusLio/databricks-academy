@@ -1,0 +1,19 @@
+resources:
+  # Layer schemas of the naming standard. The key is the layer name: the big bundle declares each of these ONCE and shares it.
+  schemas:
+    landing:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}landing
+      comment: Raw files in volumes, one volume per source system (synthetic Academy data)
+    bronze:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}bronze
+      comment: Raw data, one table per source entity, append only (synthetic Academy data)
+
+  volumes:
+    partner_orders:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.landing.name}
+      name: partner_orders
+      volume_type: MANAGED
+      comment: Raw synthetic order files from the partner, one folder per entity

@@ -14,12 +14,13 @@ trust your run, and tell us. "Expected" outputs below are what the docs and the 
 - Free Edition: the docs do not mention Auto Loader or volumes (UNVERIFIED). Test it before promising it.
 
 ## What is in the bundle
-- `databricks.yml`: variables `catalog`, `schema`, `batch`, `evolution_mode`; targets `dev` and `prod` (same conventions as module 09).
+- `databricks.yml`: variables `catalog` (default `workspace`), `env_prefix` (`dev_` in dev, empty in prod), `batch`, `evolution_mode`; targets `dev` and `prod` (same conventions as module 09). Names follow [the naming standard](../../../docs/NAMING_STANDARD.md): the lab writes to the schemas `<env_prefix>landing` (volume `partner_orders`) and `<env_prefix>bronze`, so dev uses `dev_landing` and `dev_bronze`. `experimental.skip_name_prefix_for_schema` keeps the CLI from adding your user name to them.
+- `resources/data.yml`: the two schemas and the volume, as bundle resources (the scripts no longer create them).
 - `resources/ingest_job.yml`: one job, two tasks: `land_files` then `ingest_bronze`.
-- `src/land_files.py`: writes 3 files x 50 rows into `/Volumes/<catalog>/<schema>/landing/orders`. Batch 1 has 5 columns, batch 2 adds
+- `src/land_files.py`: writes 3 files x 50 rows into `/Volumes/<catalog>/<env_prefix>landing/partner_orders/orders`. Batch 1 has 5 columns, batch 2 adds
   `coupon_code`, batch 3 adds `channel`.
-- `src/ingest_bronze.py`: Auto Loader (`cloudFiles`, JSON) into `<catalog>.<schema>.orders_bronze`. Schema and checkpoint go in
-  `/Volumes/<catalog>/<schema>/landing/_state/orders_bronze`, outside the source folder.
+- `src/ingest_bronze.py`: Auto Loader (`cloudFiles`, JSON) into `<catalog>.<env_prefix>bronze.partner_orders` (bronze: one table per source entity, named after the source) and sets a table comment. Schema and checkpoint go in
+  `/Volumes/<catalog>/<env_prefix>landing/partner_orders/_state/partner_orders`, outside the source folder.
 
 Variables are deploy-time values, so to change `batch` or `evolution_mode` you redeploy with a new `--var`.
 
@@ -33,8 +34,8 @@ All commands: replace `<your-catalog>`. Run from `modules/04-ingestion/lab`.
    databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>" --var="batch=1"
    databricks bundle run land_and_ingest -t dev --profile <your-profile> --var="catalog=<your-catalog>" --var="batch=1"
    ```
-   Expected: `Landed 3 files (150 rows) for batch 1`, then `Rows now in ...orders_bronze: 150`.
-4. Look at the data: `SELECT * FROM <your-catalog>.ingestion_dev.orders_bronze LIMIT 10;` and `DESCRIBE <your-catalog>.ingestion_dev.orders_bronze;`.
+   Expected: `Landed 3 files (150 rows) for batch 1`, then `Rows now in ...bronze.partner_orders: 150`.
+4. Look at the data: `SELECT * FROM <your-catalog>.dev_bronze.partner_orders LIMIT 10;` and `DESCRIBE <your-catalog>.dev_bronze.partner_orders;`.
    Expected: columns `order_id`, `customer`, `product`, `amount`, `order_date`, `_ingested_at` and `_rescued_data` (empty). With
    `inferColumnTypes` set to `true`, `amount` should be a number, not a string (check what you get).
 5. Run batch 1 again (same command as step 3). Expected: still 150 rows. The checkpoint remembers the 3 files, nothing is reprocessed.
@@ -43,7 +44,7 @@ All commands: replace `<your-catalog>`. Run from `modules/04-ingestion/lab`.
    databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>" --var="batch=2" --var="evolution_mode=rescue"
    databricks bundle run land_and_ingest -t dev --profile <your-profile> --var="catalog=<your-catalog>" --var="batch=2" --var="evolution_mode=rescue"
    ```
-   Expected: 300 rows; the schema has no `coupon_code`; for the new rows `SELECT _rescued_data FROM <your-catalog>.ingestion_dev.orders_bronze WHERE _rescued_data IS NOT NULL LIMIT 5`
+   Expected: 300 rows; the schema has no `coupon_code`; for the new rows `SELECT _rescued_data FROM <your-catalog>.dev_bronze.partner_orders WHERE _rescued_data IS NOT NULL LIMIT 5`
    shows a JSON blob with `coupon_code` and the file path.
 7. Batch 3 with `addNewColumns`:
    ```
@@ -54,12 +55,13 @@ All commands: replace `<your-catalog>`. Run from `modules/04-ingestion/lab`.
    and `channel` (and `coupon_code`) are now columns. Note that the batch 3 files are landed again by the first task (same names, same content).
    Docs: https://docs.databricks.com/aws/en/ingestion/cloud-object-storage/auto-loader/schema
 8. Optional: deploy and run with `--target prod` after reading the production-mode note in module 09.
-9. Clean up. `bundle destroy` removes the deployed job and files, not your data. Drop the schema yourself (this deletes the volume and the table):
+9. Clean up. `bundle destroy` removes the deployed job and files. The two schemas are bundle resources now: whether destroy also removes them and the table inside is **not verified** (the destroy page lists jobs, pipelines and artifacts). Look in Catalog afterwards, and drop what is left yourself (this deletes the volume and the table):
    ```
    databricks bundle destroy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
-   DROP SCHEMA <your-catalog>.ingestion_dev CASCADE;
+   DROP SCHEMA IF EXISTS <your-catalog>.dev_bronze CASCADE;
+   DROP SCHEMA IF EXISTS <your-catalog>.dev_landing CASCADE;
    ```
-   (The second line is SQL for the SQL editor, not a CLI command.)
+   (The `DROP` lines are SQL for the SQL editor, not CLI commands. Check the names twice: other modules share `dev_landing` and `dev_bronze` in the big bundle.)
 
 ## Notes
 - `python scripts/validate_bundles.py` checks `databricks.yml` against the CLI JSON schema; the `resources/*.yml` file is merged by the CLI at
