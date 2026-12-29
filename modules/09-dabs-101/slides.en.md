@@ -74,7 +74,7 @@ bundle:
 include:
   - resources/*.yml         # more YAML, merged in
 variables:                  # change per target
-  catalog: {default: main}
+  catalog: {default: workspace}
 targets:                    # where it deploys
   dev: {mode: development, default: true}
 ```

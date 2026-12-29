@@ -8,8 +8,8 @@ include:
 
 variables:
   catalog:
-    description: Unity Catalog catalog that holds the lab schema (must already exist).
-    default: main
+    description: Unity Catalog catalog that holds the lab schema (must already exist). On Free Edition the writable catalog we saw was `workspace` (`main` did not exist); check Catalog in your workspace.
+    default: workspace
   schema:
     description: Schema where the pipeline publishes its tables.
     default: audit12_dev

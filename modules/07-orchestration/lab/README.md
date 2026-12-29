@@ -10,7 +10,7 @@ or `alert_on_failure`. Everything is **synthetic**. Every command carries `--pro
 - A workspace with Unity Catalog and **serverless** jobs, and a catalog where you can create schemas.
 - **Standalone: no base bundle needed.** This lab uses no layer schema (`landing`, `bronze`, ...). It writes only to its own schema `<env_prefix>sandbox_m07` (dev: `dev_sandbox_m07`, prod: `sandbox_m07`; see [the naming standard](../../../docs/NAMING_STANDARD.md)). The first task creates it with `CREATE SCHEMA IF NOT EXISTS`.
 - Optional: fill your `academy.config.yml` once and run `python scripts/academy_config.py --apply` (repo root): it writes `catalog` and `env_prefix` for this lab, so you do not type `--var`. With the defaults (`workspace`, `dev_`) you need neither.
-- Free Edition: the docs do not say whether CLI and bundles work there (UNVERIFIED). Serverless and the 5-concurrent-task cap fit the lab
+- Free Edition: the docs do not say whether CLI and bundles work there; observed 2026-12-29: they do for this lab (docs/LAB_TEST_LOG.md, row 38). Serverless and the 5-concurrent-task cap fit the lab
   (the For each uses concurrency 2). Test before promising it.
 
 ## Steps
@@ -57,9 +57,9 @@ or `alert_on_failure`. Everything is **synthetic**. Every command carries `--pro
     `DROP SCHEMA <catalog>.dev_sandbox_m07 CASCADE;` (and `<catalog>.sandbox_m07` if you ever deployed prod, which this lab only validates).
 
 ## Notes
-- "Expected" results come from the docs and the config, **not from a real run**. Wording and graph labels may differ by version.
+- Steps 4 to 9 and the prod validation ran for real (log row 38); the Repair run in the UI (step 10) and the failure e-mail did not. Other "Expected" results come from the docs and the config. Wording and graph labels may differ by version.
 - What was checked locally: the merged `databricks.yml` + `resources/daily_orders.yml` against the JSON schema of CLI v1.14.0, 0 errors.
   `python scripts/validate_bundles.py` (merges the `include` files) reports `ok` for this bundle.
 - `max_retries` and `min_retry_interval_millis` are listed on the bundle job-task-types page (checked in review). No recommended values are given there.
-- UNVERIFIED: `environment_version: "2"` is copied from module 09; the pages read show other values (for example "5") and no list of valid ones. Check the serverless environment versions page.
+- `environment_version: "2"` is copied from module 09: the deploy and the runs accepted it (log row 38). The pages read show other values (for example "5") and no list of valid ones: check the serverless environment versions page for what to prefer.
 - The schedule stays PAUSED in every target on purpose. Unpause it deliberately, only in a workspace you own.
