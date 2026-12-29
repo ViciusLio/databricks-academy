@@ -1,4 +1,11 @@
 resources:
+  # Layer schema of the naming standard. The key is the layer name: the big bundle declares it ONCE and shares it.
+  schemas:
+    gold_sales:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}gold_sales
+      comment: Sales data products, shared by domain (synthetic Academy data)
+
   jobs:
     build_gold:
       name: sharing_lab_build_gold
@@ -10,7 +17,7 @@ resources:
               - --catalog
               - ${var.catalog}
               - --schema
-              - ${var.schema}
+              - ${resources.schemas.gold_sales.name}
           environment_key: default
       environments:
         - environment_key: default

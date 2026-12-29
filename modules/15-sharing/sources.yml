@@ -99,3 +99,18 @@
   checked_on: '2026-12-22'
   status: confirmed
   note: 'URL resolves per scripts/check_links.py (no 404); page text not read, we only cite it as the tool reference.'
+- claim: "ALTER SHARE ... ADD [TABLE] table_name [COMMENT c] [AS table_share_name]: the table can be exposed under a different name, and the name can be qualified with a schema name; without AS it is known under its own name."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-share
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Read live 2026-12-29. The lab uses AS gold_sales.store_order so the recipient does not see the dev_ prefix. What the recipient then sees under the mounted catalog is read from this description, not tested: UNVERIFIED until run."
+- claim: "UNSET TAG ON TABLE <name> <tag_key> removes a tag (Databricks SQL, DBR 16.1+; needs ownership or APPLY TAG, USE SCHEMA, USE CATALOG)."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-unset-tag
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Read live 2026-12-29. Mentioned in the lab SQL as the way to rerun SET TAG, which raises when the key exists (SET TAG page, read 2026-12-29 for PR #11)."
+- claim: "The lab table (gold_sales.store_order), the four tags domain, owner, classification, pii and the share name are OUR convention (docs/NAMING_STANDARD.md), not a docs rule."
+  url: https://docs.databricks.com/aws/en/lakehouse/medallion
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Until 2026-12-29 the lab wrote gold_orders into the schema sharing_lab_dev. The lab and its SQL were NOT run after the change."
