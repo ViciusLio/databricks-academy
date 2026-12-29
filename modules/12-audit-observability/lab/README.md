@@ -11,9 +11,8 @@ replace the placeholder with a profile you created yourself (module 00). Never p
   read them. Others need `USE CATALOG` on `system`, `USE SCHEMA` and `SELECT` granted by an admin. A schema that is not enabled
   is enabled by an account admin or metastore admin (`databricks system-schemas enable <metastore-id> <schema-name> --profile <your-profile>`; the CLI page's example writes `system.audit`, but the audit table is in the `access` schema, so run `databricks system-schemas list <metastore-id> --profile <your-profile>` first and copy the exact name; `METASTORE_ID` is required and the CLI page does not say where to read it; not tested).
   [System tables](https://docs.databricks.com/aws/en/admin/system-tables/) , [CLI reference](https://docs.databricks.com/aws/en/dev-tools/cli/reference/system-schemas-commands)
-- **Free Edition: UNVERIFIED.** The Free Edition pages (checked 2026-12-22) do not mention system tables, the `system` catalog or audit logs, and no
-  account console is available there. Part A may not work. Part B (pipeline with expectations) fits the documented limits
-  (serverless, one active pipeline per type). Test before promising anything. [Limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)
+- **Free Edition: observed 2026-12-29 (docs/LAB_TEST_LOG.md, row 39).** The queries of part A ran there (audit and lineage returned no rows, billing and job runs returned rows) and part B ran. The Free Edition pages (checked 2026-12-22) still do not mention system tables, the `system` catalog or audit logs, so keep the docs as the reference and expect changes. There is no account console on Free Edition, so you cannot enable a system schema yourself; the ones we queried were already readable.
+  Part B fits the documented limits (serverless, one active pipeline per type). Test before promising anything else. [Limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)
 
 ## Part A: audit queries (read-only, SQL editor or notebook)
 1. Open `sql/01_audit_who_changed.sql`. Replace the table name, run it. Expected: rows with `event_time`, `user_identity`, `service_name`, `action_name`.
@@ -24,7 +23,7 @@ replace the placeholder with a profile you created yourself (module 00). Never p
 
 ## Part B: pipeline with expectations (bundle)
 4. `cd modules/12-audit-observability/lab`
-5. Validate and deploy to dev (add `--var="catalog=<your-catalog>"` to every command if your catalog is not `main`):
+5. Validate and deploy to dev (add `--var="catalog=<your-catalog>"` to every command if your catalog is not `workspace`):
    ```
    databricks bundle validate -t dev --profile <your-profile>
    databricks bundle deploy -t dev --profile <your-profile>
@@ -51,6 +50,6 @@ replace the placeholder with a profile you created yourself (module 00). Never p
     `bundle destroy` permanently deletes the previously deployed jobs, pipelines and artifacts (it asks for confirmation); drop the schema yourself: `DROP SCHEMA <catalog>.audit12_dev CASCADE;` (`DROP SCHEMA` is `RESTRICT` by default; in Unity Catalog `CASCADE` is a soft delete, recoverable with `UNDROP SCHEMA` for 7 days by default)
 
 ## Notes
-- "Expected" outputs are written from the docs and the bundle config, not pasted from a real run. SQL files were not executed by the author.
+- The count 172 and the expectation numbers (180/20 and 172/28) were seen in a real run (log row 39). The failure step and the e-mail were not. Other "Expected" outputs come from the docs and the bundle config. SQL files were not executed by the author.
 - `python scripts/validate_bundles.py` checks `databricks.yml` against the CLI schema without a workspace; the `resources/*.yml` file is checked by `databricks bundle validate`.
 - The production target uses your own user for `run_as` to stay simple; a service principal is the documented recommendation.
