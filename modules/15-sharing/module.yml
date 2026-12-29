@@ -9,9 +9,10 @@ summary:
 duration_min: 50
 level: intermediate
 prerequisites: ["02-unity-catalog", "06-medallion", "09-dabs-101", "10-dabs-advanced", "14-genie-aibi"]
-free_edition: partial     # UNVERIFIED: the Free Edition limitations page says nothing about sharing; it only says Free accounts cannot become Marketplace providers. Test first.
+free_edition: partial     # The limitations page says nothing about sharing (Free accounts cannot become Marketplace providers). Observed 2026-12-29: CREATE SHARE, ADD TABLE, CREATE RECIPIENT, GRANT work (log row 35); the recipient side was not run.
 status: draft
-verified_on: null
+verified_on: null
+lab_tested: false        # only the owner sets true, after a real run with evidence in docs/LAB_TEST_LOG.md
 
 # --- storytelling + skills (feed the generated README, the index card and the Badge slide). See docs/STYLE.md ---
 mission:

@@ -261,7 +261,7 @@ I file di workflow fuori da `.github/workflows/` non fanno nulla.
 Morale: una Grande Opera che gira solo sul tuo portatile è un hobby.
 </div>
 
-Note: Ogni carta è un comportamento documentato nei moduli 09 e 11. Free Edition: se CLI e bundle funzionino lì è UNVERIFIED.
+Note: Ogni carta è un comportamento documentato nei moduli 09 e 11. Free Edition: CLI e bundle hanno funzionato lì nella nostra prova del 2026-12-29 (docs/LAB_TEST_LOG.md).
 
 <!-- slide light | eyebrow: 12 - Autovalutazione | src: https://docs.databricks.com/aws/en/dev-tools/bundles/ -->
 ## Autovalutazione: la matrice delle competenze

@@ -1,5 +1,5 @@
 """Builds one synthetic DataDevilAngel gold table (`gold_sales.store_order`) WITH a table comment and a comment on every column.
-No real data, fixed seed. Not executed by the author against a workspace (see sources.yml): run it once and read the log."""
+No real data, fixed seed. Run on a personal Free Edition workspace on 2026-12-29 (docs/LAB_TEST_LOG.md, row 25): 500 rows."""
 import argparse
 import random
 from datetime import date, timedelta

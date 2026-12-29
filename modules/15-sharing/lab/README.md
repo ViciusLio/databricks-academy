@@ -36,7 +36,7 @@ secret or workspace id.
     then drop the table you built (destroying this lab removes only the job; the table stays in `dev_gold_sales`, a schema of the base bundle shared with other labs): `DROP TABLE IF EXISTS <catalog>.dev_gold_sales.store_order;`. Destroy the base bundle last, when you are done with the whole Academy.
 
 ## Notes
-- "Expected" outputs come from the docs and the code, not from a real run. The job and the SQL were not executed.
+- "Expected" outputs come from the docs and the code, except where a step says it was seen in a real run (log rows 25 and 35). Not run: the recipient side (step 8, needs a second metastore).
 - Shares and recipients are not bundle resources (no such key in the resources page on 2026-12-22), so they live in `sql/`.
 - The template folder is not validated by `scripts/validate_bundles.py` (its files are Go templates, not valid YAML until rendered). The
   lab bundle in this folder is.

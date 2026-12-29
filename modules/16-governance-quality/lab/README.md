@@ -20,7 +20,7 @@ mask it with one ABAC policy, certify the table, look at lineage, and clean up. 
 - A workspace with Unity Catalog, a catalog where you can create schemas (`CREATE SCHEMA`), a SQL warehouse (serverless compute is needed by ABAC on some compute and by monitoring).
 - Rights for step 7 and 8: account admin or someone with the governed-tag `CREATE` permission, and `ASSIGN` on the tag and on `system.certification_status`. If you lack them the statements fail: write down which privilege the error names.
 - An account group `pii_readers` (optional, for the "same table, different answer" test).
-- Free Edition: the docs pages read do not say whether governed tags, ABAC, monitoring or bundles work there (UNVERIFIED). Test and report.
+- Free Edition: the docs pages read do not say whether governed tags, ABAC or monitoring work there (UNVERIFIED). Observed 2026-12-29 on a personal workspace: deploy and `sql/01_table_and_quality.sql` (steps 1 to 5) work, the schema is `gov_lab_dev` (docs/LAB_TEST_LOG.md, row 36). Steps 6 onwards were not run: test and report.
 
 ## Steps
 1. `cd modules/16-governance-quality/lab`

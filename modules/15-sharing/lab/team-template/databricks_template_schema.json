@@ -9,8 +9,8 @@
     },
     "catalog": {
       "type": "string",
-      "default": "main",
-      "description": "Unity Catalog catalog for dev and prod schemas",
+      "default": "workspace",
+      "description": "Unity Catalog catalog for dev and prod schemas (on Free Edition the writable catalog was `workspace`; check yours)",
       "order": 2
     }
   },

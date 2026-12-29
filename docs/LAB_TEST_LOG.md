@@ -1,7 +1,6 @@
 # Lab test log
 
-**Nothing has been run yet.** This file starts empty on purpose. Every row below the template is written by the person who ran the command, from the real terminal, never from memory and never by a script or an AI assistant.
-(Nothing was executed against a workspace by the authors of this file, the guide or `academy-bundle/`.)
+**Who ran what.** The file started empty on purpose. Rows 1 to 12 were run by the owner by hand, in a real terminal. From row 13 on, the coordinator session (an AI assistant) ran the commands on the owner's explicit request, on the owner's personal Free Edition workspace, and copied the real output; module 15 SQL (row 35) went through the SQL statements API. Each section below says who ran its rows. The same rule holds for everybody: write what the terminal printed, never from memory.
 
 ## The rule
 
@@ -88,7 +87,7 @@ Only after the rows above exist does anyone get to say "tested".
 
 ## First runs (2026-12-29)
 
-Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, mail and ids removed. Reported to the coordinator through the book session. Rows 1 to 11 were predicted before the result (partial prediction on row 6); rows 12 to 17 were not. Rows 13 to 17 were run by the coordinator session in the owner's terminal, on the owner's request, with the profile `academy-free`.
+Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, mail and ids removed. Reported to the coordinator through the book session. Rows 1 to 11 were predicted before the result (partial prediction on row 6); rows 12 to 17 were not. Rows 13 to 17 were run by the coordinator session in the owner's terminal, on the owner's request, with a personal CLI profile (name not recorded here: use your own, `<your-profile>`).
 
 | # | Workspace | Command | Result | Exact text / data |
 |---|---|---|---|---|
@@ -127,6 +126,7 @@ Run by the owner by hand: CLI 1.14.0, Windows, Python 3.15, `uv` 0.14.0. Host, m
 | 33 | personal Free Edition | `base/` and module 04 with `academy_config.py --apply` (config has `env_prefix: zz_`), profile only from the environment variable `DATABRICKS_CONFIG_PROFILE`, **no `--profile` and no `--var`**: `deploy`, `deploy`, `bundle run land_and_ingest` | ok | the override file was read by `deploy` and by `run`: the table is `workspace.zz_bronze.partner_orders` (150 rows). Cleanup: module destroy (2 deleted), table deleted, base destroy (5 deleted); no `zz_` schema left |
 | 34 | personal Free Edition | `bundle validate` in `base/` with NO profile and no environment variable | FAILED | the CLI fell back to the default profile of the machine and failed to sign in (`invalid_grant`), before doing anything. Lesson: always set the profile (flag or `DATABRICKS_CONFIG_PROFILE`); never rely on the default one |
 | 35 | personal Free Edition | module 15 SQL steps via the SQL statements API (serverless warehouse): `01_document.sql` (column comment, 4 tags, `system.certification_status`), `02_share.sql` (`CREATE SHARE`, `ALTER SHARE ... ADD TABLE ... AS gold_sales.store_order`, `CREATE RECIPIENT ... USING ID` with the id of the own metastore, `GRANT SELECT ON SHARE`) | ok after one fix | 01: all statements ok, including `certified`. 02: `ADD TABLE` first failed `PERMISSION_DENIED: ... grant yourself USE_CATALOG / USE_SCHEMA`; after granting both to the user it worked and `SHOW ALL IN SHARE` listed `gold_sales.store_order`. Recipient with own metastore id created, grant listed. `03_recipient_side.sql` not run: `SHOW PROVIDERS` was empty (needs a second metastore). Cleanup: REVOKE, DROP SHARE, DROP RECIPIENT, revoke the two grants, drop table, destroy module and base; nothing left |
+| 36 | personal Free Edition | module 16 after the review fix (`experimental.skip_name_prefix_for_schema`, default catalog `workspace`): `bundle deploy -t dev` with `DATABRICKS_CONFIG_PROFILE`, then `sql/01_table_and_quality.sql` through the SQL statements API | ok | schema is `workspace.gov_lab_dev` (no user name). Table created, 3 rows inserted, CHECK constraint added, the insert with `country = 'XX'` was rejected with `DELTA_VIOLATE_CONSTRAINT_WITH_VALUES`, column comment ok. Steps 6 onwards (governed tags, ABAC, certification, lineage) not run. Cleanup: `bundle destroy` (1 deleted); nothing left |
 
 What these rows settle:
 

@@ -1,5 +1,5 @@
 """Capstone final task: checks the gold tables are not empty, then defines one metric view over them (module 14 pattern).
-Synthetic data only. Not executed by the author against a workspace: run it once and read the log."""
+Synthetic data only. Run on a personal Free Edition workspace on 2026-12-29 (docs/LAB_TEST_LOG.md, row 28)."""
 import argparse
 
 from pyspark.sql import SparkSession

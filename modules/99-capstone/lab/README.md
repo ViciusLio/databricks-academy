@@ -29,7 +29,7 @@ docs and the config, not pasted from a run. Every command carries `--profile <yo
 - The **base bundle** deployed first (`base/` in the repo root, README there): it creates the five layer schemas. This lab only uses them. For the prod step, deploy the base with `-t prod` too.
 - Optional: `academy.config.yml` and `python scripts/academy_config.py --apply` (repo root) so you do not type `--var` for catalog and prefix.
 - Free Edition allows one active pipeline per type: destroy the pipeline of module 05 or 06 before you deploy this one.
-- Free Edition: the docs are silent on CLI and bundle support there (UNVERIFIED). Test it before you promise it to anyone.
+- Free Edition: the docs are silent on CLI and bundle support there. Observed 2026-12-29 on a personal workspace: base, volume, pipeline and job ran (docs/LAB_TEST_LOG.md, row 28). Step 8 (system tables) and the `prod` target were not run.
 - For step 8 you need access to the system tables (see module 12): they are not enabled or readable by everybody.
 
 ## Steps (each step has a checkpoint and a module to revisit)
@@ -54,7 +54,7 @@ All commands run from this folder. If your catalog is not `workspace` (the catal
    databricks bundle run great_work_run -t dev --profile <your-profile>
    ```
    *Expected:* the CLI prints a run URL and waits. In the workspace, the four tasks succeed.
-   **First thing to check (UNVERIFIED):** the pipeline SQL writes names as `${silver_schema}.dda_order`, the same approach as module 06 (text substitution of the pipeline `configuration`, see the [parameters page](https://docs.databricks.com/aws/en/ldp/parameters)). The first real run of module 05 (2026-12-29) showed that `IDENTIFIER(:schema || '.table')` is rejected in `AUTO CDC INTO`. If the update rejects the `${...}` form, write down the exact error. `apply_governance` (comments and tags on streaming tables and materialized views from a serverless job) is untested too. Open the pipeline and look at the expectation
+   **Checked in a real run (log row 28):** the pipeline SQL writes names as `${silver_schema}.dda_order`, the same approach as module 06 (text substitution of the pipeline `configuration`, see the [parameters page](https://docs.databricks.com/aws/en/ldp/parameters)). The first real run of module 05 (2026-12-29) showed that `IDENTIFIER(:schema || '.table')` is rejected in `AUTO CDC INTO`. The update accepted it. `apply_governance` (comments and tags on streaming tables and materialized views from a serverless job) is untested too. Open the pipeline and look at the expectation
    counts: batch 1 has a few deliberately bad rows (negative or zero quantity, missing customer) that the silver step drops and keeps in
    `silver.dda_order_rejected`. *Checkpoint:* `SELECT count(*) FROM <catalog>.dev_silver.dda_order_rejected` is greater than 0.
    *Stuck? Module 04 (landing), 05 (expectations), 06 (quarantine), 07 (tasks).*
