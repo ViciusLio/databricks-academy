@@ -6,6 +6,8 @@ materialized view. All data is synthetic. Every command carries `--profile <your
 you created yourself (module 00). Never put a host, token or secret in this folder.
 
 ## Prerequisites
+- The **base bundle** deployed first (`base/` in the repo root, README there): it creates the layer schemas. This lab only uses them. For the prod step, deploy the base with `-t prod` too.
+- Optional: `academy.config.yml` and `python scripts/academy_config.py --apply` (repo root) so you do not type `--var` for catalog and prefix.
 - Databricks CLI installed, a recent release (`databricks -v`). Docs: https://docs.databricks.com/aws/en/dev-tools/cli/install
 - A logged-in profile: `databricks auth login --host <workspace-url> --profile <your-profile>`
 - A workspace with Unity Catalog and serverless compute, and a catalog where you can create a schema and a volume (default `workspace`, the catalog we could write to on Free Edition; to change it, pass `--var="catalog=<your-catalog>"` on every command).
@@ -14,7 +16,7 @@ you created yourself (module 00). Never put a host, token or secret in this fold
 
 ## Files
 - `databricks.yml`: variables `catalog` (default `workspace`) and `env_prefix` (`dev_` in dev, empty in prod); targets `dev` (mode development) and `prod` (mode production). Names follow [the naming standard](../../../docs/NAMING_STANDARD.md): the lab writes to the layer schemas `<env_prefix>landing`, `<env_prefix>bronze`, `<env_prefix>silver` and `<env_prefix>gold_sales`, so dev uses `dev_bronze` and so on (no user name: `experimental.skip_name_prefix_for_schema`).
-- `resources/data.yml`: the four schemas and the volume `landing.web_feed`, as bundle resources.
+- `resources/data.yml`: the volume `landing.web_feed` only. The four schemas come from the base bundle (a second bundle declaring them fails with `SCHEMA_ALREADY_EXISTS`, tested).
 - `resources/landing_job.yml`: job `generate_landing` (writes JSON files) and job `apply_governance` (column comments and tags, run after the pipeline).
 - `resources/orders_pipeline.yml`: the pipeline. Serverless, Python and SQL source files; `configuration` for Python and `parameters` for SQL carry the schema names.
 - `src/pipeline/orders.py`: bronze streaming tables (`bronze.web_orders`, `bronze.web_customer_events`), silver table `silver.web_order` with 3 expectations.
@@ -41,8 +43,7 @@ you created yourself (module 00). Never put a host, token or secret in this fold
 9. Full refresh (reprocesses everything): `databricks bundle run orders_pipeline --full-refresh-all --profile <your-profile>`. Check the flag with `databricks bundle run --help` on your CLI version.
 10. Prod target: `databricks bundle deploy --target prod --profile <your-profile>`, run the job and the pipeline with `--target prod`. Prod uses the schemas without prefix (`bronze`, `silver`, `gold_sales`) and `development: false`.
 11. Comments and tags: run `databricks bundle run apply_governance --profile <your-profile>` (after the pipeline update). Then check in Catalog, on `dev_silver.web_order`: the table comment (from the pipeline), the column comments and the tags `domain`, `owner`, `classification`, `pii`; or `SELECT * FROM <catalog>.information_schema.table_tags WHERE schema_name = 'dev_silver';` (the tags page lists `INFORMATION_SCHEMA.TABLE_TAGS`). Run the job a second time: the script clears its own tag keys before setting them, because `SET TAG` raises an error when the key exists (SET TAG page). Whether that works on a serverless job is **untested**; write down any error.
-12. Clean up: `databricks bundle destroy --target dev --profile <your-profile>` (and `--target prod`). The schemas and the volume are bundle resources now, but the `destroy` page does not say what happens to the tables the pipeline created inside them (**not verified**). Look in Catalog and drop what is left with
-    `DROP SCHEMA IF EXISTS <catalog>.dev_gold_sales CASCADE` (and `dev_silver`, `dev_bronze`, `dev_landing`) when you are done. Check the names twice: the big bundle shares these schemas with other modules.
+12. Clean up: `databricks bundle destroy --target dev --profile <your-profile>` (and `--target prod`). This removes the pipeline, the two jobs and the volume. **The tables the pipeline created stay** in the base schemas (tested, 2026-12-29): drop them yourself (SQL editor), for example `DROP TABLE IF EXISTS <catalog>.dev_bronze.web_orders;` and the same for `dev_bronze.web_customer_events`, `dev_silver.web_order`, `dev_silver.web_customer`, `dev_gold_sales.web_revenue_by_city`. Destroy the base bundle last, when you are done with the whole Academy.
 
 ## Notes
 - Table names changed in phase 2 of the naming standard (before: one schema with `orders_bronze`, `orders_silver`, `customers_current`, `revenue_by_city`). The expected row counts come from the fixed seed in `src/generate_landing.py` (200 good orders + 2 bad; 20 customers, 3 updates, 2 deletes).
