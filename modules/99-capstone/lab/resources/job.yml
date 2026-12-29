@@ -22,7 +22,7 @@ resources:
             python_file: ../src/land_files.py
             parameters:
               - --volume-path
-              - /Volumes/${var.catalog}/${resources.schemas.landing.name}/capstone_feed
+              - /Volumes/${var.catalog}/${var.env_prefix}${var.schema_landing}/capstone_feed
               - --batch
               - "{{job.parameters.batch}}"
 
@@ -43,11 +43,11 @@ resources:
               - --catalog
               - ${var.catalog}
               - --silver-schema
-              - ${resources.schemas.silver.name}
+              - ${var.env_prefix}${var.schema_silver}
               - --gold-sales-schema
-              - ${resources.schemas.gold_sales.name}
+              - ${var.env_prefix}${var.schema_gold_sales}
               - --gold-shared-schema
-              - ${resources.schemas.gold_shared.name}
+              - ${var.env_prefix}${var.schema_gold_shared}
 
         - task_key: publish_metrics
           depends_on:
@@ -59,9 +59,9 @@ resources:
               - --catalog
               - ${var.catalog}
               - --gold-sales-schema
-              - ${resources.schemas.gold_sales.name}
+              - ${var.env_prefix}${var.schema_gold_sales}
               - --gold-shared-schema
-              - ${resources.schemas.gold_shared.name}
+              - ${var.env_prefix}${var.schema_gold_shared}
 
       environments:
         - environment_key: default

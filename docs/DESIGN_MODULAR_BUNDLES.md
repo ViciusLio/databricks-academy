@@ -47,7 +47,7 @@ The variables page documents two ways that need no `--var` on each command: the 
 
 1. Config file format and `scripts/academy_config.py`, with a test that reads the example file. Not touching the labs.
 2. `base/` bundle (schemas once). Test: deploy, destroy. **Done 2026-12-29**: five schemas created with the names from the config file and no `--var`; destroy removed them (log row 21).
-3. Move modules to "use schemas by name", one PR per group (**04, 08, 15, 05 and 06 done 2026-12-29**, log rows 22 to 27): 04, 08, 15 first (tested today), then 05, 06 (pipelines: schema names go in the pipeline `configuration`, as in PR 18), then 99.
+3. Move modules to "use schemas by name", one PR per group (**04, 08, 15, 05, 06 and 99 done 2026-12-29**, log rows 22 to 28): 04, 08, 15 first (tested today), then 05, 06 (pipelines: schema names go in the pipeline `configuration`, as in PR 18), then 99.
 4. Generator reads the same file and builds the complete bundle; the old flags stay as a fallback until the new path is tested.
 5. Update the deploy guide and the pilot page; add the cleanup step to every module README.
 
