@@ -86,7 +86,7 @@ Leggi `academy-bundle/build/BUILD_REPORT.md`: elenca, modulo per modulo, cosa è
 | Moduli 00-10 e 15, pipeline del modulo 05 | `python scripts/build_academy_bundle.py --tier core --pipeline 05` |
 | Come sopra, ma la pipeline medallion (06) al posto della 05 | `python scripts/build_academy_bundle.py --tier core --pipeline 06` |
 | Moduli 11-14 (chiedono di più al workspace, vedi matrice) | `python scripts/build_academy_bundle.py --tier ops` |
-| Il capstone | `python scripts/build_academy_bundle.py --tier capstone` |
+| Il capstone | `python scripts/build_academy_bundle.py --tier capstone` (sceglie da solo la pipeline 99; `--pipeline 99` è facoltativo) |
 | Tutto, per testare i limiti apposta | `python scripts/build_academy_bundle.py --tier all --pipeline all` |
 
 Perche una pipeline sola di default: la pagina dei limiti dice "One active pipeline per pipeline type" e non definisce "active". Se una pipeline deployata ma ferma conti o no e **ignoto**.
@@ -176,7 +176,7 @@ Atteso: nome del bundle, target, elenco di job, pipeline, schemi e volumi con li
 ```powershell
 databricks bundle run m00_hello_job -t dev --profile <your-profile> --var="catalog=<your-catalog>"
 ```
-Atteso: un URL di run, poi successo. Le chiavi dei job seguono lo schema `mNN_<chiave del job nel lab>`. Ordine suggerito (ognuno aspetta il precedente; è lo stile Free Edition: una cosa alla volta):
+Atteso: un URL di run, poi successo. Le chiavi dei job seguono lo schema `mNN_<chiave del job nel lab>`. Nei lab singoli le chiavi restano senza prefisso (`hello_job`, `explore_trips`, `delta_lifecycle`, `land_and_ingest`, `build_gold`). Ordine suggerito (ognuno aspetta il precedente; è lo stile Free Edition: una cosa alla volta):
 
 | Ordine | Run | Cosa produce (schema `<schema_prefix>_mNN`) |
 |---|---|---|

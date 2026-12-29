@@ -88,7 +88,7 @@ Choices you can make now:
 | Modules 00 to 10 and 15, pipeline of module 05 | `python scripts/build_academy_bundle.py --tier core --pipeline 05` |
 | Same, but the medallion pipeline (06) instead of 05 | `python scripts/build_academy_bundle.py --tier core --pipeline 06` |
 | Modules 11 to 14 (need more from the workspace, see matrix) | `python scripts/build_academy_bundle.py --tier ops` |
-| The capstone | `python scripts/build_academy_bundle.py --tier capstone` |
+| The capstone | `python scripts/build_academy_bundle.py --tier capstone` (it picks pipeline 99 by itself; `--pipeline 99` is optional) |
 | Everything, to test the limits on purpose | `python scripts/build_academy_bundle.py --tier all --pipeline all` |
 
 Why one pipeline by default: the limits page says "One active pipeline per pipeline type", and does not define "active". Whether a deployed but idle pipeline counts is **unknown**. Build with `--pipeline all` later to find out, and log it.
@@ -178,7 +178,7 @@ Expected: the bundle name, target, and a list of jobs, pipelines, schemas and vo
 ```powershell
 databricks bundle run m00_hello_job -t dev --profile <your-profile> --var="catalog=<your-catalog>"
 ```
-Expected: a run URL, then success. Job keys follow the pattern `mNN_<lab job key>`. Suggested order (each waits for the previous one; this is the Free Edition way: one thing at a time):
+Expected: a run URL, then success. Job keys follow the pattern `mNN_<lab job key>`. In a single lab the keys stay without the prefix (`hello_job`, `explore_trips`, `delta_lifecycle`, `land_and_ingest`, `build_gold`). Suggested order (each waits for the previous one; this is the Free Edition way: one thing at a time):
 
 | Order | Run | What it makes (schema `<schema_prefix>_mNN`) |
 |---|---|---|
