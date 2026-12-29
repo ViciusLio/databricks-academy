@@ -3,7 +3,8 @@ resources:
     orders_pipeline:
       name: pipelines05_orders
       catalog: ${var.catalog}
-      schema: ${var.schema}
+      # Default schema for anything left unqualified. Every table of this lab is written with a qualified name (layer schema).
+      schema: ${resources.schemas.silver.name}
       serverless: true
       # `edition` is left out on purpose: the docs say serverless pipelines require ADVANCED.
       # `development` is left out too: the target `mode` sets it (development: true in dev,
@@ -13,5 +14,14 @@ resources:
             path: ../src/pipeline/orders.py
         - file:
             path: ../src/pipeline/customers.sql
+      # `configuration` is read by the Python file (spark.conf.get); `parameters` by the SQL file (:name, IDENTIFIER(...)).
+      # Docs: https://docs.databricks.com/aws/en/ldp/parameters (parameters are for SQL only; Python uses configuration).
       configuration:
-        landing_path: /Volumes/${var.catalog}/${var.schema}/landing
+        landing_path: /Volumes/${var.catalog}/${resources.schemas.landing.name}/web_feed
+        catalog: ${var.catalog}
+        bronze_schema: ${resources.schemas.bronze.name}
+        silver_schema: ${resources.schemas.silver.name}
+      parameters:
+        bronze_schema: ${resources.schemas.bronze.name}
+        silver_schema: ${resources.schemas.silver.name}
+        gold_sales_schema: ${resources.schemas.gold_sales.name}

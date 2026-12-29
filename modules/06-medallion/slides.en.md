@@ -75,7 +75,7 @@ Note: The "who is the user" row of the docs table is the most useful part: it li
 - Add provenance columns, for example `_metadata.file_name`.
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE bronze_orders AS
+CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:bronze_schema || '.orders') AS
 SELECT *, _metadata.file_name AS _source_file,
        current_timestamp() AS _ingested_at
 FROM STREAM read_files(:orders_path, format => 'json', schema => '... STRING');
@@ -92,11 +92,11 @@ Note: In the lab every bronze column is a STRING. That is deliberate: the bad ro
 - Typical work: schema enforcement, nulls, deduplication, late and out-of-order data, quality checks, type casting, joins.
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE silver_orders_checked (
+CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:silver_schema || '.order_event_checked') (
   CONSTRAINT quantity_positive
     EXPECT (op = 'DELETE' OR quantity > 0) ON VIOLATION DROP ROW
 ) AS SELECT ... try_cast(quantity AS INT) AS quantity ...
-FROM STREAM(bronze_orders);
+FROM STREAM(IDENTIFIER(:bronze_schema || '.orders'));
 ```
 
 Note: Three expectation actions exist: warn (keep, the default), drop, fail. Metrics for warn and drop show in the pipeline UI. We drop AND keep the bad rows in a quarantine table, so nobody loses evidence.
@@ -114,7 +114,7 @@ Note: Three expectation actions exist: warn (keep, the default), drop, fail. Met
 Test: can an analyst find a table, read its name and answer a business question without asking you?
 </div>
 
-Note: The docs example is a weekly_bookings materialized view. In the lab: gold_dim_customer, gold_fact_orders, gold_daily_revenue, gold_revenue_by_city.
+Note: The docs example is a weekly_bookings materialized view. In the lab: gold_shared.customer, gold_sales.order_fact, gold_sales.daily_revenue, gold_sales.revenue_by_city.
 
 <!-- slide light | eyebrow: 06 - Design | src: https://docs.databricks.com/aws/en/lakehouse/medallion, https://docs.databricks.com/aws/en/ldp/unity-catalog, https://docs.databricks.com/aws/en/dev-tools/bundles/resources -->
 ## Layout and naming
@@ -123,15 +123,15 @@ The docs example: one catalog `ops`, one **schema per layer**.
 
 | Layer | Docs example | Lab (our choice) |
 |---|---|---|
-| Bronze | `ops.bronze` | `bronze_orders` |
-| Silver | `ops.silver` | `silver_orders` |
-| Gold | `ops.gold` | `gold_fact_orders` |
+| Bronze | `ops.bronze` | `bronze.orders` (dev: `dev_bronze`) |
+| Silver | `ops.silver` | `silver.order` |
+| Gold | `ops.gold` | `gold_sales.order_fact`, `gold_shared.customer` |
 
-- A pipeline has one default catalog and schema. Other schemas are reachable with fully qualified names.
-- Layer in the name or layer in the schema: pick one rule for the team and write it down.
+- A pipeline has one default catalog and schema. Other schemas are reachable with fully qualified names; in the lab the schema names come from pipeline parameters (`IDENTIFIER(:silver_schema || '.order')`).
+- Layer in the name or layer in the schema: pick one rule for the team and write it down. Ours: layer schemas plus a domain for gold (`gold_sales`).
 - Our suggestion, not a docs rule: let grants follow the docs' intended users of each layer.
 
-Note: The docs describe the schema-per-layer example, they do not forbid prefixes. We use prefixes in the lab only to keep one schema and one pipeline (Free Edition allows one active pipeline per type, if the CLI works there at all: unverified). Exercise 10 in the lab README moves the tables to three schemas.
+Note: Same shape as the docs example (one schema per layer), plus our own rules from docs/NAMING_STANDARD.md: `dev_` prefix in dev and none in prod, business names in silver, a domain in the gold schema. These are our choices, not Databricks rules. One pipeline writes to five schemas (Free Edition allows one active pipeline per type, if the CLI works there at all: unverified). UNVERIFIED: `IDENTIFIER(...)` as the name in `CREATE OR REFRESH STREAMING TABLE` and `STREAM(...)`; the docs show it in USE, CREATE TABLE and SELECT. A first real run decides. `order` is a SQL word, so it is written with backticks.
 
 <!-- slide light | eyebrow: 07 - Cost | src: https://docs.databricks.com/aws/en/lakehouse/medallion -->
 ## How often should data move?
@@ -166,10 +166,10 @@ Note: The sequence must be sortable, never NULL, and one key has one event per s
 ## AUTO CDC: SCD Type 1 and Type 2
 
 ```sql
-CREATE OR REFRESH STREAMING TABLE silver_orders;
+CREATE OR REFRESH STREAMING TABLE IDENTIFIER(:silver_schema || '.`order`');
 
-CREATE FLOW silver_orders_cdc AS AUTO CDC INTO silver_orders
-FROM STREAM(silver_orders_checked)
+CREATE FLOW order_cdc AS AUTO CDC INTO IDENTIFIER(:silver_schema || '.`order`')
+FROM STREAM(IDENTIFIER(:silver_schema || '.order_event_checked'))
 KEYS (order_id)
 APPLY AS DELETE WHEN op = 'DELETE'
 SEQUENCE BY seq
@@ -187,7 +187,7 @@ Note: Orders use Type 1 (we want the current status). Customers use Type 2 (we w
 ## Check quality before the change step
 
 - AUTO CDC evaluates expectations on the **resulting target row**, not on the incoming event.
-- So the lab validates the stream first (`silver_orders_checked`), then applies changes.
+- So the lab validates the stream first (`silver.order_event_checked`), then applies changes.
 - Bad rows are not thrown away: a quarantine table keeps them with their source file.
 - Our note, not a docs sentence: a check that evaluates to NULL is easy to lose. Our quarantine rule wraps the test in `coalesce(..., false)`.
 
@@ -201,13 +201,13 @@ Note: The docs quarantine pattern uses expectations on a private table. Ours is 
 ## A small star in gold
 
 ```sql
-CREATE OR REFRESH MATERIALIZED VIEW gold_dim_customer AS
+CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_shared_schema || '.customer') AS
 SELECT customer_id, name, city
-FROM silver_customers_history WHERE __END_AT IS NULL;   -- current rows
+FROM IDENTIFIER(:silver_schema || '.customer_history') WHERE __END_AT IS NULL;   -- current rows
 
-CREATE OR REFRESH MATERIALIZED VIEW gold_daily_revenue AS
+CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:gold_sales_schema || '.daily_revenue') AS
 SELECT order_date, count(*) AS orders, sum(amount) AS revenue
-FROM gold_fact_orders WHERE status <> 'cancelled'
+FROM IDENTIFIER(:gold_sales_schema || '.order_fact') WHERE status <> 'cancelled'
 GROUP BY order_date;
 ```
 
@@ -246,10 +246,10 @@ Note: Numbers come from simulating the generator rules, the lab was not executed
 
 | Check | Expected |
 |---|---|
-| `bronze_orders` | 62 rows: every event kept |
-| `silver_orders` | 45 rows: 37 + 9 new valid - 1 deleted |
+| `bronze.orders` | 62 rows: every event kept |
+| `silver.order` | 45 rows: 37 + 9 new valid - 1 deleted |
 | order 9 | `cancelled` (the older "shipped" lost) |
-| `silver_orders_quarantine` | 5 rows (order 7 twice, 13, 21, 45) |
+| `silver.order_rejected` | 5 rows (order 7 twice, 13, 21, 45) |
 | customer C002 | two rows in silver history, one current in gold |
 
 Bronze grows, silver stays the size of the truth, gold stays small.

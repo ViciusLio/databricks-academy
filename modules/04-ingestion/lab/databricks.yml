@@ -1,18 +1,25 @@
 # Lab bundle for module 04 (Ingestion). Synthetic data only. No host, no profile, no secrets:
 # pass --profile <your-profile> on the CLI.
+# Schema names follow docs/NAMING_STANDARD.md: this lab writes to the layer schemas `landing` (a volume) and `bronze`,
+# with the environment prefix in front (dev: `dev_landing`, `dev_bronze`; prod: `landing`, `bronze`).
 bundle:
   name: ingestion_lab
 
 include:
   - resources/*.yml
 
+# Without this the CLI adds its own `dev_<user>_` prefix to schemas declared here (development mode), and the job
+# would use another name than the bundle. Same switch as the big bundle (see docs/NAMING_STANDARD.md).
+experimental:
+  skip_name_prefix_for_schema: true
+
 variables:
   catalog:
-    description: Unity Catalog catalog that holds the lab schema (must already exist).
-    default: main
-  schema:
-    description: Schema created by the job (landing volume and bronze table live here).
-    default: ingestion_dev
+    description: Unity Catalog catalog that holds the lab schemas (must already exist). On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.
+    default: workspace
+  env_prefix:
+    description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
+    default: dev_
   batch:
     description: Which synthetic batch to land (1, 2 or 3). Batch 2 adds a column, batch 3 adds another.
     default: "1"
@@ -25,12 +32,12 @@ targets:
     mode: development
     default: true
     variables:
-      schema: ingestion_dev
+      env_prefix: dev_
 
   prod:
     mode: production
     variables:
-      schema: ingestion_prod
+      env_prefix: ""
     # Production mode validates that run_as and permissions are set (same convention as module 09).
     run_as:
       user_name: ${workspace.current_user.userName}

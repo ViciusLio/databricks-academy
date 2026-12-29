@@ -23,7 +23,7 @@
   url: https://docs.databricks.com/aws/en/lakehouse/medallion
   checked_on: '2026-12-22'
   status: confirmed
-  note: Naming in the lab (bronze_/silver_/gold_ prefixes in one schema) is OUR design choice, not a docs rule.
+  note: 'Naming in the lab is OUR design choice, not a docs rule: until 2026-12-29 the lab used bronze_/silver_/gold_ prefixes in one schema; now it writes to the schemas bronze, silver, gold_sales and gold_shared (docs/NAMING_STANDARD.md).'
 - claim: Bronze keeps the raw state of the source, is appended incrementally, is meant for workloads that enrich silver (not analysts), is the single source of truth and enables reprocessing and auditing.
   url: https://docs.databricks.com/aws/en/lakehouse/medallion
   checked_on: '2026-12-22'
@@ -298,3 +298,63 @@
   checked_on: '2026-12-22'
   status: unchecked
   note: UNVERIFIED in combination; now flagged in the slide 3 speaker note (EN and IT).
+- claim: 'experimental.skip_name_prefix_for_schema keeps the CLI development prefix off schemas declared by the bundle.'
+  url: https://docs.databricks.com/aws/en/dev-tools/bundles/reference
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: "Read 2026-12-29 (phase 1 of the naming standard), 'Added in Databricks CLI version 0.255.0'. The key is experimental: confirm in a real deploy."
+- claim: 'SET TAG ON TABLE <name> <key> = <value> exists (Databricks Runtime 16.1+); "If a tag assignment with the same key already exists an exception is raised".'
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-set-tag
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29. Phase 2 labs use ALTER ... SET TAGS instead (next entry) and clear their own keys first. Not run.'
+- claim: 'ALTER MATERIALIZED VIEW and ALTER STREAMING TABLE accept SET TAGS ( tag_name = tag_value [, ...] ) and UNSET TAGS (DBR 16.3+, needs APPLY TAG); ALTER TABLE accepts SET TAGS with string literals.'
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-alter-materialized-view
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29 (also .../sql-ref-syntax-ddl-alter-streaming-table and .../sql-ref-syntax-ddl-alter-table). The pages are marked Databricks SQL: running them from a serverless job task is UNTESTED.'
+- claim: "COMMENT ON COLUMN <relation>.<column> IS '<text>' (DBR 16.1+; relation may be a table, streaming table, view or materialized view) and COMMENT ON TABLE ... IS '<text>'."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-comment
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29. Not run.'
+- claim: 'Tag limits: at most 50 tags per table or column, 1,000 column tags per table, key and value up to 256 characters, keys case sensitive and without . , - = / :, no leading or trailing spaces; tags are stored as plain text and may be replicated globally (no personal data); APPLY TAG, USE SCHEMA, USE CATALOG needed.'
+  url: https://docs.databricks.com/aws/en/database-objects/tags
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29. Tag NAMES used in the labs (domain, owner, classification, pii) are our PROPOSAL, an open decision of docs/NAMING_STANDARD.md.'
+- claim: 'CREATE SCHEMA [IF NOT EXISTS] name [COMMENT ...] is the SQL form; the phase 2 labs create schemas as bundle resources instead.'
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-create-schema
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29.'
+- claim: 'Pipelines accept fully qualified names for datasets outside the default catalog and schema (SQL and Python name=), and create the schema if needed.'
+  url: https://docs.databricks.com/aws/en/ldp/target-schema
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29.'
+- claim: 'Pipeline parameters are strings, read in SQL as :name; in identifier positions wrap them in IDENTIFIER(); Python uses configuration and spark.conf.get.'
+  url: https://docs.databricks.com/aws/en/ldp/parameters
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29. The page shows IDENTIFIER in USE SCHEMA and USE CATALOG, not in CREATE OR REFRESH STREAMING TABLE, AUTO CDC INTO or STREAM(...).'
+- claim: "IDENTIFIER(:p || '.name') is allowed as the subject name of CREATE/ALTER/DROP and for a table referenced in a query."
+  url: https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-names-identifier-clause
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29. Whether it works in CREATE OR REFRESH STREAMING TABLE, AUTO CDC INTO and STREAM(...) of a pipeline is UNVERIFIED: first thing to try on the workspace.'
+- claim: 'Pipeline SQL uses IDENTIFIER(...) for the table name in CREATE OR REFRESH STREAMING TABLE / MATERIALIZED VIEW, in CREATE FLOW ... AUTO CDC INTO and inside STREAM(...).'
+  url: https://docs.databricks.com/aws/en/ldp/parameters
+  checked_on: '2026-12-29'
+  status: unchecked
+  note: 'No page read shows this exact use. Fallback: USE SCHEMA IDENTIFIER(:schema) per file (shown on the page).'
+- claim: 'CREATE MATERIALIZED VIEW (pipelines): COMMENT clause for the table; column comments only inside a typed column list; no tag clause.'
+  url: https://docs.databricks.com/aws/en/ldp/developer/ldp-sql-ref-create-materialized-view
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29. This is why the labs add column comments and tags in a separate script after the update.'
+- claim: 'override_schema (comments for some columns) is Beta, Python only, not for AUTO CDC targets.'
+  url: https://docs.databricks.com/aws/en/ldp/developer/partial-schema-inference
+  checked_on: '2026-12-29'
+  status: confirmed
+  note: 'Read live 2026-12-29. Not used.'

@@ -7,8 +7,11 @@ What it does, per selected module:
   * reads lab/databricks.yml and the files named in its `include`;
   * renames every resource key to mNN_<key> (and every ${resources.<type>.<key>} reference to match);
   * prefixes the `name` of jobs, pipelines and cluster policies with mNN_;
-  * maps variables: `catalog` is shared, `schema` / `schema_name` become ${var.env_prefix}sandbox_mNN (one schema per module, standard in docs/NAMING_STANDARD.md),
-    every other variable becomes mNN_<name> with the module's own default;
+  * maps variables: `catalog` and `env_prefix` are shared; a lab that still has the old `schema` / `schema_name` variable gets ${var.env_prefix}sandbox_mNN
+    (one schema per module, phase 1 of docs/NAMING_STANDARD.md); every other variable becomes mNN_<name> with the module's own default;
+  * layer schemas (phase 2): a lab that declares `schemas.<layer>` with the name ${var.env_prefix}landing|bronze|silver|gold_<domain> keeps the key as it is,
+    and the build declares each layer schema ONCE in resources/schemas.yml, shared by all modules (two labs that declare the same layer must agree on
+    catalog and name, otherwise the build fails);
   * rewrites relative paths (../src/x.py -> ../mNN/src/x.py) and copies lab/src (and lab/sql) to <out>/mNN/;
   * carries over the per-target variable overrides and per-target resource overrides of the module.
 Then it writes <out>/databricks.yml (targets dev and prod), <out>/resources/*.yml and <out>/BUILD_REPORT.md
@@ -74,7 +77,8 @@ MODULES: dict[str, dict] = {
 TIER_ORDER = ["core", "ops", "capstone"]
 SCHEMA_VARS = {"schema", "schema_name"}
 SCHEMA_NAME_RE = r"\$\{var\.env_prefix\}(landing|bronze|silver|gold_[a-z]+|sandbox_m\d\d)"
-SHARED_VARS = {"catalog"}
+LAYER_SCHEMA_RE = r"\$\{var\.env_prefix\}(landing|bronze|silver|gold_[a-z]+)"  # phase 2: schemas shared by all modules
+SHARED_VARS = {"catalog", "env_prefix"}
 PREFIXED_NAME_TYPES = {"jobs", "pipelines", "cluster_policies"}
 ALLOWED_TYPES = {"jobs", "pipelines", "schemas", "volumes", "cluster_policies"}
 FORBIDDEN_COMPUTE_KEYS = {"new_cluster", "job_clusters", "existing_cluster_id", "clusters"}
@@ -147,6 +151,7 @@ class ModuleBuild:
         self.artifacts: dict[str, dict] = {}
         self.keymap: dict[str, dict[str, str]] = {}  # type -> {old key: new key}
         self.used_vars: set[str] = set()
+        self.shared_schemas: dict[str, dict] = {}  # layer schemas declared by this lab (key = layer name), declared once in the big bundle
 
     # variable mapping -------------------------------------------------------------------------------------------------------
     def map_var(self, name: str) -> str:
@@ -203,8 +208,11 @@ class ModuleBuild:
         # key map first (so references between files resolve)
         for _, data in raw_files:
             for typ, items in (data.get("resources") or {}).items():
-                for key in items:
-                    self.keymap.setdefault(typ, {})[key] = f"m{mid}_{key}"
+                for key, item in items.items():
+                    if typ == "schemas" and re.fullmatch(LAYER_SCHEMA_RE, str((item or {}).get("name", ""))):
+                        self.keymap.setdefault(typ, {})[key] = key   # shared layer schema: same key in every module
+                    else:
+                        self.keymap.setdefault(typ, {})[key] = f"m{mid}_{key}"
         # artifacts of the module (module 08 wheel)
         for akey, art in (self.root.get("artifacts") or {}).items():
             a = copy.deepcopy(art)
@@ -220,10 +228,18 @@ class ModuleBuild:
                     new_key = self.keymap[typ][key]
                     if typ in PREFIXED_NAME_TYPES and isinstance(item, dict) and isinstance(item.get("name"), str):
                         item["name"] = f"m{mid}_{item['name']}"
+                    if typ == "schemas" and re.fullmatch(LAYER_SCHEMA_RE, str(item.get("name", ""))):
+                        self.shared_schemas[new_key] = item
+                        self.notes.append(f"layer schema `{key}` (`{item['name']}`) is declared once in `resources/schemas.yml`, shared with the other modules")
+                        continue
                     new_items[new_key] = item
-                res[typ] = new_items
+                if new_items:
+                    res[typ] = new_items
+                else:
+                    del res[typ]
             out_name = f"resources/m{mid}_{Path(rel).name}"
-            self.files_out[out_name] = out
+            if res:
+                self.files_out[out_name] = out
         # variable declarations (only the ones the kept resources use)
         decl = self.root.get("variables") or {}
         for name in sorted(self.used_vars):
@@ -259,7 +275,9 @@ class ModuleBuild:
         bundle = self.root.get("bundle") or {}
         if bundle.get("engine"):
             self.notes.append(f"`bundle.engine: {bundle['engine']}` is only set in the big bundle when --with-cluster-policy is used")
-        unknown = set(self.root) - {"bundle", "include", "variables", "targets", "permissions", "artifacts"}
+        if "experimental" in self.root:
+            self.notes.append("`experimental` of the lab not carried over: the big bundle sets `skip_name_prefix_for_schema` once at the top")
+        unknown = set(self.root) - {"bundle", "include", "variables", "targets", "permissions", "artifacts", "experimental"}
         if unknown:
             raise BuildError(f"module {mid}: top-level keys not handled by the generator: {sorted(unknown)}")
 
@@ -353,17 +371,25 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
         builds.append(mb)
 
     all_resources: dict[str, dict] = {}
+    shared_schemas: dict[str, dict] = {}
     for mb in builds:
+        for key, sc in mb.shared_schemas.items():
+            have = shared_schemas.get(key)
+            if have and (have.get("catalog_name"), have.get("name")) != (sc.get("catalog_name"), sc.get("name")):
+                raise BuildError(f"layer schema `{key}` is declared differently by two modules: {have.get('name')} vs {sc.get('name')}")
+            shared_schemas.setdefault(key, sc)
         for fname, data in mb.files_out.items():
             for typ, items in (data.get("resources") or {}).items():
                 for key in items:
                     if key in all_resources.get(typ, {}):
                         raise BuildError(f"duplicate resource key {typ}.{key}")
                 all_resources.setdefault(typ, {}).update(items)
+    if shared_schemas:
+        all_resources.setdefault("schemas", {}).update(shared_schemas)
     variables = {
         "catalog": {"description": "Unity Catalog catalog that holds every Academy schema. It must already exist and you must be able to create schemas in it. On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.",
                     "default": "workspace"},
-        "env_prefix": {"description": "Environment prefix of every schema name: `dev_` in dev, empty in prod. Module NN writes to <env_prefix>sandbox_mNN (for example dev_sandbox_m03). It does not contain your user name: the CLI development prefix is switched off for schemas (experimental.skip_name_prefix_for_schema), so the bundle and the jobs use the same name.",
+        "env_prefix": {"description": "Environment prefix of every schema name: `dev_` in dev, empty in prod. Layer schemas are <env_prefix>landing, <env_prefix>bronze, <env_prefix>silver, <env_prefix>gold_<domain> (for example dev_bronze); a module that has not moved to layers yet writes to <env_prefix>sandbox_mNN (for example dev_sandbox_m03). It does not contain your user name: the CLI development prefix is switched off for schemas (experimental.skip_name_prefix_for_schema), so the bundle and the jobs use the same name.",
                        "default": "dev_"},
     }
     targets = {
@@ -447,6 +473,8 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
         for fname, data in mb.files_out.items():
             (out / fname).write_text(dump(data), encoding="utf-8")
         copied[mb.mid] = mb.copy_sources(out)
+    if shared_schemas:
+        (out / "resources" / "schemas.yml").write_text(dump({"resources": {"schemas": shared_schemas}}), encoding="utf-8")
     for fname, data in chain_files.items():
         (out / fname).write_text(dump(data), encoding="utf-8")
 
@@ -454,7 +482,7 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
     lines = ["# BUILD_REPORT (generated)", "",
              "Nothing here was executed against a workspace. This file says what the build did, so you can check it.", "",
              f"- tier: `{tier}`, pipeline slot: `{applied}`, cluster policy: `{'yes' if with_cluster_policy else 'no'}`",
-             f"- bundle name: `academy_{tier}`; targets: `dev`, `prod`; schema of module NN: `<env_prefix>sandbox_mNN` (dev: `dev_sandbox_mNN`, prod: `sandbox_mNN`; see docs/NAMING_STANDARD.md)",
+             f"- bundle name: `academy_{tier}`; targets: `dev`, `prod`; layer schemas `<env_prefix>landing|bronze|silver|gold_<domain>` (dev: `dev_bronze`, prod: `bronze`) declared once in `resources/schemas.yml`: {', '.join('`'+k+'`' for k in shared_schemas) or 'none'}; modules not moved yet write to `<env_prefix>sandbox_mNN` (see docs/NAMING_STANDARD.md)",
              f"- jobs: {len(all_resources.get('jobs', {}))}, pipelines: {len(all_resources.get('pipelines', {}))}, "
              f"schemas: {len(all_resources.get('schemas', {}))}, volumes: {len(all_resources.get('volumes', {}))}, "
              f"cluster policies: {len(all_resources.get('cluster_policies', {}))}", "",

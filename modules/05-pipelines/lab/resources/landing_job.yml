@@ -9,8 +9,30 @@ resources:
             parameters:
               - --catalog
               - ${var.catalog}
-              - --schema
-              - ${var.schema}
+              - --landing-schema
+              - ${resources.schemas.landing.name}
+              - --volume
+              - web_feed
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "2"
+
+    # Run it AFTER a pipeline update: it adds column comments and tags to the silver and gold tables (a pipeline cannot declare tags).
+    apply_governance:
+      name: pipelines05_apply_governance
+      tasks:
+        - task_key: apply_governance
+          spark_python_task:
+            python_file: ../src/apply_governance.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --silver-schema
+              - ${resources.schemas.silver.name}
+              - --gold-sales-schema
+              - ${resources.schemas.gold_sales.name}
           environment_key: default
       environments:
         - environment_key: default
