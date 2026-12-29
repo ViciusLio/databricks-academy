@@ -1,6 +1,6 @@
 # Naming standard for the Academy schemas
 
-Status: **our own convention, not a Databricks rule.** Phase 1 (names in the big bundle) is implemented; phase 2 (labs write into layer schemas) is done in code for modules 04, 05 and 06 and planned for the rest. Nothing here was run by the author of this page: the first deploy was done by the owner (see `docs/LAB_TEST_LOG.md`).
+Status: **our own convention, not a Databricks rule.** Phase 1 (names in the big bundle) is implemented; phase 2 (labs write into layer schemas) is done in code for modules 04, 05, 06 and 08 and planned for the rest. Nothing here was run by the author of this page: the first deploy was done by the owner (see `docs/LAB_TEST_LOG.md`).
 
 ## Why
 
@@ -38,7 +38,8 @@ Status per module (nothing here was run by the author; the owner tests on a work
 | 04 ingestion | **done in code, untested** | volume `landing.partner_orders`, table `bronze.partner_orders` |
 | 05 pipelines | **done in code, untested** | volume `landing.web_feed`; `bronze.web_orders`, `bronze.web_customer_events`; `silver.web_order`, `silver.web_customer`; `gold_sales.web_revenue_by_city` |
 | 06 medallion | **done in code, untested** | volume `landing.shop_changes`; `bronze.orders`, `bronze.customers`; `silver.order`, `silver.order_event_checked`, `silver.order_rejected`, `silver.customer_history`; `gold_shared.customer`; `gold_sales.order_fact`, `gold_sales.daily_revenue`, `gold_sales.revenue_by_city` |
-| 08, 15, 99 | planned (own PRs) | still write in one schema with table prefixes |
+| 08 transformations | **done in code, untested** | `bronze.pos_orders`, `silver.pos_order`, `gold_sales.pos_daily_revenue` (wheel job, comments and tags applied by its third task) |
+| 15, 99 | planned (own PRs) | still write in one schema with table prefixes |
 
 How it works:
 

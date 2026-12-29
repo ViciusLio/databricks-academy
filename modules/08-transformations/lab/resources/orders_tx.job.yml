@@ -1,4 +1,19 @@
 resources:
+  # Layer schemas of the naming standard. The key is the layer name: the big bundle declares each of these ONCE and shares it.
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}bronze
+      comment: Raw data, one table per source entity, append only (synthetic Academy data)
+    silver:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}silver
+      comment: Business view, cleaned entities with business names (synthetic Academy data)
+    gold_sales:
+      catalog_name: ${var.catalog}
+      name: ${var.env_prefix}gold_sales
+      comment: Sales data products, shared by domain (synthetic Academy data)
+
   jobs:
     orders_tx:
       name: orders_tx
@@ -10,8 +25,12 @@ resources:
             parameters:
               - --catalog
               - ${var.catalog}
-              - --schema
-              - ${var.schema}
+              - --bronze-schema
+              - ${resources.schemas.bronze.name}
+              - --silver-schema
+              - ${resources.schemas.silver.name}
+              - --gold-schema
+              - ${resources.schemas.gold_sales.name}
               - --rows
               - ${var.row_count}
           environment_key: default
@@ -25,8 +44,29 @@ resources:
             parameters:
               - --catalog
               - ${var.catalog}
-              - --schema
-              - ${var.schema}
+              - --bronze-schema
+              - ${resources.schemas.bronze.name}
+              - --silver-schema
+              - ${resources.schemas.silver.name}
+              - --gold-schema
+              - ${resources.schemas.gold_sales.name}
+          environment_key: default
+        # Table comments, column comments and tags (names proposed in docs/NAMING_STANDARD.md).
+        - task_key: apply_governance
+          depends_on:
+            - task_key: check
+          python_wheel_task:
+            package_name: orders_tx
+            entry_point: govern
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --bronze-schema
+              - ${resources.schemas.bronze.name}
+              - --silver-schema
+              - ${resources.schemas.silver.name}
+              - --gold-schema
+              - ${resources.schemas.gold_sales.name}
           environment_key: default
       environments:
         - environment_key: default
