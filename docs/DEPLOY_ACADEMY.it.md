@@ -92,6 +92,20 @@ Leggi `academy-bundle/build/BUILD_REPORT.md`: elenca, modulo per modulo, cosa è
 Perche una pipeline sola di default: la pagina dei limiti dice "One active pipeline per pipeline type" e non definisce "active". Se una pipeline deployata ma ferma conti o no e **ignoto**.
 Costruisci con `--pipeline all` più avanti per scoprirlo, e annotalo. Deploya un tier alla volta: i tier sono bundle diversi (`academy_core`, `academy_ops`, ...); costruire `all` dopo `core` proverebbe a ricreare gli stessi job.
 
+### Costruisci dal file di configurazione
+
+Se hai compilato `academy.config.yml` (copia di `academy.config.example.yml`, vedi `scripts/academy_config.py`), puoi saltare le scelte sopra:
+
+```powershell
+python scripts/build_academy_bundle.py --config academy.config.yml
+```
+- Il file è usato di default se esiste nella radice del repo; senza, la build funziona come prima.
+- `modules` sceglie i moduli. Tra i moduli con pipeline (05, 06, 12, 99) solo il primo elencato prende l'unico slot pipeline di Free Edition; gli altri sono segnalati come saltati.
+- `workspace.catalog`, `workspace.env_prefix` e i nomi in `schemas` diventano i default delle variabili del bundle (e del target `dev`). I valori di governance diventano default solo se un modulo costruito dichiara una variabile per loro; altrimenti `BUILD_REPORT.md` dice che sono stati ignorati.
+- Se passi anche `--tier`, `--pipeline` o `--with-cluster-policy`, decidono i flag i moduli e `BUILD_REPORT.md` lo dice.
+- Il profilo del file non viene mai scritto nel bundle. La build scrive anche `.databricks/bundle/dev/variable-overrides.json` (solo variabili dichiarate dal bundle; `--no-overrides` lo salta).
+- Non viene deployato nulla: `bundle validate` e `bundle deploy` restano con `--profile <your-profile>`.
+
 ## 6. Smoke test: l'hello job del modulo 00 (qui scopri se la CLI funziona)
 
 Usa il piccolo lab originale, non il bundle grande. Se qualcosa si rompe, vuoi il sospettato più piccolo possibile.

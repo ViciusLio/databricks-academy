@@ -93,6 +93,20 @@ Choices you can make now:
 Why one pipeline by default: the limits page says "One active pipeline per pipeline type", and does not define "active". Whether a deployed but idle pipeline counts is **unknown**. Build with `--pipeline all` later to find out, and log it.
 Pick one tier at a time and deploy that. The tiers are different bundles (`academy_core`, `academy_ops`, ...); building `all` after `core` would try to create the same job names again.
 
+### Build from the configuration file
+
+If you filled `academy.config.yml` (copy of `academy.config.example.yml`, see `scripts/academy_config.py`), you can skip the choices above:
+
+```powershell
+python scripts/build_academy_bundle.py --config academy.config.yml
+```
+- The file is used by default when it exists in the repo root; without it the build works exactly as before.
+- `modules` selects the modules. Of the pipeline modules (05, 06, 12, 99) only the first one listed gets the single Free Edition pipeline slot; the others are reported as skipped.
+- `workspace.catalog`, `workspace.env_prefix` and the `schemas` names become the defaults of the bundle variables (and of target `dev`). Governance values become defaults only if a built module declares a variable for them; otherwise `BUILD_REPORT.md` says they were ignored.
+- If you also pass `--tier`, `--pipeline` or `--with-cluster-policy`, the flags choose the modules and `BUILD_REPORT.md` says so.
+- The profile in the file is never written into the bundle. The build also writes `.databricks/bundle/dev/variable-overrides.json` (only variables the bundle declares; `--no-overrides` skips it).
+- Nothing is deployed: you still run `bundle validate` and `bundle deploy` with `--profile <your-profile>`.
+
 ## 6. Smoke test: the module 00 hello job (this is where you find out if the CLI works at all)
 
 Use the small original lab, not the big bundle. If something breaks, you want the smallest possible suspect.

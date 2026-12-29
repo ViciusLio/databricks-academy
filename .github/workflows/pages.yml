@@ -19,6 +19,7 @@ jobs:
         uses: databricks/setup-cli@main
       - run: python scripts/validate_bundles.py
       - run: python scripts/academy_config.py --selftest
+      - run: python scripts/build_academy_bundle.py --selftest
       - uses: actions/upload-pages-artifact@v3
         with: {path: _site}
   deploy:

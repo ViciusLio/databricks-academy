@@ -28,9 +28,21 @@ Free Edition guard rails (docs: https://docs.databricks.com/aws/en/getting-start
   * "Max of 5 concurrent job tasks per account": the lint estimates the widest level of every job (a lint, not a proof);
   * custom compute is not supported: the cluster policy of module 13 is left out unless --with-cluster-policy.
 
+Configuration file (optional, step 4 of docs/DESIGN_MODULAR_BUNDLES.md): `--config academy.config.yml` (the default when that file exists, else the
+build behaves as before). It is read and checked with scripts/academy_config.py and decides:
+  * the modules (config `modules`; of the pipeline modules 05, 06, 12, 99 only the FIRST listed gets the one Free Edition pipeline slot, the others are
+    reported under "Skipped modules", the same note as with --pipeline);
+  * the defaults of the variables `catalog`, `env_prefix` (and the dev target) and `schema_*` (the schemas declared are still those of base/resources/schemas.yml);
+  * governance values: a default only for a variable some built module declares (mNN_reader_group), otherwise BUILD_REPORT.md says they were ignored.
+If --tier, --pipeline or --with-cluster-policy are given too, the flags choose the modules and BUILD_REPORT.md says so (the config still sets the defaults).
+The profile in the config is never written anywhere. After the build, <out>/.databricks/bundle/dev/variable-overrides.json is written (only variables
+the generated bundle declares); --no-overrides skips it.
+
 Usage:
   python scripts/build_academy_bundle.py --tier core --pipeline 05 [--out DIR]
+  python scripts/build_academy_bundle.py --config academy.config.yml [--out DIR]
   python scripts/build_academy_bundle.py --list
+  python scripts/build_academy_bundle.py --selftest
 """
 from __future__ import annotations
 
@@ -45,6 +57,9 @@ import tempfile
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import academy_config  # noqa: E402  (parser and validator of academy.config.yml; reused, not copied)
 
 REPO = Path(__file__).resolve().parent.parent
 MARKER = ".generated-by-build_academy_bundle"
@@ -135,6 +150,40 @@ def select_modules(tier: str, pipeline: str) -> tuple[list[str], list[tuple[str,
             continue
         build.append(m)
     return build, skipped, applied
+
+
+def select_from_config(ids: list) -> tuple[list[str], list[tuple[str, str]], str]:
+    """Modules named by the config. Same rule as select_modules: ONE pipeline module (the first listed) gets the Free Edition pipeline slot."""
+    want = [str(m).zfill(2) if isinstance(m, int) else str(m) for m in ids]
+    for m in want:
+        if m not in MODULES:
+            raise BuildError(f"config modules: `{m}` is not mapped in the generator yet (mapped: {', '.join(MODULES)})")
+    chosen = [m for m in want if MODULES[m].get("pipeline")][:1]
+    applied = ",".join(chosen) if chosen else "none"
+    build, skipped = [], []
+    for m in MODULES:   # catalog order, whatever the order in the config
+        if m not in want:
+            continue
+        if MODULES[m].get("pipeline") and m not in chosen:
+            skipped.append((m, 'owns a Lakeflow pipeline and the Free Edition page says "One active pipeline per pipeline type"; '
+                               f"pipeline slot given to: {applied} (the first pipeline module in the config). Rebuild with --pipeline {m} to use it instead."))
+            continue
+        build.append(m)
+    return build, skipped, applied
+
+
+def load_config(path: Path) -> dict:
+    """Reads and validates the config with scripts/academy_config.py. Placeholders only warn: the generator never uses the profile."""
+    try:
+        cfg = academy_config.load(path)
+    except SystemExit as e:
+        raise BuildError(str(e))
+    errors, warns = academy_config.validate(cfg, academy_config.known_modules(REPO), strict_placeholders=False)
+    if errors:
+        raise BuildError(f"{path}:\n  - " + "\n  - ".join(errors))
+    for w in warns:
+        print("warning:", w, file=sys.stderr)
+    return cfg
 
 
 # --- transformation of one module -----------------------------------------------------------------------------------------
@@ -364,8 +413,15 @@ def lint(resources: dict, pipelines_allowed: int | None) -> list[str]:
 
 
 # --- assemble -------------------------------------------------------------------------------------------------------------
-def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False, allow_chain: bool = True) -> dict:
-    mids, skipped, applied = select_modules(tier, pipeline)
+def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False, allow_chain: bool = True,
+          config: dict | None = None, select_by_config: bool = False, write_overrides: bool = True) -> dict:
+    """config: the parsed academy.config.yml (defaults of the variables). select_by_config: the config's `modules` choose the modules
+    (otherwise tier/pipeline do, and when a config is given the report says the flags won)."""
+    if config is not None and select_by_config:
+        tier = "config"
+        mids, skipped, applied = select_from_config(config["modules"])
+    else:
+        mids, skipped, applied = select_modules(tier, pipeline)
     if not mids:
         raise BuildError("no module selected")
     builds = []
@@ -420,6 +476,26 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
             if mb.target_resources[t]:
                 targets[t].setdefault("resources", {})
                 deep_merge(targets[t]["resources"], mb.target_resources[t])
+
+    # defaults from the config: only for variables this bundle declares
+    config_lines: list[str] = []
+    if config is not None:
+        for name, val in academy_config.resolve(config, "dev").items():
+            targets_var = [v for v in academy_config.variable_for(set(variables), name)]
+            if not targets_var:
+                if name.startswith(("governance_", "reader_group")):
+                    config_lines.append(f"config value `{name}` ignored: no built module declares a variable for it")
+                elif name.startswith("schema_"):
+                    config_lines.append(f"config value `{name}` ignored: base/resources/schemas.yml declares no such layer schema")
+                continue
+            if academy_config.PLACEHOLDER.search(val):
+                config_lines.append(f"config value `{name}` is still a placeholder (`{val}`): the default of the variable was left as it is")
+                continue
+            for var in targets_var:
+                variables[var]["default"] = val
+                config_lines.append(f"default of `{var}` = `{val}` (from the config)")
+            if name == "env_prefix":
+                targets["dev"]["variables"]["env_prefix"] = val
 
     # optional chained run
     chain_files: dict[str, dict] = {}
@@ -494,6 +570,8 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
     # report
     lines = ["# BUILD_REPORT (generated)", "",
              "Nothing here was executed against a workspace. This file says what the build did, so you can check it.", "",
+             *([f"- configuration file: used (modules {'chosen by the config' if select_by_config else 'chosen by the flags --tier/--pipeline: the flags win over the config `modules`'}); the profile is not written anywhere"]
+               if config is not None else []),
              f"- tier: `{tier}`, pipeline slot: `{applied}`, cluster policy: `{'yes' if with_cluster_policy else 'no'}`",
              f"- bundle name: `academy_{tier}`; targets: `dev`, `prod`; layer schemas `<env_prefix>landing|bronze|silver|gold_<domain>` (dev: `dev_bronze`, prod: `bronze`) declared once in `resources/schemas.yml`: {', '.join('`'+k+'`' for k in shared_schemas) or 'none'}; modules not moved yet write to `<env_prefix>sandbox_mNN` (see docs/NAMING_STANDARD.md)",
              f"- jobs: {len(all_resources.get('jobs', {}))}, pipelines: {len(all_resources.get('pipelines', {}))}, "
@@ -521,17 +599,35 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
         for m, why in skipped:
             lines.append(f"- {m} ({MODULES[m]['slug']}): {why}")
         lines.append("")
+    if config_lines:
+        lines += ["## From the configuration file", ""] + [f"- {x}" for x in config_lines] + [""]
     (out / "BUILD_REPORT.md").write_text("\n".join(lines), encoding="utf-8")
-    return {"modules": mids, "skipped": skipped, "pipeline": applied, "out": out, "resources": all_resources}
+    overrides = None
+    if config is not None and write_overrides:
+        declared = academy_config.declared_variables(out)
+        picked = {}
+        for name, val in academy_config.resolve(config, "dev").items():
+            if academy_config.PLACEHOLDER.search(val):
+                continue
+            for var in academy_config.variable_for(declared, name):
+                picked[var] = val
+        written = academy_config.apply_plan([("big bundle (generated)", out, picked)], "dev")
+        overrides = written[0] if written else None
+    return {"overrides": overrides, "modules": mids, "skipped": skipped, "pipeline": applied, "out": out, "resources": all_resources}
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--tier", default="core", choices=TIER_ORDER + ["all"])
-    ap.add_argument("--pipeline", default="auto",
+    ap.add_argument("--config", type=Path, default=None,
+                    help="academy.config.yml (default: the one in the repo root if it exists). It picks the modules and the defaults of the variables; "
+                         "--tier/--pipeline/--with-cluster-policy win for the module choice")
+    ap.add_argument("--no-overrides", action="store_true", help="with a config: do not write .databricks/bundle/dev/variable-overrides.json")
+    ap.add_argument("--selftest", action="store_true", help="build from a made-up config in a temp folder and check the output")
+    ap.add_argument("--tier", default=None, choices=TIER_ORDER + ["all"])
+    ap.add_argument("--pipeline", default=None,
                     help="which pipeline module gets the single Free Edition pipeline slot: 05, 06, 12, 99, all (to test the limit), none, or auto (first in the tier)")
     ap.add_argument("--out", default=str(DEFAULT_OUT))
-    ap.add_argument("--with-cluster-policy", action="store_true", help="also build the cluster policy of module 13 (sets bundle.engine: direct)")
+    ap.add_argument("--with-cluster-policy", action="store_true", default=False, help="also build the cluster policy of module 13 (sets bundle.engine: direct)")
     ap.add_argument("--no-chain", action="store_true", help="do not generate the chained job")
     ap.add_argument("--list", action="store_true", help="list tiers and modules, then exit")
     a = ap.parse_args(argv)
@@ -540,15 +636,79 @@ def main(argv=None) -> int:
             print(t + ": " + ", ".join(m for m, c in MODULES.items() if c["tier"] == t))
         print("pipeline modules: " + ", ".join(m for m, c in MODULES.items() if c.get("pipeline")))
         return 0
+    if a.selftest:
+        return selftest()
+    flags_given = a.tier is not None or a.pipeline is not None or a.with_cluster_policy
+    cfg_path = a.config or (academy_config.DEFAULT_CONFIG if academy_config.DEFAULT_CONFIG.exists() else None)
     try:
-        r = build(a.tier, a.pipeline, Path(a.out).resolve(), a.with_cluster_policy, not a.no_chain)
+        cfg = load_config(cfg_path) if cfg_path else None
+        r = build(a.tier or "core", a.pipeline or "auto", Path(a.out).resolve(), a.with_cluster_policy, not a.no_chain,
+                  config=cfg, select_by_config=cfg is not None and not flags_given, write_overrides=not a.no_overrides)
     except BuildError as e:
         print(f"build failed: {e}", file=sys.stderr)
         return 1
     print(f"built {len(r['modules'])} modules into {r['out']} (pipeline slot: {r['pipeline']})")
     for m, why in r["skipped"]:
         print(f"  skipped {m}: {why}")
+    if r.get("overrides"):
+        print(f"  wrote {r['overrides']}")
     return 0
+
+
+def selftest() -> int:
+    ok = True
+
+    def check(cond: bool, what: str) -> None:
+        nonlocal ok
+        print(("ok   " if cond else "FAIL ") + what)
+        ok &= bool(cond)
+
+    with tempfile.TemporaryDirectory(prefix="academy_gen_selftest_") as tmp:
+        tmp = Path(tmp)
+        cfg_text = ("workspace:\n  profile: madeup-profile\n  catalog: test_cat\n  env_prefix: tst_\n"
+                    "schemas:\n  landing: landing\n  bronze: bronze\n  silver: silver\n  gold: [gold_shared, gold_sales]\n"
+                    "governance:\n  tags: [domain]\n  owner: Madeup Team\n  readers_group: madeup readers\n"
+                    "modules: [\"00\", \"03\", \"04\", \"06\", \"05\", \"99\"]\n")
+        cfg_file = tmp / "my.config.yml"
+        cfg_file.write_text(cfg_text, encoding="utf-8")
+        cfg = load_config(cfg_file)
+        out = tmp / "out"
+        r = build("core", "auto", out, config=cfg, select_by_config=True)
+        check(r["modules"] == ["00", "03", "04", "06"], f"config modules selected, first pipeline module (06) kept ({r['modules']})")
+        check([m for m, _ in r["skipped"]] == ["05", "99"], "the other pipeline modules are reported as skipped")
+        root = yaml.safe_load((out / "databricks.yml").read_text(encoding="utf-8"))
+        v = root["variables"]
+        check(v["catalog"]["default"] == "test_cat" and v["env_prefix"]["default"] == "tst_", "catalog and env_prefix defaults come from the config")
+        check(root["targets"]["dev"]["variables"]["env_prefix"] == "tst_" and root["targets"]["prod"]["variables"]["env_prefix"] == "", "target dev gets the prefix, prod stays empty")
+        base_schemas = load_yaml(REPO / "base" / "resources" / "schemas.yml")["resources"]["schemas"]
+        got = load_yaml(out / "resources" / "schemas.yml")["resources"]["schemas"]
+        check(all(got[k] == base_schemas[k] for k in got) and got, "resources/schemas.yml matches base/resources/schemas.yml")
+        ov = out / ".databricks" / "bundle" / "dev" / "variable-overrides.json"
+        check(ov.exists(), "variable-overrides.json written")
+        data = json.loads(ov.read_text(encoding="utf-8")) if ov.exists() else {}
+        check(data.get("catalog") == "test_cat" and set(data) <= set(v), "overrides hold only declared variables")
+        everything = " ".join(p.read_text(encoding="utf-8", errors="ignore") for p in out.rglob("*") if p.is_file())
+        check("madeup-profile" not in everything, "the profile is written nowhere")
+        report = (out / "BUILD_REPORT.md").read_text(encoding="utf-8")
+        check("From the configuration file" in report and "chosen by the config" in report, "BUILD_REPORT.md mentions the config")
+        # flags win
+        out2 = tmp / "out2"
+        r2 = build("core", "05", out2, config=cfg, select_by_config=False)
+        check("05" in r2["modules"] and "99" not in r2["modules"] and "06" not in r2["modules"], "with flags the flags choose the modules")
+        check("the flags win" in (out2 / "BUILD_REPORT.md").read_text(encoding="utf-8"), "BUILD_REPORT.md says the flags won")
+        # no config: as before
+        out3 = tmp / "out3"
+        r3 = build("core", "05", out3)
+        check(r3["overrides"] is None and not (out3 / ".databricks").exists(), "without a config nothing is written outside the bundle files")
+        # an unmapped module is refused
+        bad = json.loads(json.dumps(cfg)); bad["modules"] = ["00", "16"]
+        try:
+            build("core", "auto", tmp / "out4", config=bad, select_by_config=True)
+            check(False, "an unmapped module is refused")
+        except BuildError as e:
+            check("not mapped" in str(e), "an unmapped module is refused")
+    print("selftest:", "passed" if ok else "FAILED")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
