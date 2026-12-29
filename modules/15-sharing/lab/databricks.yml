@@ -1,6 +1,8 @@
 # Lab bundle for module 15 (Sharing). Synthetic data only. No host, no profile, no secrets:
 # pass --profile <your-profile> on the CLI.
 # Schema name follows docs/NAMING_STANDARD.md: the table to share lives in gold_sales (dev: `dev_gold_sales`; prod: `gold_sales`).
+# It does NOT create the schema: deploy the base bundle (../../../base) first. Values for the variables come from
+# academy.config.yml (python scripts/academy_config.py --apply writes .databricks/bundle/<target>/variable-overrides.json).
 # The job builds a documented gold table. Shares and recipients are NOT bundle resources (no such key in the docs list):
 # their statements live in sql/ and are run by a person in the SQL editor.
 bundle:
@@ -9,11 +11,6 @@ bundle:
 include:
   - resources/*.yml
 
-# Without this the CLI adds its own `dev_<user>_` prefix to schemas declared here (development mode), and the job
-# would use another name than the bundle. Same switch as the big bundle (see docs/NAMING_STANDARD.md).
-experimental:
-  skip_name_prefix_for_schema: true
-
 variables:
   catalog:
     description: Unity Catalog catalog that holds the lab schema (must already exist). On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.
@@ -21,6 +18,9 @@ variables:
   env_prefix:
     description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
     default: dev_
+  schema_gold_sales:
+    description: Name of the gold sales schema without the environment prefix. Must match the base bundle.
+    default: gold_sales
 
 # Top-level permissions: accepted by older and newer CLI schemas (see module 09).
 permissions:
