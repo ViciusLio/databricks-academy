@@ -224,9 +224,9 @@ Chiede conferma; `--auto-approve` salta la domanda (non usarlo mentre impari).
 
 Attenzione ai dati:
 
-- **Schemi e volumi definiti come risorse del bundle** (moduli 02, 06, 10 e 99) vengono eliminati con il bundle. Le pagine che abbiamo letto non dicono cosa succede alle tabelle dentro. `DROP SCHEMA` rifiuta per default uno schema non vuoto (`RESTRICT`)
+- **Schemi e volumi definiti come risorse del bundle** (moduli 02, 06, 10, 16, 17 e 99) sono risorse del bundle: la pagina di `bundle destroy` elenca job, pipeline e artefatti e non nomina né schemi né volumi, quindi `destroy` probabilmente li elimina, ma va verificato eseguendo. Le pagine che abbiamo letto non dicono cosa succede alle tabelle dentro. `DROP SCHEMA` rifiuta per default uno schema non vuoto (`RESTRICT`)
   ([DROP SCHEMA](https://docs.databricks.com/aws/en/sql/language-manual/sql-ref-syntax-ddl-drop-schema)); se il destroy fallisca o faccia cascade e **ignoto**. Guarda cosa c'è dentro prima di fare destroy.
-- **Schemi creati dagli script dei job** (tutti gli altri moduli) **non** sono risorse del bundle: `destroy` li lascia, con le loro tabelle. Toglili tu nell'editor SQL a fine lavoro, per esempio
+- **Schemi creati dagli script dei job** (tutti gli altri moduli, cioè esclusi 02, 06, 10, 16, 17 e 99) **non** sono risorse del bundle: `destroy` li lascia, con le loro tabelle. Toglili tu nell'editor SQL a fine lavoro, per esempio
   `DROP SCHEMA IF EXISTS <your-catalog>.academy_dev_m03 CASCADE;` (secondo la pagina citata, CASCADE fa un soft delete dello schema e dei suoi oggetti; i dati di tabelle managed e volumi restano per un periodo di recupero, 7 giorni di default). Controlla il nome due volte. Poi ricontrolla.
 - La cartella `.databricks/` accanto a `databricks.yml` è stato locale; sta dentro la cartella `build/`, ignorata da git.
 - I file deployati stanno nel workspace sotto il root path del bundle (default `~/.bundle/<nome bundle>/<target>`, secondo le docs del deploy). La pagina di destroy parla di job, pipeline e artefatti: guarda quella cartella dopo e cancella ciò che resta.

@@ -9,7 +9,7 @@ replace the placeholder with a profile you created yourself (module 00). Never p
 - A Unity Catalog workspace with **serverless** pipelines and a catalog where you can create schemas.
 - System tables: `system.access.audit`, `system.billing.usage` and the others need a Unity Catalog workspace, and by default only account admins can
   read them. Others need `USE CATALOG` on `system`, `USE SCHEMA` and `SELECT` granted by an admin. A schema that is not enabled
-  is enabled by an account admin or metastore admin (`databricks system-schemas enable <metastore-id> <schema-name> --profile <your-profile>`; the CLI page's example writes `system.audit`, but the audit table is in the `access` schema, so run `list` first and copy the exact name; not tested).
+  is enabled by an account admin or metastore admin (`databricks system-schemas enable <metastore-id> <schema-name> --profile <your-profile>`; the CLI page's example writes `system.audit`, but the audit table is in the `access` schema, so run `databricks system-schemas list <metastore-id> --profile <your-profile>` first and copy the exact name; `METASTORE_ID` is required and the CLI page does not say where to read it; not tested).
   [System tables](https://docs.databricks.com/aws/en/admin/system-tables/) , [CLI reference](https://docs.databricks.com/aws/en/dev-tools/cli/reference/system-schemas-commands)
 - **Free Edition: UNVERIFIED.** The Free Edition pages (checked 2026-12-22) do not mention system tables, the `system` catalog or audit logs, and no
   account console is available there. Part A may not work. Part B (pipeline with expectations) fits the documented limits
@@ -48,7 +48,7 @@ replace the placeholder with a profile you created yourself (module 00). Never p
     ```
     databricks bundle destroy -t dev --profile <your-profile>
     ```
-    `bundle destroy` permanently deletes the previously deployed jobs, pipelines and artifacts (it asks for confirmation); drop the schema yourself: `DROP SCHEMA <catalog>.audit12_dev CASCADE;`
+    `bundle destroy` permanently deletes the previously deployed jobs, pipelines and artifacts (it asks for confirmation); drop the schema yourself: `DROP SCHEMA <catalog>.audit12_dev CASCADE;` (`DROP SCHEMA` is `RESTRICT` by default; in Unity Catalog `CASCADE` is a soft delete, recoverable with `UNDROP SCHEMA` for 7 days by default)
 
 ## Notes
 - "Expected" outputs are written from the docs and the bundle config, not pasted from a real run. SQL files were not executed by the author.

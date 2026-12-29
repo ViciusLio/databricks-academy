@@ -31,7 +31,7 @@ docs and the config, not pasted from a run. Every command carries `--profile <yo
 ## Steps (each step has a checkpoint and a module to revisit)
 All commands run from this folder. If your catalog is not `main`, add `--var="catalog=<your-catalog>"` to EVERY command.
 
-1. **Read the bundle.** Open `databricks.yml`, then `resources/`, then `src/`. Find the two targets, the three resources types and the
+1. **Read the bundle.** Open `databricks.yml`, then `resources/`, then `src/`. Find the two targets, the four resource types (schemas, volumes, pipelines, jobs) and the
    pipeline parameters. *Checkpoint:* you can say which file defines the schema. *Stuck? Module 09, 10.*
 2. **Validate.**
    ```
@@ -58,7 +58,7 @@ All commands run from this folder. If your catalog is not `main`, add `--var="ca
    databricks bundle run great_work_run -t dev --profile <your-profile> --params batch=2
    ```
    *Expected:* order 12 is gone from `silver_orders`; orders 9 and 10 are `cancelled`; two customers moved (history in
-   `silver_customers_history`). *Stuck? Module 06, 07.* (`--params` exists on `bundle run`; the exact `key=value` syntax for job parameters is not confirmed by the docs we read, so check the bundle commands page. Alternative: change the `batch` default in `resources/job.yml`, redeploy and run again.)
+   `silver_customers_history`). *Stuck? Module 06, 07.* (`--params` on `bundle run` takes comma-separated `k=v` pairs, as in the docs' example `databricks bundle run --params message=HelloWorld hello_job`; this job defines the `batch` parameter in `resources/job.yml`. Alternative: change the `batch` default in `resources/job.yml`, redeploy and run again.)
 6. **Serve the gold tables.** Query the metric view (the docs require `MEASURE()` and do not support `SELECT *` on it): see `sql/05_metric_query.sql`.
    Then create a dashboard on `gold_daily_revenue` and, optionally, a Genie Agent over the gold tables in the workspace UI, and pull them
    back into the bundle as code:
@@ -67,7 +67,7 @@ All commands run from this folder. If your catalog is not `main`, add `--var="ca
    databricks bundle generate genie-space --existing-id <genie-id> --resource-dir resources --genie-space-dir src --profile <your-profile>
    ```
    *Checkpoint:* new files appear under `resources/` and `src/`. Genie resources need a recent CLI and the direct deployment engine
-   (see module 14 for the exact versions to re-check). *Stuck? Module 14.*
+   (resources page: `genie_agents` from CLI 1.29.0, `genie_spaces` from CLI 1.3.0, both only with the direct deployment engine; see module 14). *Stuck? Module 14.*
 7. **Prod.** Validate and deploy to `prod`, run it, and compare: no `[dev ...]` prefix, schema `great_work_prod`, the schedule exists
    but is paused (unpause it only if you really want it to fire):
    ```

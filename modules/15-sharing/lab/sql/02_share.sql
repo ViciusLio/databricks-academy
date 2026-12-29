@@ -13,3 +13,5 @@ GRANT SELECT ON SHARE orders_gold_share TO RECIPIENT partner_team;
 
 -- Take it away again:
 -- REVOKE SELECT ON SHARE orders_gold_share FROM RECIPIENT partner_team;
+-- DROP SHARE IF EXISTS orders_gold_share;
+-- DROP RECIPIENT IF EXISTS partner_team;

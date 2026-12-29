@@ -234,11 +234,11 @@
   note: "UNVERIFIED. Not a docs claim. Reported in the PR as a follow-up for scripts/."
 
 # --- added by independent review 2026-12-22 ---
-- claim: "OAuth login: docs show plain 'databricks auth login --host <workspace-url>'; '--profile' appears with auth login only in the --use-device-code example (CLI 1.29.0+)."
-  url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication
-  checked_on: 2026-12-22
-  status: unchecked
-  note: "UNVERIFIED that plain 'auth login --profile' is documented; taught with a check-the-help note in theory."
+- claim: "OAuth login: 'databricks auth login' takes a host (--host or positional) and a profile name (--profile); example 'databricks auth login --profile my-profile --configure-cluster'."
+  url: https://docs.databricks.com/aws/en/dev-tools/cli/reference/auth-commands
+  checked_on: 2026-12-29
+  status: confirmed
+  note: "Page re-read 2026-12-29: --profile on auth login is documented (not only with --use-device-code)."
 
 - claim: "Token storage: by default since CLI 1.0.0 U2M tokens go to OS-native secure storage; systems without it can fall back to plaintext."
   url: https://docs.databricks.com/aws/en/dev-tools/cli/authentication

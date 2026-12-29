@@ -57,8 +57,8 @@ These are choices of *what to deploy*. They are not CLI profiles (those are the 
 | `capstone` | 99 | `academy_capstone` | the end to end project; needs the single pipeline slot |
 | `all` | every module above | `academy_all` | everything in one bundle; Free Edition quotas will bite |
 
-Modules 16 and 17 had not landed on `main` when this was written (`git log origin/main` showed only the first two commits). They are **not mapped yet**:
-when they land and are reviewed, add them to `MODULES` in `scripts/build_academy_bundle.py` (the commented lines show where) and to the matrix.
+Modules 16 and 17 are now on `main`, but they are **not mapped yet** (the lines in `scripts/build_academy_bundle.py` are still commented out):
+when they are reviewed, add them to `MODULES` in `scripts/build_academy_bundle.py` (the commented lines show where) and to the matrix.
 Do not assume they fit: a module that creates Apps, Lakebase projects or serving endpoints needs a check against the Free Edition quotas first.
 
 ## One pipeline at a time

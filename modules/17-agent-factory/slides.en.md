@@ -224,7 +224,7 @@ Required reviewers (up to 6, one approval enough), "Prevent self-review", branch
 </div>
 </div>
 
-Note: The default of the environment is that administrators can bypass protection rules: turn it off. Environments with required reviewers on private repositories need a paid plan; check the page. The reviewer approves in the run page with "Review deployments".
+Note: The default of the environment is that administrators can bypass protection rules: turn it off. On GitHub Free, environments work only on public repositories; private ones need Pro, Team or Enterprise, and on Free, Pro and Team required reviewers and wait timers are available only for public repositories (GitHub docs): the page does not name the plan that enables them on private ones, so check it. A workflow that names an environment that does not exist creates it with no protection rules: create the environments first. The reviewer approves in the run page with "Review deployments".
 
 <!-- slide light | eyebrow: 11 - Policy files | src: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
 ## Two small files that do the heavy lifting

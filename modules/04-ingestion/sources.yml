@@ -172,4 +172,4 @@
   url: https://docs.databricks.com/aws/en/dev-tools/bundles/settings
   checked_on: 2026-12-22
   status: confirmed
-  note: "scripts/validate_bundles.py crashes on Python 3.11 and 3.15 because the CLI schema contains a regex class (the p{L}-style classes) that stdlib re rejects. Run with the 'regex' package patched into re.search to get the result. Suggest a dedicated PR for the script."
+  note: "scripts/validate_bundles.py (function fix_regex, lines 36-66) translates the p{L} and p{N} classes and drops patterns that still do not compile; the earlier crash on Python 3.11 and 3.15 was not reproduced."
