@@ -11,7 +11,7 @@ The tables go to the layer schemas of [the naming standard](../../../docs/NAMING
 lab/
   databricks.yml            bundle, variables, whl build, targets dev/prod
   pyproject.toml            package orders_tx + dev dependencies
-  resources/orders_tx.job.yml   the layer schemas, and a job with three tasks: transform, check, apply_governance
+  resources/orders_tx.job.yml   a job with three tasks: transform, check, apply_governance
   src/orders_tx/            data.py (pure Python), transforms.py (PySpark), governance.py (comments and tags, pure Python), main.py (entry points)
   tests/                    conftest.py, test_data.py, test_transforms.py, test_governance.py
 ```
@@ -22,6 +22,8 @@ lab/
 - `uv` installed: the bundle builds the wheel with `uv build --wheel`, as the default-python template does
   (docs: https://docs.databricks.com/aws/en/dev-tools/bundles/python-wheel).
 - A workspace with Unity Catalog and **serverless** jobs, and a catalog where you can create schemas.
+- The **base bundle** deployed first (`base/` in the repo root, README there): it creates `bronze`, `silver` and `gold_sales`. This lab only uses them. For the prod step of this lab, deploy the base with `-t prod` too.
+- Optional: `academy.config.yml` and `python scripts/academy_config.py --apply` (repo root) so you do not type `--var` for catalog and prefix.
 - Free Edition: the docs do not say whether CLI, bundles or Databricks Connect work there (UNVERIFIED). The documented limits
   (serverless only, max 5 concurrent job tasks) fit this lab, but it was not run there. Test it before you promise it to anyone.
 
@@ -51,7 +53,7 @@ lab/
    databricks bundle validate -t dev --profile <your-profile> --var="catalog=<your-catalog>"
    databricks bundle plan     -t dev --profile <your-profile> --var="catalog=<your-catalog>"
    ```
-   Expected: `Validation OK!` and a job and three schemas to create.
+   Expected: `Validation OK!` and one job to create (the schemas come from the base bundle).
 8. Deploy to dev. This builds the wheel (`artifacts`) and uploads it:
    ```
    databricks bundle deploy -t dev --profile <your-profile> --var="catalog=<your-catalog>"
@@ -83,7 +85,7 @@ lab/
 13. Optional, not part of this bundle: see how dbt would be deployed. In an empty folder outside this repo run
     `databricks bundle init dbt-sql --profile <your-profile>` and read the generated `resources/*.job.yml` (a job with a `dbt_task`) and
     `dbt_profiles/profiles.yml`. It asks for some inputs (the prompts are not described on the docs page). Template: https://docs.databricks.com/aws/en/dev-tools/bundles/templates
-14. Clean up (asks for confirmation). The schemas are bundle resources, but the docs do not say what destroy does to the tables inside, so check Catalog afterwards and drop what is left:
+14. Clean up (asks for confirmation). Destroying this lab removes the job and the wheel only. The tables stay, because their schemas belong to the base bundle (same behaviour tested for module 04). Drop them, then destroy the base last when you are done with the whole Academy:
     ```
     databricks bundle destroy -t prod --profile <your-profile> --var="catalog=<your-catalog>"
     databricks bundle destroy -t dev  --profile <your-profile> --var="catalog=<your-catalog>"

@@ -2,6 +2,8 @@
 # pass --profile <your-profile> on the CLI. Layout follows the module 09 pilot lab.
 # Schema names follow docs/NAMING_STANDARD.md: bronze (raw), silver (clean) and gold_sales (daily revenue), with the environment
 # prefix in front (dev: `dev_silver`; prod: `silver`).
+# It does NOT create them: deploy the base bundle (../../../base) first. Values for the variables come from
+# academy.config.yml (python scripts/academy_config.py --apply writes .databricks/bundle/<target>/variable-overrides.json).
 bundle:
   name: orders_tx_lab
 
@@ -13,11 +15,6 @@ artifacts:
     type: whl
     build: uv build --wheel
 
-# Without this the CLI adds its own `dev_<user>_` prefix to schemas declared here (development mode), and the job
-# would use another name than the bundle. Same switch as the big bundle (see docs/NAMING_STANDARD.md).
-experimental:
-  skip_name_prefix_for_schema: true
-
 variables:
   catalog:
     description: Unity Catalog catalog that holds the lab schemas (must already exist). On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.
@@ -25,6 +22,15 @@ variables:
   env_prefix:
     description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
     default: dev_
+  schema_bronze:
+    description: Name of the bronze schema without the environment prefix. Must match the base bundle.
+    default: bronze
+  schema_silver:
+    description: Name of the silver schema without the environment prefix. Must match the base bundle.
+    default: silver
+  schema_gold_sales:
+    description: Name of the gold sales schema without the environment prefix. Must match the base bundle.
+    default: gold_sales
   row_count:
     description: How many synthetic raw rows to generate.
     default: "1000"
