@@ -1,5 +1,5 @@
 # Lab bundle for module 16 (Governance and data quality). Synthetic data only. No host, no profile, no secrets:
-# pass --profile <your-profile> on the CLI. Nothing here was run on a workspace by the author.
+# pass --profile <your-profile> on the CLI. Run on a personal Free Edition workspace 2026-12-29 up to step 5 (docs/LAB_TEST_LOG.md, row 36); the rest of the lab was not run.
 # The bundle deploys a schema and its grants (an optional anomaly-detection monitor is in optional_anomaly_monitor.yml.txt). Tags, governed tags, ABAC policies, masks,
 # certification are NOT bundle resources in the docs resource list: their statements live in sql/ and a person runs them.
 bundle:
@@ -8,10 +8,15 @@ bundle:
 include:
   - resources/*.yml
 
+# Without this the CLI adds its own `dev_<user>_` prefix to schemas declared in development mode, and every SQL file of this lab
+# (which says `gov_lab_dev`) would point at a schema that does not exist. Same switch as the other labs (docs/NAMING_STANDARD.md).
+experimental:
+  skip_name_prefix_for_schema: true
+
 variables:
   catalog:
-    description: Existing catalog that will contain the lab schema. The bundle does not create it.
-    default: main
+    description: Existing catalog that will contain the lab schema. The bundle does not create it. On Free Edition the writable catalog we saw was `workspace` (`main` did not exist); check Catalog in your workspace.
+    default: workspace
   schema_name:
     description: Name of the schema the bundle creates.
     default: gov_lab_dev

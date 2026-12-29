@@ -259,7 +259,7 @@ Workflow files outside `.github/workflows/` do nothing.
 Moral: a Great Work that only runs on your laptop is a hobby.
 </div>
 
-Note: Each card is documented behaviour from modules 09, 11. Free Edition: whether the CLI and bundles work there is UNVERIFIED.
+Note: Each card is documented behaviour from modules 09, 11. Free Edition: the CLI and bundles worked there in our run of 2026-12-29 (docs/LAB_TEST_LOG.md).
 
 <!-- slide light | eyebrow: 13 - Self-check | src: https://docs.databricks.com/aws/en/dev-tools/bundles/ -->
 ## Self-assessment: the skills matrix
