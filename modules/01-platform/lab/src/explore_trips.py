@@ -3,8 +3,8 @@
 # Run it as the bundle job, or open it in the workspace and run it cell by cell (Shift+Enter).
 
 # COMMAND ----------
-dbutils.widgets.text("catalog", "main")
-dbutils.widgets.text("schema", "platform101_dev")
+dbutils.widgets.text("catalog", "workspace")
+dbutils.widgets.text("schema", "dev_sandbox_m01")
 catalog = dbutils.widgets.get("catalog")
 schema = dbutils.widgets.get("schema")
 

@@ -8,11 +8,14 @@ include:
 
 variables:
   catalog:
-    description: Unity Catalog catalog that holds the lab schema (must already exist).
-    default: main
+    description: Unity Catalog catalog that holds the lab schemas (must already exist). On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.
+    default: workspace
+  env_prefix:
+    description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
+    default: dev_
   schema:
-    description: Schema created by the job for the synthetic tables.
-    default: orch_dev
+    description: Full name of the sandbox schema the job creates for the synthetic tables.
+    default: ${var.env_prefix}sandbox_m07
   alert_email:
     description: Address for failure notifications. Replace with your own; the default goes nowhere.
     default: data-team@example.com
@@ -22,12 +25,12 @@ targets:
     mode: development
     default: true
     variables:
-      schema: orch_dev
+      env_prefix: dev_
 
   prod:
     mode: production
     variables:
-      schema: orch_prod
+      env_prefix: ""
     # In production mode the CLI validates that run_as and permissions are set.
     # A service principal is the recommended identity; the lab uses your own user to stay simple.
     run_as:

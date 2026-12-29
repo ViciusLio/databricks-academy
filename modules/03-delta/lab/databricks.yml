@@ -8,11 +8,14 @@ include:
 
 variables:
   catalog:
-    description: Unity Catalog catalog that holds the lab schema (must already exist).
-    default: main
+    description: Unity Catalog catalog that holds the lab schemas (must already exist). On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.
+    default: workspace
+  env_prefix:
+    description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
+    default: dev_
   schema:
-    description: Schema created by the first task for the lab table.
-    default: delta_dev
+    description: Full name of the sandbox schema the first task creates for the lab table (naming standard `sandbox_mNN`, with the environment prefix in front).
+    default: ${var.env_prefix}sandbox_m03
   row_count:
     description: How many synthetic rows to generate.
     default: "1000"
@@ -22,12 +25,12 @@ targets:
     mode: development
     default: true
     variables:
-      schema: delta_dev
+      env_prefix: dev_
 
   prod:
     mode: production
     variables:
-      schema: delta_prod
+      env_prefix: ""
       row_count: "5000"
     # In production mode the CLI validates that run_as and permissions are set.
     # A service principal is the recommended identity; the lab uses your own user to stay simple.

@@ -3,17 +3,25 @@
 bundle:
   name: dabs_advanced_lab
 
+# The schema is declared by this bundle: in development mode the CLI would add your user name in front of it.
+# This key switches that off, so the name is exactly <env_prefix>sandbox_m10 (docs/NAMING_STANDARD.md).
+experimental:
+  skip_name_prefix_for_schema: true
+
 # Several small files instead of one long one. Paths are relative to this file.
 include:
   - resources/*.yml
 
 variables:
   catalog:
-    description: Unity Catalog catalog that holds the lab schema (must already exist).
-    default: main
+    description: Unity Catalog catalog that holds the lab schemas (must already exist). On Free Edition the writable catalog seen in our first test was `workspace`; check Catalog in your workspace.
+    default: workspace
+  env_prefix:
+    description: Environment prefix of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
+    default: dev_
   schema_name:
-    description: Name of the schema the bundle creates.
-    default: dabs_adv
+    description: Full name of the sandbox schema the bundle creates.
+    default: ${var.env_prefix}sandbox_m10
   rows:
     description: How many synthetic rows to generate.
     default: "1000"
@@ -31,6 +39,8 @@ targets:
   dev:
     mode: development
     default: true
+    variables:
+      env_prefix: dev_
     presets:
       jobs_max_concurrent_runs: 1
       tags:
@@ -39,7 +49,7 @@ targets:
   prod:
     mode: production
     variables:
-      schema_name: dabs_adv_prod
+      env_prefix: ""
       rows: "5000"
     run_as:
       user_name: ${workspace.current_user.userName}
