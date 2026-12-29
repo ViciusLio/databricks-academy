@@ -1,19 +1,6 @@
 resources:
-  # Layer schemas of the naming standard. The key is the layer name: the big bundle declares each of these ONCE and shares it.
-  schemas:
-    bronze:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}bronze
-      comment: Raw data, one table per source entity, append only (synthetic Academy data)
-    silver:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}silver
-      comment: Business view, cleaned entities with business names (synthetic Academy data)
-    gold_sales:
-      catalog_name: ${var.catalog}
-      name: ${var.env_prefix}gold_sales
-      comment: Sales data products, shared by domain (synthetic Academy data)
-
+  # The layer schemas bronze, silver and gold_sales are NOT declared here: the base bundle (../../../base) owns them and this lab
+  # only uses them by name. Deploy the base first (two bundles declaring one schema fail with SCHEMA_ALREADY_EXISTS).
   jobs:
     orders_tx:
       name: orders_tx
@@ -26,11 +13,11 @@ resources:
               - --catalog
               - ${var.catalog}
               - --bronze-schema
-              - ${resources.schemas.bronze.name}
+              - ${var.env_prefix}${var.schema_bronze}
               - --silver-schema
-              - ${resources.schemas.silver.name}
+              - ${var.env_prefix}${var.schema_silver}
               - --gold-schema
-              - ${resources.schemas.gold_sales.name}
+              - ${var.env_prefix}${var.schema_gold_sales}
               - --rows
               - ${var.row_count}
           environment_key: default
@@ -45,11 +32,11 @@ resources:
               - --catalog
               - ${var.catalog}
               - --bronze-schema
-              - ${resources.schemas.bronze.name}
+              - ${var.env_prefix}${var.schema_bronze}
               - --silver-schema
-              - ${resources.schemas.silver.name}
+              - ${var.env_prefix}${var.schema_silver}
               - --gold-schema
-              - ${resources.schemas.gold_sales.name}
+              - ${var.env_prefix}${var.schema_gold_sales}
           environment_key: default
         # Table comments, column comments and tags (names proposed in docs/NAMING_STANDARD.md).
         - task_key: apply_governance
@@ -62,11 +49,11 @@ resources:
               - --catalog
               - ${var.catalog}
               - --bronze-schema
-              - ${resources.schemas.bronze.name}
+              - ${var.env_prefix}${var.schema_bronze}
               - --silver-schema
-              - ${resources.schemas.silver.name}
+              - ${var.env_prefix}${var.schema_silver}
               - --gold-schema
-              - ${resources.schemas.gold_sales.name}
+              - ${var.env_prefix}${var.schema_gold_sales}
           environment_key: default
       environments:
         - environment_key: default
