@@ -28,7 +28,7 @@ deploy environment (see `CODEOWNERS.template` and `../ci/`). This file tells a w
 ## Before you open the PR
 1. `python -m pytest -q` passes.
 2. `python agent_project/evaluate_offline.py` prints `GATE PASSED`.
-3. `git diff --name-only origin/main...HEAD | python tools/policy_check.py` prints `POLICY OK`.
+3. `git diff origin/main...HEAD > changes.diff`, then `git diff --name-only origin/main...HEAD | python tools/policy_check.py --diff changes.diff` prints `POLICY OK`.
 4. The PR description lists what changed, what you could not verify, and which files a human owner must look at.
 
 ## Stop and ask a human when

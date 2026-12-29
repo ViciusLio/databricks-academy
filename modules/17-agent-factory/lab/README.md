@@ -39,14 +39,14 @@ Synthetic data only. No host, client id, secret or token goes into any file here
    python -m pytest -q
    python agent_project/evaluate_offline.py
    ```
-   Expected: `11 passed`, then `accuracy=1.00 threshold=0.90` and `GATE PASSED` (exit code 0).
+   Expected: `15 passed`, then `accuracy=1.00 threshold=0.90` and `GATE PASSED` (exit code 0).
 4. Break the agent on purpose: in `agent.py` change `"refund"` to `"refunds"` and run the gate again. Expected: accuracy drops below the threshold,
    `GATE FAILED`, exit code 1. That is the signal the PR job turns into a red check. Undo the change.
 5. Play the agent that tries too much. Create a throwaway branch and edit a file the policy forbids (for example add a line to `ci/pr-validate.yml`), then:
    ```
    git diff --name-only | python tools/policy_check.py
    ```
-   Expected: `forbidden path: ...` and `POLICY FAILED`. Undo the change. In the real factory the same rule is enforced by CODEOWNERS, not by this script.
+   Expected: `forbidden path: ...` and `POLICY FAILED`. Then add a line `permissions:` to a file under `resources/` and run it with the diff (`git diff > changes.diff`, then `... | python tools/policy_check.py --diff changes.diff`): the line rules only run with `--diff`. Undo the change. In the real factory the same rule is enforced by CODEOWNERS, not by this script.
 
 ### B. The bundle (schema check offline, deploy needs a workspace)
 6. From the repository root: `python scripts/validate_bundles.py`. Expected: `ok  modules\17-agent-factory\lab\databricks.yml`.
@@ -73,11 +73,11 @@ Synthetic data only. No host, client id, secret or token goes into any file here
 ### D. The CI and policy templates (needs your own GitHub repository)
 10. Copy `ci/pr-validate.yml` and `ci/deploy-prod.yml` to `.github/workflows/`, `policy/AGENTS.template.md` to `AGENTS.md`, `policy/CODEOWNERS.template` to `.github/CODEOWNERS`
     (replace `<org>/...` with your teams), and the lab files to the repository root.
-11. In GitHub settings: create the environments `agent-dev` and `agent-prod`; on `agent-prod` add required reviewers, turn on "Prevent self-review", restrict deployment branches
+11. In GitHub settings: create the environment `agent-prod` (the PR workflow has no Databricks identity, so `agent-dev` is only needed if you add the optional job described in `ci/pr-validate.yml`, with required reviewers); on `agent-prod` add required reviewers, turn on "Prevent self-review", restrict deployment branches
     to `main`, and turn off administrator bypass. Protect `main`: require a pull request, "Require review from Code Owners", and the `pr-validate` checks.
     Plan note: per the GitHub page (manage-environments), GitHub Free can configure environments only for public repositories; private ones need GitHub Pro, Team or Enterprise; and on Free, Pro and Team "other deployment protection rules, such as a wait timer or required reviewers, are only available for public repositories". So required reviewers on a private repository are not available on those three plans; the page does not name the plan that enables them there, check it.
-    A workflow that names an environment that does not exist creates it with no protection rules or secrets: create `agent-dev` and `agent-prod` and set the rules BEFORE the first run.
-12. Create the federation policies per module 11, one for the dev service principal and one for the prod service principal, subject = environment subject. The builder agent gets
+    A workflow that names an environment that does not exist creates it with no protection rules or secrets: create `agent-prod` (and `agent-dev` if you use it) and set the rules BEFORE the first run.
+12. Create the federation policies per module 11, one for the prod service principal (and one for a dev service principal only if you add the optional job), subject = environment subject. The builder agent gets
     neither a service principal nor access to the environments.
 13. Open a PR as the "builder agent" (a branch `agent/<topic>`), watch `pr-validate` run, then merge as a human and watch `deploy-prod` wait for approval.
     Not tested by the author: expect to fix details.

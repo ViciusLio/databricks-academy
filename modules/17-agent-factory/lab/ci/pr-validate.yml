@@ -3,7 +3,9 @@
 #
 # This workflow runs on pull requests, including the ones a builder agent opens. Treat the PR code as UNTRUSTED:
 #  - the token is read-only and no deploy secret exists in this workflow;
-#  - the only Databricks identity here is a dev-only service principal with no grants on prod, bound to the `agent-dev` environment;
+#  - there is NO Databricks identity here at all (no id-token, no service principal): a pull request can edit this very file or the
+#    checker, and CODEOWNERS blocks the MERGE, not the RUN. A job that can sign in to a workspace would run the agent's code with that identity.
+#    `bundle validate` and `bundle plan` therefore run in deploy-prod.yml, on `main`, after a human merged, behind the `agent-prod` approval;
 #  - it checks out the PR with the `pull_request` trigger (not `pull_request_target`), so secrets are not passed to fork PRs
 #    (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows);
 #  - CODEOWNERS must cover .github/ so an agent cannot edit THIS file without a platform owner (see ../policy/CODEOWNERS.template).
@@ -38,22 +40,12 @@ jobs:
       - name: Evaluation gate (fails the job below the threshold)
         run: python agent_project/evaluate_offline.py --min-accuracy 0.9
       - name: Policy check (what an agent may not touch)
-        run: git diff --name-only origin/main...HEAD | python tools/policy_check.py
+        # Both inputs are needed: the paths, and the diff. Without --diff the rules on added `permissions:`, `run_as:` and similar lines never run.
+        run: |
+          git diff origin/main...HEAD > "$RUNNER_TEMP/changes.diff"
+          git diff --name-only origin/main...HEAD | python tools/policy_check.py --diff "$RUNNER_TEMP/changes.diff"
 
-  validate-bundle:
-    name: bundle validate and plan (dev only)
-    needs: tests-eval-policy
-    runs-on: ubuntu-latest
-    environment: agent-dev   # dev environment: no required reviewers, dev-only service principal
-    permissions:
-      contents: read
-      id-token: write   # needed for workload identity federation (module 11)
-    env:
-      DATABRICKS_AUTH_TYPE: github-oidc
-      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
-      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: databricks/setup-cli@v1.32.0   # pin to a release tag you have tested
-      - run: databricks bundle validate -t dev
-      - run: databricks bundle plan -t dev
+  # OPTIONAL, left out on purpose: `bundle validate` and `bundle plan` on dev for every PR need a Databricks identity in a job that runs the
+  # PR's code. If you want it anyway, create the environment `agent-dev` with REQUIRED REVIEWERS (so a human approves each run before the job
+  # can use the environment secrets), use a dev-only service principal with no grants on prod, and add `id-token: write` on that job only.
+  # Environment protection rules are a GitHub feature with plan limits: see the README, step 11.
