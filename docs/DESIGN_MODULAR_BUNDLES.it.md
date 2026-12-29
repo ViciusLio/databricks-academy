@@ -46,7 +46,7 @@ La pagina delle variabili documenta due modi che non richiedono `--var` a ogni c
 ## Ordine del lavoro
 
 1. Formato del file di configurazione e `scripts/academy_config.py`, con un test che legge il file di esempio. Senza toccare i lab.
-2. Bundle `base/` (schemi una volta). Prova: deploy e destroy.
+2. Bundle `base/` (schemi una volta). Prova: deploy e destroy. **Fatto il 2026-12-29**: cinque schemi creati con i nomi del file di configurazione e senza `--var`; il destroy li ha tolti (riga 21 del log).
 3. Spostare i moduli su "usa gli schemi per nome", una PR per gruppo: prima 04, 08, 15 (provati oggi), poi 05 e 06 (pipeline: i nomi degli schemi vanno nella `configuration` della pipeline, come nella PR 18), poi 99.
 4. Il generatore legge lo stesso file e costruisce il bundle completo; i vecchi parametri restano come ripiego finché il nuovo percorso non è provato.
 5. Aggiornare la guida di deploy e la pagina pilota; aggiungere il passo di pulizia al README di ogni modulo.

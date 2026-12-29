@@ -13,7 +13,7 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import best_match
 
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
-files = sorted(set(ROOT.glob("modules/*/lab/**/databricks.yml")) | set(ROOT.glob("modules/*/lab/databricks.yml")))
+files = sorted(set(ROOT.glob("modules/*/lab/**/databricks.yml")) | set(ROOT.glob("modules/*/lab/databricks.yml")) | set(ROOT.glob("base/databricks.yml")))
 bad = 0
 LABELS = {}  # path -> label shown in the output (generated bundles live in a temp folder)
 GENERATOR = ROOT / "scripts" / "build_academy_bundle.py"

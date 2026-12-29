@@ -1,0 +1,54 @@
+# Base bundle of the Academy: declares the layer schemas ONCE. Module bundles use them by NAME and never declare them
+# (two bundles declaring one schema fail with SCHEMA_ALREADY_EXISTS: tested 2026-12-29, see docs/DESIGN_MODULAR_BUNDLES.md).
+# Deploy this first, destroy it last. Names follow docs/NAMING_STANDARD.md. Synthetic data only. No host, no profile, no secrets.
+bundle:
+  name: academy_base
+
+include:
+  - resources/*.yml
+
+# Without this the CLI adds its own `dev_<user>_` prefix to schemas declared in development mode and the jobs of the modules
+# would use another name than the bundle.
+experimental:
+  skip_name_prefix_for_schema: true
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that holds the Academy schemas (must already exist). On Free Edition the writable catalog we saw was `workspace`.
+    default: workspace
+  env_prefix:
+    description: Put in front of every schema name. `dev_` in dev, empty in prod. It never contains your user name.
+    default: dev_
+  schema_landing:
+    description: Schema for raw files (volumes).
+    default: landing
+  schema_bronze:
+    description: Schema for raw data, one table per source entity.
+    default: bronze
+  schema_silver:
+    description: Schema for cleaned entities with business names.
+    default: silver
+  schema_gold_shared:
+    description: Gold schema for shared dimensions (customers, stores, products).
+    default: gold_shared
+  schema_gold_sales:
+    description: Gold schema for sales data products.
+    default: gold_sales
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      env_prefix: dev_
+
+  prod:
+    mode: production
+    variables:
+      env_prefix: ""
+    # Production mode validates that run_as and permissions are set (same convention as the module labs).
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    permissions:
+      - level: CAN_VIEW
+        group_name: users
