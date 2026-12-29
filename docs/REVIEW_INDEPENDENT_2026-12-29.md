@@ -60,7 +60,7 @@ Fixed in this PR: none (nothing in the findings was a pure typo or a broken link
 ## Held up under checks
 
 - All offline checks pass: `validate_bundles.py` (26 bundles incl. 6 generated; base, 00 to 17, 99 ok), `academy_config.py --selftest` and `build_academy_bundle.py --selftest` (all `ok`), `site/build.py --strict` (19 modules x 2 languages, 0 errors, 0 warnings). Module 17 offline: `11 passed`, `GATE PASSED`.
-- `git grep -niE "vincenzo|spindox"`: empty. No e-mail other than the project noreply form, no host, no token (`dapi`, `adb-`, `dbc-` patterns). Last commit identity ViciusLio.
+- The project identity grep (owner real name and employer, per CLAUDE.md): empty. No e-mail other than the project noreply form, no host, no token (`dapi`, `adb-`, `dbc-` patterns). Last commit identity ViciusLio.
 - `lab_tested` is not `true` anywhere.
 - Licence: MIT for code, CC BY-NC-SA 4.0 for texts, stated consistently in README, LICENSE, LICENSE-CONTENT.md and ROADMAP. The NC text fits Free Edition's non-commercial rule.
 - Free Edition facts in `docs/FREE_EDITION.md` match the live limitations page (Dec 23, 2026): serverless only, "Custom compute configurations are not supported", one 2X-Small warehouse, "Max of 5 concurrent job tasks per account", "One active pipeline per pipeline type", Apps up to 3, Lakebase one project, no account console, non-commercial, inactivity deletion, Marketplace providers not allowed, clean rooms unsupported. The page says nothing on sharing, system tables, CLI or bundles (as the repo states).
