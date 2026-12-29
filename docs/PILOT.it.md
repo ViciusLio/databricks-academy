@@ -16,7 +16,7 @@ I moduli che usano la base (vedi la tabella sotto) condividono cinque schemi di 
 
 1. Copia `academy.config.example.yml` in `academy.config.yml` (la copia è ignorata da git). Sostituisci i segnaposto: `<your-profile>`, `<your-name>` e il catalogo, se il tuo non è `workspace`. Il file contiene solo nomi: mai un host, un token o una password.
 2. Esegui `python scripts/academy_config.py --apply`. Scrive dei file `variable-overrides.json` che la CLI legge in `validate`, `deploy` e `run` ([docs sulle variabili](https://docs.databricks.com/aws/en/dev-tools/bundles/variables)). Un `--var` sulla riga di comando vince sempre su quel file.
-3. Il profilo **non** è nel file di configurazione: ogni comando porta ancora `--profile <your-profile>`.
+3. Il profilo **non** è nel file di configurazione: ogni comando porta ancora `--profile <your-profile>`. Invece di scriverlo ogni volta puoi impostare nel terminale la variabile d'ambiente `DATABRICKS_CONFIG_PROFILE` col nome del tuo profilo (provato, riga 33 del log). Non lanciare mai un comando senza nessuno dei due: la CLI usa allora il profilo predefinito della tua macchina, che può essere un altro workspace (riga 34 del log).
 4. Fai prima il deploy di `base/`: `databricks bundle deploy -t dev --profile <your-profile>` dalla cartella `base/`. Poi i moduli che vuoi, uno alla volta, ciascuno dalla propria cartella `lab/`.
 
 Due bundle che dichiarano lo stesso schema falliscono con `SCHEMA_ALREADY_EXISTS` (provato, riga 18 del log). Per questo solo `base/` dichiara gli schemi di livello.

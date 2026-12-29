@@ -53,7 +53,7 @@ The variables page documents two ways that need no `--var` on each command: the 
 
 ## Still to test before writing code
 
-- Tested 2026-12-29 (`bundle validate`, no deploy): a `variable-overrides.json` in a module folder wins over the target's `variables` and over the default (catalog and `env_prefix` resolved to the values of the file, schemas named `zz_bronze`, `zz_landing`). Still to test: that `deploy` then `run` read it the same way.
-- Profile from a file (see above).
+- Tested 2026-12-29 (`bundle validate`, no deploy): a `variable-overrides.json` in a module folder wins over the target's `variables` and over the default (catalog and `env_prefix` resolved to the values of the file, schemas named `zz_bronze`, `zz_landing`). Tested the same day with a real `deploy` and `run` (log row 33): both read it.
+- Profile: tested with the environment variable `DATABRICKS_CONFIG_PROFILE` (named in the [unified authentication page](https://docs.databricks.com/aws/en/dev-tools/auth/unified-auth), read 2026-12-29): deploy and run worked with no `--profile` (log row 33). Without any profile the CLI falls back to the machine's default profile (log row 34): never run without one. The profile is not put in a file of the repo.
 - Two modules deployed in sequence on the same base, then destroyed in the wrong order (base first): what is left?
 - A pipeline module (06) with the schemas coming from the base.

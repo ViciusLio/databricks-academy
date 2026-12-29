@@ -16,7 +16,7 @@ The modules that use the base (see the table below) share five layer schemas tha
 
 1. Copy `academy.config.example.yml` to `academy.config.yml` (the copy is ignored by git). Replace the placeholders: `<your-profile>`, `<your-name>`, and the catalog if yours is not `workspace`. The file holds names only: never a host, a token or a password.
 2. Run `python scripts/academy_config.py --apply`. It writes `variable-overrides.json` files that the CLI reads on `validate`, `deploy` and `run` ([variables docs](https://docs.databricks.com/aws/en/dev-tools/bundles/variables)). A `--var` on the command line always wins over that file.
-3. The profile is **not** in the config file: every command still carries `--profile <your-profile>`.
+3. The profile is **not** in the config file: every command still carries `--profile <your-profile>`. Instead of typing it each time you can set the environment variable `DATABRICKS_CONFIG_PROFILE` to your profile name in your terminal (tested, log row 33). Never run a command with neither: the CLI then uses the default profile of your machine, which may be another workspace (log row 34).
 4. Deploy `base/` first: `databricks bundle deploy -t dev --profile <your-profile>` from the `base/` folder. Then deploy the modules you want, one at a time, each from its own `lab/` folder.
 
 Two bundles that declare the same schema fail with `SCHEMA_ALREADY_EXISTS` (tested, log row 18). That is why only `base/` declares the layer schemas.
