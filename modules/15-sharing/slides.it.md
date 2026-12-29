@@ -93,7 +93,7 @@ Note: L'elenco è quello della pagina create-share al 2026-12-22 (cita anche tab
 <div class="terminal" markdown="1">
 CREATE SHARE IF NOT EXISTS orders_gold_share COMMENT "Gold orders, synthetic";
 
-ALTER SHARE orders_gold_share ADD TABLE main.sales.gold_orders;
+ALTER SHARE orders_gold_share ADD TABLE main.gold_sales.store_order AS gold_sales.store_order;
 </div>
 {: .fragment }
 
@@ -104,7 +104,7 @@ GRANT SELECT ON SHARE orders_gold_share TO RECIPIENT partner_team;
 </div>
 {: .fragment }
 
-Note: Sintassi dalle tre pagine dei docs (create-share, create-recipient, grant-access). SELECT è l'unico privilegio che puoi dare su uno share. Il sharing identifier del recipient (cloud:region:uuid) lo fornisce il recipient: `SELECT CURRENT_METASTORE();` dal suo lato. Per un recipient open con token, leggi la pagina create-recipient per la forma esatta: non la insegniamo a memoria.
+Note: Sintassi dalle tre pagine dei docs (create-share, create-recipient, grant-access). SELECT è l'unico privilegio che puoi dare su uno share. Il sharing identifier del recipient (cloud:region:uuid) lo fornisce il recipient: `SELECT CURRENT_METASTORE();` dal suo lato. Per un recipient open con token, leggi la pagina create-recipient per la forma esatta: non la insegniamo a memoria. `AS gold_sales.store_order` espone la tabella con un nome fisso qualificato con lo schema (pagina ALTER SHARE), così il recipient non vede il prefisso dev.
 
 <!-- slide light | eyebrow: 05 - Chi può | src: https://docs.databricks.com/aws/en/delta-sharing/create-share, https://docs.databricks.com/aws/en/delta-sharing/create-recipient, https://docs.databricks.com/aws/en/delta-sharing/grant-access -->
 ## Chi può fare cosa
@@ -151,7 +151,7 @@ Chiave e valore su catalog, schema, tabelle, colonne e altro. Servono `APPLY TAG
 </div>
 
 <div class="terminal" markdown="1">
-ALTER TABLE main.sales.gold_orders ALTER COLUMN order_total_eur COMMENT 'Total in euro, tax included';
+ALTER TABLE main.gold_sales.store_order ALTER COLUMN order_total_eur COMMENT 'Total in euro, tax included';
 </div>
 {: .fragment }
 
@@ -165,7 +165,7 @@ Note: Limiti dei tag nei docs: 50 per oggetto, chiavi e valori fino a 256 caratt
 ## "Certified" è un tag, non un timbro
 
 <div class="terminal" markdown="1">
-SET TAG ON TABLE main.sales.gold_orders `system.certification_status` = `certified`;
+SET TAG ON TABLE main.gold_sales.store_order `system.certification_status` = `certified`;
 </div>
 
 - La chiave è il governed tag di sistema `system.certification_status`. Valori: `certified` o `deprecated`.
