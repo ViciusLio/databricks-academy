@@ -1,7 +1,7 @@
 # Lab: governance and data quality in Unity Catalog
 
-**Status: written from the live docs, NOT run on any workspace.** The author had no profile. Every "Expected" line below is what the docs
-lead us to expect, not pasted output. If a step fails, that is a result: tell the maintainers.
+**Status: run on a personal Free Edition workspace on 2026-12-29 (docs/LAB_TEST_LOG.md, rows 36 and 42), except the ABAC policy, which could not be created there.**
+Steps 1 to 5, 7, 9 and 10 ran (step 6 is in the UI and was not run). Step 8 failed on Free Edition for a reason we can name (see step 8). Other "Expected" lines come from the docs. If a step fails for you, that is a result: tell the maintainers.
 
 You will: deploy a schema with grants (bundle), create a synthetic table with enforced constraints, create a governed tag, tag a column,
 mask it with one ABAC policy, certify the table, look at lineage, and clean up. Synthetic data only. Every command carries
@@ -20,7 +20,7 @@ mask it with one ABAC policy, certify the table, look at lineage, and clean up. 
 - A workspace with Unity Catalog, a catalog where you can create schemas (`CREATE SCHEMA`), a SQL warehouse (serverless compute is needed by ABAC on some compute and by monitoring).
 - Rights for step 7 and 8: account admin or someone with the governed-tag `CREATE` permission, and `ASSIGN` on the tag and on `system.certification_status`. If you lack them the statements fail: write down which privilege the error names.
 - An account group `pii_readers` (optional, for the "same table, different answer" test).
-- Free Edition: the docs pages read do not say whether governed tags, ABAC or monitoring work there (UNVERIFIED). Observed 2026-12-29 on a personal workspace: deploy and `sql/01_table_and_quality.sql` (steps 1 to 5) work, the schema is `gov_lab_dev` (docs/LAB_TEST_LOG.md, row 36). Steps 6 onwards were not run: test and report.
+- Free Edition: the docs pages read do not say whether governed tags, ABAC or monitoring work there (UNVERIFIED). Observed 2026-12-29 on a personal workspace: deploy and `sql/01_table_and_quality.sql` (steps 1 to 5) work, the schema is `gov_lab_dev` (docs/LAB_TEST_LOG.md, row 36). Steps 6 onwards: see the status line at the top and the log (row 42).
 
 ## Steps
 1. `cd modules/16-governance-quality/lab`
@@ -30,7 +30,7 @@ mask it with one ABAC policy, certify the table, look at lineage, and clean up. 
 5. SQL editor, `sql/01_table_and_quality.sql` (replace `<catalog>`): table, constraint, one failing insert. Expected: the `country = 'XX'` insert is rejected.
 6. Open the table in Catalog Explorer. Read the comments. Who can see them? (Users with BROWSE, per the comments page.)
 7. `sql/02_governed_tag.sql`: governed tag, tag the column. Expected: the tag appears on the column.
-8. `sql/03_abac_policy.sql`: one policy masks every column tagged `gov_lab_pii = email` in the schema. Expected: a user outside `pii_readers` sees `***`. Add a second table with a tagged column and see it masked with no new statement: that is the point of ABAC.
+8. (**Free Edition: not possible, observed 2026-12-29.** The function is created, but `CREATE POLICY` fails with `PRINCIPAL_DOES_NOT_EXIST`: policies accept only account-level groups, workspace-local groups are unsupported, and Free Edition has no account console to create one. The policy syntax itself was not reached, so it stays untested. On a paid workspace, create the account group `pii_readers` first.) `sql/03_abac_policy.sql`: one policy masks every column tagged `gov_lab_pii = email` in the schema. Expected: a user outside `pii_readers` sees `***`. Add a second table with a tagged column and see it masked with no new statement: that is the point of ABAC.
 9. `sql/04_certify_and_discover.sql`: certify, then search `certificationStatus:certified`.
 10. `sql/05_lineage_queries.sql`: build the downstream table, open the **Lineage** tab. Optional: Impact analysis is Beta and an account admin must turn it on first from the **Previews** page of the account console; then, on the table's Lineage tab, click "Conduct impact analysis". Results are approximate and new dependencies can take a few days to appear (docs).
 11. Optional, data quality monitoring: read `optional_anomaly_monitor.yml.txt`, or enable it from the schema in Catalog Explorer (Details tab, Data Quality Monitoring). Anomaly detection needs MANAGE on the schema or catalog and serverless compute, and is billed as serverless DBUs (docs). For data profiling of one table the docs show the Python SDK (`databricks-sdk` 0.68.0 or newer) and a bundle `data_profiling_config`; both need the table UUID, so create the monitor after the table exists. No prices are quoted here: see the docs.
