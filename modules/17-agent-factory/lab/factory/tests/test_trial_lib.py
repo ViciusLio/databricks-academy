@@ -52,7 +52,7 @@ def test_pr_breaking_the_rules_is_refused_before_any_run():
     gh = FakeGH(files=[("A", "sources/orders.yml"), ("A", "requests/req-20261230-orders.yml"), ("M", "databricks.yml")])
     with pytest.raises(C.Refused) as e:
         T.vet_pr(gh, 5)
-    assert "rules check failed" in str(e.value)
+    assert "controllo delle regole fallito" in str(e.value)
 
 
 def test_card_param_roundtrip():

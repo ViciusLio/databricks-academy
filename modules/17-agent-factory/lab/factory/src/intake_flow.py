@@ -49,7 +49,7 @@ def answer(sess, value):
     try:
         sess["draft"][q["field"]] = L.clean_value(q["field"], value)
     except (ValueError, TypeError, KeyError):
-        sess["error"] = "That value is not valid, please try again."
+        sess["error"] = "Valore non valido, riprova."
         return view(sess)
     sess.pop("error", None)
     return advance(sess)
@@ -64,7 +64,7 @@ def approve(sess, phrase, approver):
         sess["status"] = "approved"
         sess.pop("error", None)
     except ValueError:
-        sess["error"] = "Not approved: the phrase does not match."
+        sess["error"] = "Non approvato: la frase non coincide."
     return view(sess)
 
 

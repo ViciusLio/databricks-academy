@@ -8,6 +8,9 @@ targets:
         # The factory App starts it; it never reads the card from the bundle files.
         test_card:
           name: test_card_${bundle.target}
+          permissions:
+            - level: CAN_MANAGE_RUN
+              service_principal_name: ${resources.apps.factory_app.service_principal_client_id}
           parameters:
             - name: card_b64
               default: ""
@@ -35,6 +38,9 @@ targets:
         # Role 4 for a Genie space card: runs the 3 example queries in the test schema, then creates/updates the space "[test] <title>".
         test_space:
           name: test_space_${bundle.target}
+          permissions:
+            - level: CAN_MANAGE_RUN
+              service_principal_name: ${resources.apps.factory_app.service_principal_client_id}
           parameters:
             - name: space_b64
               default: ""
@@ -53,6 +59,39 @@ targets:
                   - ${workspace.file_path}/src
                   - --space-b64
                   - "{{job.parameters.space_b64}}"
+              environment_key: default
+          environments:
+            - environment_key: default
+              spec:
+                environment_version: "2"
+                dependencies:
+                  - pyyaml
+                  - databricks-sdk
+
+        # Role 4 for a dashboard card: runs the 3 queries in the test schema, then builds and publishes "[test] <title>".
+        test_dashboard:
+          name: test_dashboard_${bundle.target}
+          permissions:
+            - level: CAN_MANAGE_RUN
+              service_principal_name: ${resources.apps.factory_app.service_principal_client_id}
+          parameters:
+            - name: dashboard_b64
+              default: ""
+          tasks:
+            - task_key: make_dashboard
+              spark_python_task:
+                python_file: ../src/make_dashboard.py
+                parameters:
+                  - --catalog
+                  - ${var.catalog}
+                  - --schema
+                  - ${resources.schemas.factory.name}
+                  - --target
+                  - ${bundle.target}
+                  - --libdir
+                  - ${workspace.file_path}/src
+                  - --dashboard-b64
+                  - "{{job.parameters.dashboard_b64}}"
               environment_key: default
           environments:
             - environment_key: default
@@ -89,6 +128,10 @@ targets:
               job:
                 id: ${resources.jobs.test_space.id}
                 permission: CAN_MANAGE_RUN
+            - name: test-dashboard-job
+              job:
+                id: ${resources.jobs.test_dashboard.id}
+                permission: CAN_MANAGE_RUN
             # Role 5 may only START the production promotion job (it runs as the dedicated service principal).
             # Its id is known only after the prod target is deployed: pass it with --var promote_job_id=<id>.
             - name: promote-job
@@ -98,4 +141,8 @@ targets:
             - name: promote-space-job
               job:
                 id: ${var.promote_space_job_id}
+                permission: CAN_MANAGE_RUN
+            - name: promote-dashboard-job
+              job:
+                id: ${var.promote_dashboard_job_id}
                 permission: CAN_MANAGE_RUN

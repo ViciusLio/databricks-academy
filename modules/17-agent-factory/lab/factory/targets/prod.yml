@@ -6,6 +6,10 @@ targets:
       jobs:
         promote_card:
           name: promote_card_${bundle.target}
+          # The test App starts this job on a human's typed phrase. Declared here because every bundle deploy rewrites the job's access list.
+          permissions:
+            - level: CAN_MANAGE_RUN
+              service_principal_name: ${var.app_sp}
           parameters:
             - name: card_b64
               default: ""
@@ -32,6 +36,10 @@ targets:
 
         promote_space:
           name: promote_space_${bundle.target}
+          # The test App starts this job on a human's typed phrase. Declared here because every bundle deploy rewrites the job's access list.
+          permissions:
+            - level: CAN_MANAGE_RUN
+              service_principal_name: ${var.app_sp}
           parameters:
             - name: space_b64
               default: ""
@@ -50,6 +58,39 @@ targets:
                   - ${workspace.file_path}/src
                   - --space-b64
                   - "{{job.parameters.space_b64}}"
+              environment_key: default
+          environments:
+            - environment_key: default
+              spec:
+                environment_version: "2"
+                dependencies:
+                  - pyyaml
+                  - databricks-sdk
+
+        promote_dashboard:
+          name: promote_dashboard_${bundle.target}
+          # The test App starts this job on a human's typed phrase. Declared here because every bundle deploy rewrites the job's access list.
+          permissions:
+            - level: CAN_MANAGE_RUN
+              service_principal_name: ${var.app_sp}
+          parameters:
+            - name: dashboard_b64
+              default: ""
+          tasks:
+            - task_key: make_dashboard
+              spark_python_task:
+                python_file: ../src/make_dashboard.py
+                parameters:
+                  - --catalog
+                  - ${var.catalog}
+                  - --schema
+                  - ${resources.schemas.factory.name}
+                  - --target
+                  - ${bundle.target}
+                  - --libdir
+                  - ${workspace.file_path}/src
+                  - --dashboard-b64
+                  - "{{job.parameters.dashboard_b64}}"
               environment_key: default
           environments:
             - environment_key: default

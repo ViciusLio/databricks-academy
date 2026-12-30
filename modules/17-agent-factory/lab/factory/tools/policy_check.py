@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from change_lib import BRANCH_PREFIX, path_allowed  # noqa: E402
 from sources_lib import check_card  # noqa: E402
+from dashboard_lib import check_dashboard  # noqa: E402
 from space_lib import check_space  # noqa: E402
 
 
@@ -38,6 +39,8 @@ def evaluate(changes, read, head_ref):
             bad.append(f"{path}: path is not on the allow-list")
     if any(p.startswith("spaces/") for _, p in changes):
         return bad + evaluate_space(changes, read, head_ref)
+    if any(p.startswith("dashboards/") for _, p in changes):
+        return bad + evaluate_dashboard(changes, read, head_ref)
     sources = [p for _, p in changes if p.startswith("sources/")]
     requests_ = [p for _, p in changes if p.startswith("requests/")]
     if len(changes) != 2 or len(sources) != 1 or len(requests_) != 1:
@@ -68,14 +71,14 @@ def evaluate(changes, read, head_ref):
     return bad
 
 
-def evaluate_space(changes, read, head_ref):
-    """Rules for a PR that adds a Genie space: one space card + one request card, approved, every table has a source card."""
-    spaces = [p for _, p in changes if p.startswith("spaces/")]
+def _evaluate_folder(changes, read, head_ref, folder, key, check):
+    """Shared rules for a PR that adds one card of a table-based kind (Genie space, dashboard) plus its request card."""
+    cards = [p for _, p in changes if p.startswith(folder + "/")]
     requests_ = [p for _, p in changes if p.startswith("requests/")]
-    if len(changes) != 2 or len(spaces) != 1 or len(requests_) != 1:
-        return [f"expected exactly one space card and one request card, got {[p for _, p in changes]}"]
+    if len(changes) != 2 or len(cards) != 1 or len(requests_) != 1:
+        return [f"expected exactly one {key} card and one request card, got {[p for _, p in changes]}"]
     try:
-        card = yaml.safe_load(read(spaces[0]))
+        card = yaml.safe_load(read(cards[0]))
         req = yaml.safe_load(read(requests_[0]))
     except Exception as e:  # noqa: BLE001
         return [f"cannot read the files as YAML: {type(e).__name__}"]
@@ -92,19 +95,28 @@ def evaluate_space(changes, read, head_ref):
             return False
 
     known = {t for t in (card.get("tables") or []) if isinstance(t, str) and NAME_OK.match(t) and has_source(t)}
-    problems = check_space(card, known)
+    problems = check(card, known)
     if problems:
-        bad.append(f"space card is not valid: {problems}")
+        bad.append(f"{key} card is not valid: {problems}")
     name = card.get("name")
-    if spaces[0] != f"spaces/{name}.yml":
-        bad.append("space file name does not match the space name")
+    if cards[0] != f"{folder}/{name}.yml":
+        bad.append(f"{key} file name does not match the {key} name")
     if requests_[0] != f"requests/{req.get('id')}.yml" or not str(req.get("id", "")).endswith(f"-{name}"):
-        bad.append("request file name or id does not match the space name")
+        bad.append(f"request file name or id does not match the {key} name")
     if head_ref != BRANCH_PREFIX + str(req.get("id")):
         bad.append("branch name does not match the request id")
-    if req.get("space") != card or "source" in req:
-        bad.append("the space card differs from the one inside the approved request")
+    others = {"space", "source", "dashboard"} - {key}
+    if req.get(key) != card or any(o in req for o in others):
+        bad.append(f"the {key} card differs from the one inside the approved request")
     return bad
+
+
+def evaluate_space(changes, read, head_ref):
+    return _evaluate_folder(changes, read, head_ref, "spaces", "space", check_space)
+
+
+def evaluate_dashboard(changes, read, head_ref):
+    return _evaluate_folder(changes, read, head_ref, "dashboards", "dashboard", check_dashboard)
 
 
 def git_changes(repo, base_sha, head_sha):

@@ -122,3 +122,50 @@ def test_comments_describe_a_space():
     assert "Genie space" in t and "test schema" in t
     p = P.comment_text(GOOD, "req-20261230-sales_stock", "abcdef1234", 2, "passed", "ok", "someone")
     assert "Genie space" in p and "PROMOTED" in p
+
+
+# ---- dashboards use the same road
+from test_dashboard_lib import GOOD as DGOOD  # noqa: E402
+
+DREQ = {"id": "req-20261230-sales_stock", "status": "approved", "requested_by": "a", "created": "t", "dashboard": DGOOD, "approval": {"by": "a", "at": "t"}}
+DFILES = {
+    "dashboards/sales_stock.yml": yaml.safe_dump(DGOOD),
+    "requests/req-20261230-sales_stock.yml": yaml.safe_dump(DREQ),
+    "sources/sales.yml": yaml.safe_dump(SRC),
+    "sources/product_stock.yml": yaml.safe_dump(SRC),
+}
+DCHANGES = [("A", "dashboards/sales_stock.yml"), ("A", "requests/req-20261230-sales_stock.yml")]
+
+
+def test_dashboard_plan_rules_and_kind():
+    assert sorted(C.plan_files(DREQ)) == ["dashboards/sales_stock.yml", "requests/req-20261230-sales_stock.yml"]
+    assert PC.evaluate(DCHANGES, read_with(DFILES), HEAD) == []
+    assert T.kind_of(DGOOD) == "dashboard" and T.kind_of(GOOD) == "space"
+
+
+def test_dashboard_rules_block():
+    files = dict(DFILES)
+    del files["sources/sales.yml"]
+    assert any("no source card" in v for v in PC.evaluate(DCHANGES, read_with(files), HEAD))
+    evil = copy.deepcopy(DGOOD)
+    evil["charts"][0]["sql"] = "SELECT * FROM workspace.factory_prod.sales"
+    req = copy.deepcopy(DREQ)
+    req["dashboard"] = evil
+    files = dict(DFILES)
+    files["dashboards/sales_stock.yml"] = yaml.safe_dump(evil)
+    files["requests/req-20261230-sales_stock.yml"] = yaml.safe_dump(req)
+    assert PC.evaluate(DCHANGES, read_with(files), HEAD)
+    both = copy.deepcopy(DREQ)
+    both["space"] = GOOD
+    files = dict(DFILES)
+    files["requests/req-20261230-sales_stock.yml"] = yaml.safe_dump(both)
+    assert PC.evaluate(DCHANGES, read_with(files), HEAD)
+    r = copy.deepcopy(DREQ)
+    r["status"] = "draft"
+    with pytest.raises(C.Refused):
+        C.plan_files(r)
+
+
+def test_dashboard_comments():
+    assert "Dashboard" in T.comment_text(DGOOD, "abcdef1234", 1, "passed", "ok")
+    assert "Dashboard" in P.comment_text(DGOOD, "req-20261230-sales_stock", "abcdef1234", 2, "passed", "ok", "someone")

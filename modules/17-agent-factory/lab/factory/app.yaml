@@ -14,3 +14,7 @@ env:
     valueFrom: "test-space-job"
   - name: PROMOTE_SPACE_JOB_ID
     valueFrom: "promote-space-job"
+  - name: TEST_DASHBOARD_JOB_ID
+    valueFrom: "test-dashboard-job"
+  - name: PROMOTE_DASHBOARD_JOB_ID
+    valueFrom: "promote-dashboard-job"

@@ -32,26 +32,28 @@ def vet_promotion(gh, number, phrase):
     """Return (card, request_id, head_sha) or raise Refused with the reason."""
     info = gh.pr(number)
     if not info["merged"]:
-        raise Refused("the pull request is not merged: a human must merge it first")
+        raise Refused("la pull request non è stata unita: prima deve unirla una persona su GitHub")
     if not info["head_ref"].startswith(BRANCH_PREFIX):
-        raise Refused("only agent pull requests are promoted by this role")
+        raise Refused("questo ruolo promuove solo pull request degli agenti")
     changes = gh.pr_files(number)
     violations = evaluate(changes, lambda path: gh.file_at(path, info["head_sha"]), info["head_ref"])
     if violations:
-        raise Refused("rules check failed: " + "; ".join(violations))
-    source_path = next(p for _, p in changes if p.startswith(("sources/", "spaces/")))
+        raise Refused("controllo delle regole fallito: " + "; ".join(violations))
+    source_path = next(p for _, p in changes if p.startswith(("sources/", "spaces/", "dashboards/")))
     request_id = next(p for _, p in changes if p.startswith("requests/"))[len("requests/"):-len(".yml")]
     if not gh.exists(source_path):
-        raise Refused("the card is not on the default branch")
+        raise Refused("la scheda non è sul ramo principale")
     if not tested_ok(gh.comments(number), info["head_sha"]):
-        raise Refused("no PASSED test run for this commit: run the test role first")
+        raise Refused("nessun test PASSED per questo commit: prima esegui il test")
     if phrase.strip() != promotion_phrase(request_id):
-        raise Refused(f"type exactly: {promotion_phrase(request_id)}")
+        raise Refused(f"scrivi esattamente: {promotion_phrase(request_id)}")
     card = yaml.safe_load(gh.file_at(source_path, info["head_sha"]))
     return card, request_id, info["head_sha"]
 
 
 def what(card, request_id, head_sha):
+    if "charts" in card and "tables" in card:
+        return f"- Dashboard `{card['name']}` on tables {', '.join('`'+t+'`' for t in card['tables'])}, request `{request_id}`, commit `{head_sha[:7]}`\n"
     if "questions" in card and "tables" in card:
         return f"- Genie space `{card['name']}` on tables {', '.join('`'+t+'`' for t in card['tables'])}, request `{request_id}`, commit `{head_sha[:7]}`\n"
     return f"- Table `{card['name']}` ({card['rows']} synthetic rows), request `{request_id}`, commit `{head_sha[:7]}`\n"

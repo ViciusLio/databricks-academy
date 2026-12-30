@@ -20,20 +20,25 @@ def vet_pr(gh, number):
     """Return (card, head_sha) if the PR may be tested, else raise Refused with the reasons."""
     info = gh.pr(number)
     if info["state"] != "open" or info["merged"]:
-        raise Refused("the pull request is not open")
+        raise Refused("la pull request non è aperta")
     if not info["head_ref"].startswith(BRANCH_PREFIX):
-        raise Refused("only agent pull requests are tested by this role")
+        raise Refused("questo ruolo testa solo pull request degli agenti")
     changes = gh.pr_files(number)
     violations = evaluate(changes, lambda path: gh.file_at(path, info["head_sha"]), info["head_ref"])
     if violations:
-        raise Refused("rules check failed: " + "; ".join(violations))
-    source_path = next(p for _, p in changes if p.startswith(("sources/", "spaces/")))
+        raise Refused("controllo delle regole fallito: " + "; ".join(violations))
+    source_path = next(p for _, p in changes if p.startswith(("sources/", "spaces/", "dashboards/")))
     return yaml.safe_load(gh.file_at(source_path, info["head_sha"])), info["head_sha"]
 
 
 def kind_of(card) -> str:
-    """'space' for a Genie space card, 'table' for a source card."""
-    return "space" if isinstance(card, dict) and "questions" in card and "tables" in card else "table"
+    """'dashboard' for a dashboard card, 'space' for a Genie space card, 'table' for a source card."""
+    if isinstance(card, dict) and "tables" in card:
+        if "charts" in card:
+            return "dashboard"
+        if "questions" in card:
+            return "space"
+    return "table"
 
 
 def card_param(card) -> str:
@@ -50,6 +55,8 @@ def verdict(life_cycle_state, result_state):
 
 
 def what_line(card):
+    if kind_of(card) == "dashboard":
+        return f"- Dashboard `{card['name']}` on tables {', '.join('`'+t+'`' for t in card['tables'])}: its 3 queries were run, it was built and published in the test schema\n"
     if kind_of(card) == "space":
         return f"- Genie space `{card['name']}` on tables {', '.join('`'+t+'`' for t in card['tables'])}: created in the test schema, its 3 example queries were run\n"
     return f"- Table `{card['name']}`, {card['rows']} synthetic rows, key `{card['key']}`\n"
