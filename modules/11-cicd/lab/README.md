@@ -12,7 +12,7 @@ Nothing here uses real data. Local commands carry `--profile <your-profile>` (cr
 - Python 3.10+ and `pytest` for the local test (`pip install -r requirements-dev.txt`).
 - Databricks CLI, a recent release (`databricks -v`). Install: https://docs.databricks.com/aws/en/dev-tools/cli/install
 - For the CI part: a GitHub repository you own, and in Databricks an account admin who can create service principals and a federation policy (account console). Two workspaces (dev, prod) are the docs' advice; the lab also works with one workspace used for both, if you accept the risk.
-- Free Edition: the docs list "No access to the account console or account-level APIs" and say nothing about the CLI, bundles or service principals, so the OIDC part probably cannot be done there (not tested). Observed 2026-12-30 on a personal Free Edition workspace (docs/LAB_TEST_LOG.md, row 45): steps 1 to 4 work, and so do `deploy -t dev`, `run orders_report` and `destroy` (the job writes 500 rows into `cicd_dev.orders`). Steps 5 to 15 that need GitHub, the account console or a service principal were not run.
+- Free Edition: the docs list "No access to the account console or account-level APIs" and say nothing about the CLI, bundles or service principals, so the OIDC part probably cannot be done there (not tested). Observed 2026-12-30 on a personal Free Edition workspace (docs/LAB_TEST_LOG.md, rows 45 and 50): steps 1 to 4 work, and so do `deploy -t dev`, `run orders_report` and `destroy` (the job writes 500 rows into `cicd_dev.orders`); a service principal can be created in the workspace and used with an OAuth secret, for dev and prod (step A2). Steps 5 to 15 that need GitHub, the account console or a federation policy were not run.
 - Plan note: GitHub environment protection rules and secrets for private repositories need a paid plan (check https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 
 ## Steps
@@ -33,6 +33,24 @@ Nothing here uses real data. Local commands carry `--profile <your-profile>` (cr
    ```
    Expected: `Validation OK!` and the job `orders_report` listed as a resource to create. (Wording varies by CLI version.)
    Note: the bundle-commands page says that to run with different authentication from inside the bundle folder you use `--profile` and do not specify `--target`. Our bundle has no host in `databricks.yml`, so we keep `-t dev` next to `--profile`; this combination was not tested. If the CLI complains, drop `-t dev` (dev is the default target) and read the page: https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands
+
+### A2. Locally, as a service principal (OAuth secret, no GitHub needed)
+This runs the same commands with the identity CI would use. Observed on a personal Free Edition workspace (docs/LAB_TEST_LOG.md, row 50). Nothing here goes into a file: the secret lives only in the environment variables of one terminal tab.
+- Create the service principal in the workspace (Settings, Identity and access, Service principals) and generate an OAuth secret there. On Free Edition this worked without the account console.
+- Scopes of the secret: leave the list empty (or `all-apis`). The CLI asks for `all-apis`; a secret limited to other scopes failed with `access_denied: Scopes 'all-apis' are not assigned to the client`. Scopes cannot be changed after the secret is created: generate a new one. Docs: [OAuth for service principals](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-m2m).
+- Give it the rights the job needs, with your own user, in the SQL editor: ``GRANT USE CATALOG, CREATE SCHEMA ON CATALOG <your-catalog> TO `<application-id>` `` (the job runs `CREATE SCHEMA IF NOT EXISTS`). The service principal becomes the owner of the schema it creates.
+- In a fresh terminal tab set the variables. The client id is the **application id** (a UUID with dashes); do not mix it up with the secret. Read the secret without echo:
+  ```
+  $env:DATABRICKS_HOST = 'https://<your-workspace-host>'
+  $env:DATABRICKS_CLIENT_ID = '<application-id>'
+  $s = Read-Host 'Secret' -AsSecureString; $env:DATABRICKS_CLIENT_SECRET = [System.Net.NetworkCredential]::new('', $s).Password
+  $env:DATABRICKS_AUTH_TYPE = 'oauth-m2m'
+  ```
+  If your `.databrickscfg` has a profile for the same host, the CLI used that profile's user login and ignored the secret (`auth_type: databricks-cli`). Point `DATABRICKS_CONFIG_FILE` at a file that does not exist for this tab, so no profile is read.
+- Check: `databricks auth describe` must print `Authenticated with: oauth-m2m` and the application id as user.
+- Then, from `modules/11-cicd/lab`: `databricks bundle validate -t dev`, `plan`, `deploy`, `run orders_report`, `destroy` (no `--profile`: the variables are the identity). For prod, the job runs as the same service principal: `$env:BUNDLE_VAR_run_as_sp = $env:DATABRICKS_CLIENT_ID`, then the same commands with `-t prod`.
+- Cleanup: `destroy` leaves the schema the job created (`cicd_dev`, `cicd_prod`): a workspace admin can `DROP SCHEMA ... CASCADE`, even though the service principal owns it. Revoke the grant when you finish: ``REVOKE USE CATALOG, CREATE SCHEMA ON CATALOG <your-catalog> FROM `<application-id>` ``.
+- Not tested here: the federation policy (GitHub or Azure DevOps OIDC), the workflows, one service principal per environment.
 
 ### B. The identity (needs an account admin)
 5. In Databricks, create two service principals, one for dev and one for prod, and give each only the permissions it needs on its workspace.
