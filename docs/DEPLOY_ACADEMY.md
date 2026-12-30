@@ -213,7 +213,7 @@ To run the simple ones in a row without clicking, there is a generated job that 
 ```powershell
 databricks bundle run academy_chain -t dev --profile <your-profile> --var="catalog=<your-catalog>"
 ```
-It ran for real only for the tier `ops` (log row 46); the tier `capstone` has no chain (one job), and its job was run on its own (row 46). The `core` chain was not run. It skips 05 (manual pipeline step) and 07 (fan-out). Pass job parameters with `--params` (docs: [bundle run](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands#databricks-bundle-run)) where a job has them, for example the `batch` of module 06 or 99.
+It ran for real only for the tier `ops` (log row 46); the tier `capstone` has no chain (one job), and its job was run on its own (row 46). The `core` chain ran too (log row 47, with `--pipeline 05`). It skips 05 (manual pipeline step) and 07 (fan-out). Pass job parameters with `--params` (docs: [bundle run](https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands#databricks-bundle-run)) where a job has them, for example the `batch` of module 06 or 99.
 
 ## 11. Read the results
 
