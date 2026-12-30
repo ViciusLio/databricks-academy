@@ -1,0 +1,60 @@
+# Resources that exist ONLY in the prod target: role 5, the promotion job. It runs as the dedicated service principal (run_as in
+# databricks.yml), which has rights on the prod schema only. The factory App starts it after a human approval.
+targets:
+  prod:
+    resources:
+      jobs:
+        promote_card:
+          name: promote_card_${bundle.target}
+          parameters:
+            - name: card_b64
+              default: ""
+          tasks:
+            - task_key: ingest_one
+              spark_python_task:
+                python_file: ../src/ingest.py
+                parameters:
+                  - --catalog
+                  - ${var.catalog}
+                  - --schema
+                  - ${resources.schemas.factory.name}
+                  - --libdir
+                  - ${workspace.file_path}/src
+                  - --card-b64
+                  - "{{job.parameters.card_b64}}"
+              environment_key: default
+          environments:
+            - environment_key: default
+              spec:
+                environment_version: "2"
+                dependencies:
+                  - pyyaml
+
+        promote_space:
+          name: promote_space_${bundle.target}
+          parameters:
+            - name: space_b64
+              default: ""
+          tasks:
+            - task_key: make_space
+              spark_python_task:
+                python_file: ../src/make_space.py
+                parameters:
+                  - --catalog
+                  - ${var.catalog}
+                  - --schema
+                  - ${resources.schemas.factory.name}
+                  - --target
+                  - ${bundle.target}
+                  - --libdir
+                  - ${workspace.file_path}/src
+                  - --space-b64
+                  - "{{job.parameters.space_b64}}"
+              environment_key: default
+          environments:
+            - environment_key: default
+              spec:
+                environment_version: "2"
+                dependencies:
+                  - pyyaml
+                  - databricks-sdk

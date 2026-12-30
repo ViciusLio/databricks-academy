@@ -2,7 +2,7 @@
 
 An **agentic factory** is the pattern in which agents do real work, but everything they produce flows through the bundle, is written to Git and reaches Databricks only after a human says yes.
 Two kinds of statements appear here, and every bullet says which: **docs fact** (read on the official page linked, on 2026-12-28, with the release label the page shows) and **our practice** (Academy design: not a Databricks or GitHub feature).
-Draft: not yet reviewed by a second person. **Nothing in the lab was run on a Databricks workspace or on GitHub.** The agent pages move fast: re-open the link before you rely on a label.
+Draft: not yet reviewed by a second person. **Sections 1 to 8 and the first lab (`lab/`) were not run on GitHub; section 9 reports a real run of a working factory (`lab/factory/`) on a Free Edition workspace and says what it did not prove.** The agent pages move fast: re-open the link before you rely on a label.
 
 ## 1. What Databricks documents today for agents
 
@@ -85,6 +85,31 @@ The bundle resources page (read 2026-12-28) lists, among others: `app`, `experim
 - Using `pull_request_target` and checking out the PR code.
 - Workspace MCP endpoints that "bypass Unity Gateway": no MCP-level policies or tracing there.
 - Believing a green gate: the gate you did not break on purpose is a gate you have not tested.
+
+## 9. The factory built for real (our run, 2026-12-30, personal Free Edition)
+
+This part is **our observation**, not a docs fact. The working code is in `lab/factory/` (86 tests, no workspace needed to run them).
+
+**What was built.** Five roles with separate rights: (1) Intake, a Databricks App with a model (Qwen3-Next 80B on a Foundation Model endpoint) that only *proposes* values while code validates them and asks what is missing; (2) Change, which turns an approved card into a branch and a pull request and never merges; (3) Rules, a plain program run by a GitHub workflow; (4) Test, which runs ONE card in the `test` target and comments the result on the pull request; (5) Promotion, which runs in the `prod` target as a dedicated service principal. Test and prod are two bundle targets in one workspace (Free Edition has one). Two kinds of request go through the same road: a new table, and a Genie space on tables the factory already ingested (three example questions, one read-only SELECT each).
+
+**The two human gates, in the order they happen.** The person types `approvo <request id>` before anything is written to Git. After the test passes, a human merges the pull request and types a *different* phrase, `promuovo <request id>`. Role 5 refuses unless the pull request is merged, still passes the rules, role 4 left a PASSED comment for the **same commit**, and the phrase is exact (tests: ten blocking cases).
+
+**What we saw working.** A request in plain words became a pull request with two files; the rules check passed on GitHub and a negative pull request (an agent branch editing `databricks.yml`) failed it with three reasons; the App started the test job, then, after the merge and the typed phrase, the prod job ran as the service principal; the prod table is owned by that principal and the human user could not read it until a grant was given; two row counts in prod (300 and 120) matched the cards; the Genie space was created in test and in prod by the same job code, its three queries returning rows (23, 6, 10), and read back with the right tables.
+
+**What surprised us (check each one on your side).**
+- Foundation Model endpoints: Llama 3.3 70B and Llama 4 Maverick were listed READY but answered HTTP 400 "deprecated". gpt-oss answered with empty content at a small `max_tokens`. Qwen3-Next 80B Instruct answered cleanly. Probe an endpoint before you build on it.
+- Apps: about three minutes from creation to a usable app, then about twenty seconds for a code deploy. Deleting an App with the CLI leaves the bundle state stale: `databricks bundle deployment unbind <key>` fixes it.
+- A bundle with `run_as` a service principal fails with 403 until your user has the role **Service principal: User** on it, and the grant took a few minutes to be honoured (it failed once after the grant, then worked).
+- GitHub blocks `pull_request_target` by default on public repositories (the workflow ends `startup_failure`). We used `pull_request` with the checker read from the base branch; the known limit: the workflow file itself comes from the pull request, so a human must own that path (CODEOWNERS, branch protection: not set in our run).
+- Serverless Python tasks run the script with `exec`, so `__file__` is undefined: pass the library folder as a parameter.
+- Genie spaces: creating, reading back and trashing one through the REST API worked on Free Edition. The bundle resource `genie_spaces` is documented (CLI 1.3.0 or later, direct deployment engine, the tables must exist at deploy time) but **we did not use it**. A space created by a service principal belongs to it: grant `CAN_RUN` to the users, `CAN_USE` on one SQL warehouse to the principal, and `SELECT` on the prod schema to `account users` (in Unity Catalog the all-users group is `account users`, not `users`).
+- Two bugs only a live run showed: a Python name used for both a module and a request model, and a missing parameter on a serverless job. Offline tests do not replace one real run.
+
+**What this run does NOT prove.**
+- Approvals of the two example requests were typed through the API by the assistant, at the owner's request. The mechanics are proven (wrong phrase refused, right phrase accepted); a human reading and deciding is not. Merges and the two promotion phrases were the owner's.
+- Branch protection, CODEOWNERS, a GitHub App for a real bot identity (the token is personal, so agent pull requests look human-authored), persistence of the dialogues (sessions are in memory), and Agent Bricks were **not** done or tried.
+- Nobody asked the prod Genie space a question as a business user; the SQL was written by a model and only checked by rules and by running it.
+- Test and prod share one workspace: the separation is by target, schema and identity, weaker than two workspaces.
 
 ## Quiz (5 questions, answers at the bottom)
 

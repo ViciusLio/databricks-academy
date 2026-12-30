@@ -1,0 +1,4 @@
+pytest
+# local runs of role 1 against the workspace (optional, for networks that inspect TLS):
+truststore
+-r requirements.txt

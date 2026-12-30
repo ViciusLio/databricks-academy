@@ -2,7 +2,7 @@
 
 Una **fabbrica agentica** è il modello in cui gli agenti fanno lavoro vero, ma tutto ciò che producono passa dal bundle, è scritto in Git e arriva su Databricks solo dopo il sì di una persona.
 Qui compaiono due tipi di affermazioni, e ogni punto dice quale: **fatto documentato** (letto sulla pagina ufficiale linkata il 2026-12-28, con l'etichetta di rilascio che la pagina mostra) e **nostra pratica** (design dell'Academy: non una funzione di Databricks o GitHub).
-Bozza: non ancora rivista da una seconda persona. **Niente nel lab è stato eseguito su un workspace Databricks né su GitHub.** Le pagine sugli agenti cambiano in fretta: riapri il link prima di fidarti di un'etichetta.
+Bozza: non ancora rivista da una seconda persona. **Le sezioni da 1 a 8 e il primo lab (`lab/`) non sono stati eseguiti su GitHub; la sezione 9 racconta una prova reale di una fabbrica funzionante (`lab/factory/`) su un workspace Free Edition e dice cosa non ha dimostrato.** Le pagine sugli agenti cambiano in fretta: riapri il link prima di fidarti di un'etichetta.
 
 ## 1. Cosa documenta oggi Databricks per gli agenti
 
@@ -85,6 +85,31 @@ La pagina delle risorse del bundle (letta il 2026-12-28) elenca, tra le altre: `
 - Usare `pull_request_target` e fare checkout del codice della PR.
 - Endpoint MCP del workspace che "bypass Unity Gateway": lì niente policy né tracing a livello MCP.
 - Fidarsi di un gate verde: il gate che non hai rotto di proposito è un gate che non hai provato.
+
+## 9. La fabbrica costruita per davvero (nostra prova, 2026-12-30, Free Edition personale)
+
+Questa parte è una **nostra osservazione**, non un fatto della documentazione. Il codice funzionante è in `lab/factory/` (86 test, non serve un workspace per eseguirli).
+
+**Cosa è stato costruito.** Cinque ruoli con diritti separati: (1) Accoglienza, una App Databricks con un modello (Qwen3-Next 80B su un endpoint Foundation Model) che *propone* soltanto i valori, mentre il codice li valida e chiede ciò che manca; (2) Modifica, che trasforma una scheda approvata in un ramo e in una pull request e non unisce mai; (3) Regole, un programma semplice lanciato da un workflow GitHub; (4) Test, che esegue UNA scheda nel target `test` e scrive l'esito come commento sulla pull request; (5) Promozione, che gira nel target `prod` come service principal dedicato. Test e prod sono due target del bundle in un solo workspace (la Free Edition ne ha uno). Due tipi di richiesta passano dalla stessa strada: una tabella nuova, e uno spazio Genie su tabelle che la fabbrica ha già caricato (tre domande di esempio, una SELECT di sola lettura ciascuna).
+
+**I due passaggi umani, nell'ordine.** La persona scrive `approvo <id richiesta>` prima che qualcosa arrivi in Git. Dopo il test, una persona unisce la pull request e scrive una frase *diversa*, `promuovo <id richiesta>`. Il ruolo 5 rifiuta se la pull request non è unita, se non passa più le regole, se il ruolo 4 non ha lasciato un commento PASSED per lo **stesso commit**, o se la frase non è esatta (test: dieci casi di blocco).
+
+**Cosa abbiamo visto funzionare.** Una richiesta a parole è diventata una pull request con due file; il controllo delle regole è passato su GitHub e una pull request negativa (un ramo dell'agente che modifica `databricks.yml`) è stata respinta con tre motivi; l'App ha avviato il job di test e, dopo l'unione e la frase, il job di prod è girato come service principal; la tabella di prod appartiene a quel principal e l'utente umano non poteva leggerla finché non ha avuto un permesso; due conteggi in prod (300 e 120) coincidevano con le schede; lo spazio Genie è stato creato in test e in prod dallo stesso codice del job, con le tre query che restituivano righe (23, 6, 10), e riletto con le tabelle giuste.
+
+**Cosa ci ha sorpreso (verificate ognuna sul vostro workspace).**
+- Endpoint Foundation Model: Llama 3.3 70B e Llama 4 Maverick risultavano READY ma rispondevano HTTP 400 "deprecated". gpt-oss rispondeva con contenuto vuoto a un `max_tokens` piccolo. Qwen3-Next 80B Instruct rispondeva bene. Provate un endpoint prima di costruirci sopra.
+- App: circa tre minuti dalla creazione a un'app utilizzabile, poi circa venti secondi per distribuire il codice. Cancellare un'App con la CLI lascia lo stato del bundle non aggiornato: `databricks bundle deployment unbind <chiave>` lo risolve.
+- Un bundle con `run_as` un service principal dà 403 finché il vostro utente non ha il ruolo **Service principal: User** su di esso, e il permesso ha richiesto qualche minuto per essere rispettato (ha fallito una volta dopo averlo dato, poi ha funzionato).
+- GitHub blocca `pull_request_target` di default sui repository pubblici (il workflow finisce in `startup_failure`). Abbiamo usato `pull_request` con il controllo letto dal ramo base; limite noto: il file del workflow viene dalla pull request, quindi un umano deve possedere quel percorso (CODEOWNERS, protezione dei rami: non impostati nella nostra prova).
+- I task Python serverless eseguono lo script con `exec`, quindi `__file__` non esiste: passate la cartella delle librerie come parametro.
+- Spazi Genie: crearne uno, rileggerlo e cestinarlo con la REST API ha funzionato sulla Free Edition. La risorsa di bundle `genie_spaces` è documentata (CLI 1.3.0 o successiva, motore di deploy direct, le tabelle devono esistere al deploy) ma **non l'abbiamo usata**. Uno spazio creato da un service principal è suo: date `CAN_RUN` agli utenti, `CAN_USE` su un SQL warehouse al principal, e `SELECT` sullo schema di prod ad `account users` (in Unity Catalog il gruppo di tutti gli utenti è `account users`, non `users`).
+- Due bug che solo la prova dal vivo ha mostrato: un nome Python usato per un modulo e per un modello di richiesta, e un parametro mancante in un job serverless. I test offline non sostituiscono una prova reale.
+
+**Cosa questa prova NON dimostra.**
+- Le approvazioni delle due richieste di esempio sono state scritte via API dall'assistente, su richiesta del proprietario. La meccanica è provata (frase sbagliata rifiutata, frase giusta accettata); una persona che legge e decide no. Le unioni e le due frasi di promozione erano del proprietario.
+- Protezione dei rami, CODEOWNERS, una GitHub App per una vera identità bot (il token è personale, quindi le pull request dell'agente sembrano scritte da una persona), persistenza dei dialoghi (le sessioni sono in memoria) e Agent Bricks **non** sono stati fatti né provati.
+- Nessuno ha fatto una domanda allo spazio Genie di prod come utente di business; l'SQL l'ha scritto un modello ed è stato controllato solo dalle regole e dall'esecuzione.
+- Test e prod condividono un workspace: la separazione è per target, schema e identità, più debole di due workspace.
 
 ## Quiz (5 domande, risposte in fondo)
 

@@ -25,6 +25,13 @@ Synthetic data only. No host, client id, secret or token goes into any file here
 | `ci/deploy-prod.yml` | deploy job bound to a protected environment with required reviewers |
 | `policy/AGENTS.template.md` | the rules file for coding agents (what they may and may not touch) |
 | `policy/CODEOWNERS.template` | who must review sensitive paths |
+| `factory/` | Part B: the working factory (App, five roles, tables and Genie spaces, test and prod targets) |
+
+## Part B: a factory that really ran
+
+`factory/` is a second, bigger lab: five small agents (intake with a model, change, rules, test, promotion), two request types (a table and a Genie
+space), a Databricks App, two bundle targets and a prod identity that is a service principal. It ran on a personal Free Edition workspace
+(log row 52). Start with `factory/README.md`; the 86 tests run on a laptop with no workspace. Read theory section 9 for what it did **not** prove.
 
 ## Steps
 

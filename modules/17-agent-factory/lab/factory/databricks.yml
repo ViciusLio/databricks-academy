@@ -1,0 +1,49 @@
+# Base ingestion bundle of the agent factory sandbox. Synthetic data only. No host, no profile, no secret:
+# pass --profile <your-profile> on the CLI.
+# Adding a table = adding a file in sources/ (see sources/README.md). This file is NOT touched by agents.
+bundle:
+  name: ingest_factory
+
+include:
+  - resources/*.yml
+  - targets/*.yml
+
+experimental:
+  skip_name_prefix_for_schema: true
+
+variables:
+  catalog:
+    description: Catalog that holds the schema (must already exist). Free Edition writable catalog is `workspace`.
+    default: workspace
+  schema:
+    description: Schema for the ingested tables.
+  run_as_sp:
+    description: Application ID of the dedicated service principal the prod jobs run as. Passed at deploy time, never written in a file.
+    default: ""
+  promote_job_id:
+    description: Job id of promote_card in the prod target (known after deploying prod). Used by the test target to let the App start it.
+    default: "0"
+
+  promote_space_job_id:
+    description: Job id of promote_space in the prod target (known after deploying prod). Used by the test target to let the App start it.
+    default: "0"
+
+permissions:
+  - level: CAN_VIEW
+    group_name: users
+
+targets:
+  test:
+    mode: development
+    default: true
+    variables:
+      schema: factory_test
+
+  prod:
+    mode: production
+    variables:
+      schema: factory_prod
+    workspace:
+      root_path: ~/.bundle/${bundle.name}/prod
+    run_as:
+      service_principal_name: ${var.run_as_sp}

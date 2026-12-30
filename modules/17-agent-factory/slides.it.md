@@ -304,7 +304,85 @@ Non provare l'interruttore in prod. Provalo prima del giorno in cui serve.
 
 Note: bundle plan non ha --auto-approve; destroy e deploy sì. L'Agent Bricks CLI elenca i comandi deployments stop e delete (Beta); non li trattiamo qui.
 
-<!-- slide dark | eyebrow: 15 - Dove Sara si è scottata | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
+<!-- slide dark | eyebrow: 15 - Costruita per davvero | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources -->
+## Costruita per davvero
+
+<div class="flow" markdown="1">
+<span class="step">richiesta a parole</span><span class="arrow">→</span><span class="step gold">umano: approvo</span><span class="arrow">→</span><span class="step">PR (2 file)</span><span class="arrow">→</span><span class="step">controllo regole</span><span class="arrow">→</span><span class="step">prova in test</span><span class="arrow">→</span><span class="step gold">umano: unione + promuovo</span><span class="arrow">→</span><span class="step">prod, altra identità</span>
+</div>
+
+- Due tipi di richiesta sulla stessa strada: una tabella nuova e uno spazio Genie con 3 domande di esempio.
+- Test e prod sono due target del bundle in un solo workspace. Prod gira come service principal che scrive solo nello schema di prod.
+- Codice funzionante: `lab/factory/` (86 test, non serve un workspace).
+
+Note: È la nostra prova su un workspace Free Edition personale, 2026-12-30. È un'osservazione, non un fatto della documentazione. La risorsa di bundle `genie_spaces` esiste nella documentazione; noi abbiamo creato gli spazi con la REST API da un job e non abbiamo provato la risorsa di bundle.
+
+<!-- slide light | eyebrow: 16 - Cinque ruoli, cinque mazzi di chiavi | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources -->
+## Cinque ruoli, cinque mazzi di chiavi
+
+<div class="cards" markdown="1">
+<div class="card" markdown="1">
+#### 1 · Accoglienza
+Il modello propone, il codice valida e chiede. Una frase digitata approva.
+</div>
+<div class="card" markdown="1">
+#### 2 · Modifica
+Dalla scheda approvata al ramo e alla pull request. Non unisce mai.
+</div>
+<div class="card" markdown="1">
+#### 3 · Regole
+Un programma semplice. Solo file aggiunti, percorsi ammessi, SQL sicuro. Letto dal ramo base.
+</div>
+<div class="card" markdown="1">
+#### 4 · Test
+Esegue UNA scheda in test. Può avviare un solo job, nient'altro.
+</div>
+<div class="card" markdown="1">
+#### 5 · Promozione
+Servono l'unione, un test PASSED per lo stesso commit e una seconda frase digitata.
+</div>
+</div>
+
+Note: I ruoli da 3 a 5 sono programmi semplici di proposito: ripetibili e non persuadibili. Il modello propone, il codice decide cosa è ammesso.
+
+<!-- slide dark | eyebrow: 17 - Cosa ci ha insegnato la prova | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources -->
+## Cosa ci ha insegnato la prova
+
+<div class="cards" markdown="1">
+<div class="card" markdown="1">
+#### READY non vuol dire usabile
+Due endpoint Llama rispondevano HTTP 400 "deprecated". Provate prima di costruire.
+</div>
+<div class="card" markdown="1">
+#### 403 finché non avete il ruolo
+`run_as` un service principal richiede "Service principal: User" per il vostro utente, e ci sono voluti minuti.
+</div>
+<div class="card" markdown="1">
+#### Il proprietario è il principal
+Tabelle e spazi Genie creati in prod sono del service principal: date `SELECT`, `CAN_USE`, `CAN_RUN` di proposito.
+</div>
+<div class="card" markdown="1">
+#### La prova dal vivo trova bug
+Un conflitto di nomi e un parametro mancante sono emersi solo sul workspace vero.
+</div>
+</div>
+
+Note: Tutte e quattro sono nostre osservazioni del 2026-12-30. Dettagli e il resto dell'elenco sono nella pagina di teoria, sezione 9.
+
+<!-- slide light | eyebrow: 18 - Cosa non ha dimostrato | src: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches -->
+## Cosa questa prova non ha dimostrato
+
+<div class="callout danger" markdown="1">
+Due approvazioni di esempio le ha scritte l'assistente su richiesta del proprietario: la meccanica è provata, una persona che decide no.
+</div>
+
+- Non fatti: protezione dei rami, CODEOWNERS, una GitHub App per l'identità bot (le pull request dell'agente sembrano umane), dialoghi salvati, Agent Bricks.
+- Nessuno ha fatto una domanda allo spazio Genie di prod come utente di business.
+- Un solo workspace: separazione più debole di due workspace.
+
+Note: Ditelo a voce quando presentate il modulo: una demo che funziona non è un controllo messo alla prova da chi vuole romperlo.
+
+<!-- slide dark | eyebrow: 19 - Dove Sara si è scottata | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
 ## Dove Sara si è scottata
 
 <div class="cards" markdown="1">
@@ -328,7 +406,7 @@ Self-review permessa, così chi ha avviato la run l'ha anche approvata.
 
 Note: Le card 1, 3, 4 sono fatti documentati nelle pagine citate; la 2 è la storia, con il consiglio della documentazione di sorvegliare i workflow con CODEOWNERS. Sara è fittizia.
 
-<!-- slide dark | eyebrow: 16 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
+<!-- slide dark | eyebrow: 20 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
 ## Mini quiz
 
 1. Quale impostazione GitHub impedisce a chi ha avviato un deployment di approvarlo?
@@ -337,7 +415,7 @@ Note: Le card 1, 3, 4 sono fatti documentati nelle pagine citate; la 2 è la sto
 
 Note: Risposte nella slide successiva. A coppie, un minuto.
 
-<!-- slide light | eyebrow: 17 - Risposte | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
+<!-- slide light | eyebrow: 21 - Risposte | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
 ## Risposte
 
 <div class="cards" markdown="1">
@@ -359,7 +437,7 @@ Altre cinque domande sono nella pagina di teoria.
 
 Note: La pagina di teoria ha il quiz completo con le risposte.
 
-<!-- slide dark | eyebrow: 18 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
+<!-- slide dark | eyebrow: 22 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
 <div class="badge-slide" markdown="1">
 ### 🏅 Badge sbloccato: Capofabbrica
 - Sai dire cosa documenta oggi Databricks per gli agenti e l'etichetta esatta di ogni pezzo.

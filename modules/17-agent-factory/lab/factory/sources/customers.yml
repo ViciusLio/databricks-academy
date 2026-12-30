@@ -1,0 +1,11 @@
+name: customers
+owner: data-team
+description: Synthetic customers, the first table of the sandbox
+rows: 200
+key: customer_id
+contains_personal_data: false
+columns:
+  - {name: customer_id, type: int}
+  - {name: city, type: string}
+  - {name: balance, type: double}
+  - {name: signup_date, type: date}
