@@ -37,9 +37,9 @@ Modules 11 to 14, 16 and 17 are read-only in the pilot (see the route), so they 
 | 1. Start now | 00 Welcome, 01 Platform, 03 Delta, 09 DABs 101, 10 DABs advanced | the chained job of the big bundle finished successfully for the owner (no per-module detail recorded); 00 also run alone |
 | 2. Start now | 02 Unity Catalog | deploy and grants (`account users`) worked; the lab itself was not walked through step by step |
 | 3. After the base is deployed | 04 Ingestion, 08 Transformations, 15 Sharing | they use the base schemas by name; each was run alone on Free Edition (log rows 22 to 25; the SQL share steps of 15 were not run) |
-| 4. Pipelines | 05 Pipelines, 06 Medallion, 07 Orchestration | 05 and 06 use the base (log rows 26, 27: runs finished, then cleanup). 07: standalone, not run. Free Edition allows one active pipeline per type: do 05, 06 or 99 one at a time and destroy it before the next |
+| 4. Pipelines | 05 Pipelines, 06 Medallion, 07 Orchestration | 05 and 06 use the base (log rows 26, 27: runs finished, then cleanup). 07: standalone, ran end to end (log row 38). Free Edition allows one active pipeline per type: do 05, 06 or 99 one at a time and destroy it before the next |
 | 5. Read only | 11, 12, 13 (CI/CD, audit, security and cost) | need account-level features (service principals, system tables); Free Edition has no account console |
-| 6. Read only | 14 Genie, 16 Governance, 17 Agent factory | never run; `genie_agents` needs CLI 1.29.0 or newer; Genie is free for users until 31 January 2027, price afterwards not stated; 17 has an offline part (steps 1 to 4) |
+| 6. Read only | 14 Genie, 16 Governance, 17 Agent factory | 14 ran up to step 6 (row 40), 16 up to step 5 and parts of 6 to 10 (rows 36, 42: the ABAC policy needs an account group), 17 dev bundle and offline part (row 43); the UI steps were not run; `genie_agents` needs CLI 1.29.0 or newer; Genie is free for users until 31 January 2027, price afterwards not stated; 17 has an offline part (steps 1 to 4) |
 | 7. Later | 99 Capstone | uses the base (log row 28); needs the pipeline slot, so destroy 05 or 06 first |
 
 ## How to work
