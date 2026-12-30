@@ -1,0 +1,19 @@
+name: vendite_e_magazzino
+title: Vendite e Magazzino
+owner: team vendite
+description: "Analizza le vendite mensili e per citt\xE0, insieme ai 10 prodotti con\
+  \ la scorta pi\xF9 bassa."
+tables:
+- product_stock
+- sales
+instructions: Synthetic data. Answer in the language of the question.
+questions:
+- question: Vendite per mese
+  sql: SELECT DATE_TRUNC('month', sale_date) AS month, SUM(amount) AS total_sales
+    FROM {schema}.sales GROUP BY month ORDER BY month
+- question: "Vendite per citt\xE0"
+  sql: SELECT city, SUM(amount) AS total_sales FROM {schema}.sales GROUP BY city ORDER
+    BY total_sales DESC
+- question: I 10 prodotti con meno scorta
+  sql: SELECT sku, quantity FROM {schema}.product_stock ORDER BY quantity ASC LIMIT
+    10

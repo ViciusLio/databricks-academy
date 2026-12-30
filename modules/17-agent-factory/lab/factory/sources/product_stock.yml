@@ -1,0 +1,13 @@
+name: product_stock
+owner: warehouse team
+description: product stock for the warehouse team
+rows: 120
+key: sku
+contains_personal_data: false
+columns:
+- name: sku
+  type: string
+- name: quantity
+  type: int
+- name: last_counted_date
+  type: date

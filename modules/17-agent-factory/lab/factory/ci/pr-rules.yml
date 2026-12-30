@@ -1,0 +1,41 @@
+name: Rules check (role 3)
+
+# Plain pull_request (GitHub blocks pull_request_target on public repositories by default, and no secret is needed here).
+# The checker is taken from the BASE branch (./trusted) and the PR's files are checked out into ./pr and only READ as data.
+# Limit, on purpose written down: the workflow file itself comes from the PR merge commit, so a PR that edits it could skip the step.
+# The agents cannot open such a PR (role 2 and this check both refuse paths outside sources/ and requests/); for human PRs
+# the answer is CODEOWNERS + branch protection (owner's decision).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trusted rules (base branch)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+      - name: Pull request files (read as data only)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Run the rules
+        run: >
+          python trusted/tools/policy_check.py --pr-dir pr
+          --base-sha ${{ github.event.pull_request.base.sha }}
+          --head-sha ${{ github.event.pull_request.head.sha }}
+          --head-ref "$HEAD_REF"
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}

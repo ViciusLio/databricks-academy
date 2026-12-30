@@ -304,7 +304,85 @@ Do not rehearse the kill switch in prod. Do rehearse it before the day you need 
 
 Note: Bundle plan has no --auto-approve flag; destroy and deploy have. The Agent Bricks CLI lists deployments stop and delete commands (Beta); not covered here.
 
-<!-- slide dark | eyebrow: 15 - Where Sara got burned | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
+<!-- slide dark | eyebrow: 15 - We built it for real | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources -->
+## We built it for real
+
+<div class="flow" markdown="1">
+<span class="step">request in plain words</span><span class="arrow">→</span><span class="step gold">human: approvo</span><span class="arrow">→</span><span class="step">PR (2 files)</span><span class="arrow">→</span><span class="step">rules check</span><span class="arrow">→</span><span class="step">test run</span><span class="arrow">→</span><span class="step gold">human: merge + promuovo</span><span class="arrow">→</span><span class="step">prod, other identity</span>
+</div>
+
+- Two kinds of request on the same road: a new table, and a Genie space with 3 example questions.
+- Test and prod are two bundle targets in one workspace. Prod runs as a service principal that can write only the prod schema.
+- Working code: `lab/factory/` (86 tests, no workspace needed).
+
+Note: This is our run on a personal Free Edition workspace, 2026-12-30. It is an observation, not a docs fact. The Genie bundle resource `genie_spaces` exists in the docs; we created spaces through the REST API from a job and did not try the bundle resource.
+
+<!-- slide light | eyebrow: 16 - Five roles, five sets of keys | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources -->
+## Five roles, five sets of keys
+
+<div class="cards" markdown="1">
+<div class="card" markdown="1">
+#### 1 · Intake
+A model proposes, code validates and asks. A typed phrase approves.
+</div>
+<div class="card" markdown="1">
+#### 2 · Change
+Approved card to branch and pull request. Never merges.
+</div>
+<div class="card" markdown="1">
+#### 3 · Rules
+A plain program. Only added files, allow-listed paths, safe SQL. Read from the base branch.
+</div>
+<div class="card" markdown="1">
+#### 4 · Test
+Runs ONE card in test. May start one job, nothing else.
+</div>
+<div class="card" markdown="1">
+#### 5 · Promotion
+Needs merge, a PASSED test for the same commit and a second typed phrase.
+</div>
+</div>
+
+Note: Roles 3 to 5 are plain programs on purpose: repeatable and not open to persuasion. A model proposes, code decides what is allowed.
+
+<!-- slide dark | eyebrow: 17 - What the real run taught us | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources -->
+## What the real run taught us
+
+<div class="cards" markdown="1">
+<div class="card" markdown="1">
+#### Listed READY is not usable
+Two Llama endpoints answered HTTP 400 "deprecated". Probe before you build.
+</div>
+<div class="card" markdown="1">
+#### 403 until you hold the role
+`run_as` a service principal needs "Service principal: User" for your user, and it took minutes to apply.
+</div>
+<div class="card" markdown="1">
+#### The owner is the principal
+Tables and Genie spaces made in prod belong to the service principal: grant `SELECT`, `CAN_USE`, `CAN_RUN` on purpose.
+</div>
+<div class="card" markdown="1">
+#### Live runs find bugs
+A name clash and a missing parameter appeared only on the real workspace.
+</div>
+</div>
+
+Note: All four are our observations on 2026-12-30. Details and the rest of the list are in the theory page, section 9.
+
+<!-- slide light | eyebrow: 18 - What it did not prove | src: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches -->
+## What this run did not prove
+
+<div class="callout danger" markdown="1">
+Two example approvals were typed by the assistant at the owner's request: the mechanics are proven, a human deciding is not.
+</div>
+
+- Not done: branch protection, CODEOWNERS, a GitHub App for a bot identity (agent pull requests look human-authored), saved dialogues, Agent Bricks.
+- Nobody asked the prod Genie space a question as a business user.
+- One workspace: weaker separation than two workspaces.
+
+Note: Say this out loud when you present the module: a demo that works is not a control that was tested by someone who wants to break it.
+
+<!-- slide dark | eyebrow: 19 - Where Sara got burned | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
 ## Where Sara got burned
 
 <div class="cards" markdown="1">
@@ -328,7 +406,7 @@ Self-review allowed, so the person who triggered the run approved it.
 
 Note: Cards 1, 3, 4 are docs facts on the pages cited; card 2 is the story, with the docs' own advice to monitor workflow changes with CODEOWNERS. Sara is fictional.
 
-<!-- slide dark | eyebrow: 16 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
+<!-- slide dark | eyebrow: 20 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
 ## Mini quiz
 
 1. Which GitHub setting stops the person who triggered a deployment from approving it?
@@ -337,7 +415,7 @@ Note: Cards 1, 3, 4 are docs facts on the pages cited; card 2 is the story, with
 
 Note: Answers on the next slide. Pairs, one minute.
 
-<!-- slide light | eyebrow: 17 - Answers | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
+<!-- slide light | eyebrow: 21 - Answers | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
 ## Answers
 
 <div class="cards" markdown="1">
@@ -359,7 +437,7 @@ Five more questions are on the theory page.
 
 Note: The theory page has the full quiz with answers.
 
-<!-- slide dark | eyebrow: 18 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
+<!-- slide dark | eyebrow: 22 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
 <div class="badge-slide" markdown="1">
 ### 🏅 Badge unlocked: Factory Foreman
 - You can state what Databricks documents for agents today and the exact label of each part.

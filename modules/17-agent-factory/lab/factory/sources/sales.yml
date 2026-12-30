@@ -1,0 +1,15 @@
+name: sales
+owner: team vendite
+description: le vendite del negozio
+rows: 300
+key: sale_id
+contains_personal_data: false
+columns:
+- name: sale_id
+  type: int
+- name: sale_date
+  type: date
+- name: city
+  type: string
+- name: amount
+  type: double
