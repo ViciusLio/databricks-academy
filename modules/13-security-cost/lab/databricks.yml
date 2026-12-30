@@ -9,7 +9,7 @@ include:
 
 variables:
   team_group:
-    description: Group that may use the compute policy (must already exist in your workspace). On Free Edition we saw only the groups `admins` and `users`: pass team_group=users.
+    description: Group that may use the compute policy (must already exist in your workspace). On Free Edition we saw only the groups `admins` and `users`, so pass team_group=users.
     default: data-engineers
   cost_center:
     description: Value of the cost_center tag set on the job.
