@@ -176,7 +176,7 @@ An honest note: roles 1, 2, 4 and 5 share one App identity, so their separation 
 
 **The three kinds of request share one road.** A kind is a card format, a set of rules, and a job. Adding the third took a few hours of the same day, because the road (approval, pull request, rules, test, promotion, board) was already there.
 
-**Known limits, written down.** The title becomes the file name, so a title that already exists is refused only when the pull request is opened, not earlier. A published dashboard embeds the credentials of the identity that publishes it. We did not set branch protection or CODEOWNERS, and the repository token is personal.
+**Known limits, written down.** The title becomes the file name, so a title that already exists is refused only when the pull request is opened, not earlier. A published dashboard embeds the credentials of the identity that publishes it, and ours sits in the shared folder where the `users` group also showed manage rights: check that before you copy it. We did not set branch protection or CODEOWNERS, and the repository token is personal.
 
 ## Quiz (5 questions, answers at the bottom)
 

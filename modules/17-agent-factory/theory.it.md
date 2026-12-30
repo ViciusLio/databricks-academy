@@ -176,7 +176,7 @@ Una nota onesta: i ruoli 1, 2, 4 e 5 condividono una sola identità dell'App, qu
 
 **I tre tipi di richiesta condividono la stessa strada.** Un tipo è un formato di scheda, un insieme di regole e un job. Aggiungere il terzo ha richiesto poche ore della stessa giornata, perché la strada (approvazione, pull request, regole, test, promozione, bacheca) c'era già.
 
-**Limiti noti, scritti.** Il titolo diventa il nome del file, quindi un titolo già esistente viene rifiutato solo all'apertura della pull request, non prima. Una dashboard pubblicata incorpora le credenziali dell'identità che la pubblica. Non abbiamo impostato branch protection né CODEOWNERS, e il token del repository è personale.
+**Limiti noti, scritti.** Il titolo diventa il nome del file, quindi un titolo già esistente viene rifiutato solo all'apertura della pull request, non prima. Una dashboard pubblicata incorpora le credenziali dell'identità che la pubblica, e la nostra sta nella cartella condivisa dove il gruppo `users` risultava anche con diritti di gestione: controlla prima di copiarla. Non abbiamo impostato branch protection né CODEOWNERS, e il token del repository è personale.
 
 ## Quiz (5 domande, risposte in fondo)
 
