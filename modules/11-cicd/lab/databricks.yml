@@ -26,6 +26,7 @@ targets:
     default: true
     variables:
       schema: cicd_dev
+      run_as_sp: ""   # dev does not use a service principal (run_as is set only in prod); the bundle still wants every variable to have a value
 
   prod:
     mode: production

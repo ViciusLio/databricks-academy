@@ -12,7 +12,7 @@ Nothing here uses real data. Local commands carry `--profile <your-profile>` (cr
 - Python 3.10+ and `pytest` for the local test (`pip install -r requirements-dev.txt`).
 - Databricks CLI, a recent release (`databricks -v`). Install: https://docs.databricks.com/aws/en/dev-tools/cli/install
 - For the CI part: a GitHub repository you own, and in Databricks an account admin who can create service principals and a federation policy (account console). Two workspaces (dev, prod) are the docs' advice; the lab also works with one workspace used for both, if you accept the risk.
-- Free Edition: the docs list "No access to the account console or account-level APIs" and say nothing about the CLI, bundles or service principals, so the OIDC part probably cannot be done there (UNVERIFIED, not tested). Steps 1 to 4 run anywhere you can run the CLI.
+- Free Edition: the docs list "No access to the account console or account-level APIs" and say nothing about the CLI, bundles or service principals, so the OIDC part probably cannot be done there (not tested). Observed 2026-12-30 on a personal Free Edition workspace (docs/LAB_TEST_LOG.md, row 45): steps 1 to 4 work, and so do `deploy -t dev`, `run orders_report` and `destroy` (the job writes 500 rows into `cicd_dev.orders`). Steps 5 to 15 that need GitHub, the account console or a service principal were not run.
 - Plan note: GitHub environment protection rules and secrets for private repositories need a paid plan (check https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments).
 
 ## Steps
