@@ -3,9 +3,7 @@
 You will run a tiny agent and its quality gate on your laptop, check what an agent PR may touch, validate a bundle that holds the factory's
 documented parts, and read two CI workflow templates and a policy template that you can copy to your own repository.
 
-**What was and was not run.** Steps 1 to 4 (tests, evaluation gate, policy check, `bundle validate` schema check through
-`python scripts/validate_bundles.py`) were run on the author's machine. **Nothing was run on a Databricks workspace. Nothing was run on GitHub.**
-The workflows in `ci/` and the policy templates in `policy/` are untested templates. `lab_tested` stays `false` in `module.yml`.
+**What was and was not run.** On 2026-12-30 the offline steps (tests, evaluation gate, deliberate break, policy check in three cases) and the dev bundle (`validate`, `plan`, `deploy`, `run agent_eval_gate`, `destroy`) were run on a personal Free Edition workspace (docs/LAB_TEST_LOG.md, row 43). **Nothing was run on GitHub**: the workflows in `ci/` and the policy templates in `policy/` are untested templates. The prod target, the service principal and the OIDC federation were not run. `lab_tested` stays `false` in `module.yml`.
 
 Synthetic data only. No host, client id, secret or token goes into any file here. Local commands carry `--profile <your-profile>`.
 
@@ -15,7 +13,7 @@ Synthetic data only. No host, client id, secret or token goes into any file here
 - Modules 09 (bundles), 11 (CI/CD with OIDC), 13 (identities, tags, budgets) and 14 (Genie) done.
 - Python 3.10+ and `pytest` (`pip install -r requirements-dev.txt`). No other package, no network.
 - For the optional deploy steps: the Databricks CLI (a recent release), a dev workspace, a service principal with only the grants the lab needs.
-- Free Edition: UNVERIFIED. The module's pages say nothing we could confirm about Free Edition for agents, the Agent Bricks CLI or bundles. Steps 1 to 4 need no workspace.
+- Free Edition: the module's pages say nothing we could confirm about agents or the Agent Bricks CLI there. Observed 2026-12-30: the bundle of this lab (schema, experiment under `/Workspace/Shared`, job) deploys and the gate job runs on serverless. Steps 1 to 5 need no workspace.
 
 ## What is in this folder
 | Path | What it is |
