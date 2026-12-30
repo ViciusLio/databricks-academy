@@ -2,7 +2,7 @@
 
 An **agentic factory** is the pattern in which agents do real work, but everything they produce flows through the bundle, is written to Git and reaches Databricks only after a human says yes.
 Two kinds of statements appear here, and every bullet says which: **docs fact** (read on the official page linked, on 2026-12-28, with the release label the page shows) and **our practice** (Academy design: not a Databricks or GitHub feature).
-Draft: not yet reviewed by a second person. **Sections 1 to 8 and the first lab (`lab/`) were not run on GitHub; section 9 reports a real run of a working factory (`lab/factory/`) on a Free Edition workspace and says what it did not prove.** The agent pages move fast: re-open the link before you rely on a label.
+Draft: not yet reviewed by a second person. **Sections 1 to 8 and the first lab (`lab/`) were not run on GitHub; sections 9 to 11 report a real run of a working factory (`lab/factory/`) on a Free Edition workspace, tell how it was built, show its architecture and say what it did not prove.** The agent pages move fast: re-open the link before you rely on a label.
 
 ## 1. What Databricks documents today for agents
 
@@ -176,7 +176,7 @@ An honest note: roles 1, 2, 4 and 5 share one App identity, so their separation 
 
 **The three kinds of request share one road.** A kind is a card format, a set of rules, and a job. Adding the third took a few hours of the same day, because the road (approval, pull request, rules, test, promotion, board) was already there.
 
-**Known limits, written down.** The title becomes the file name, so a title that already exists is refused only when the pull request is opened, not earlier. A published dashboard embeds the credentials of the identity that publishes it. We did not set branch protection or CODEOWNERS, and the repository token is personal.
+**Known limits, written down.** The title becomes the file name, so a title that already exists is refused only when the pull request is opened, not earlier. A published dashboard embeds the credentials of the identity that publishes it, and ours sits in the shared folder where the `users` group also showed manage rights: check that before you copy it. We did not set branch protection or CODEOWNERS, and the repository token is personal.
 
 ## Quiz (5 questions, answers at the bottom)
 
