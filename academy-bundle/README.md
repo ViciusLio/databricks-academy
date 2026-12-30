@@ -78,7 +78,7 @@ The build fails if a resource defines a cluster (`new_cluster`, `job_clusters`, 
 meets a resource type outside the reviewed list (jobs, pipelines, schemas, volumes, cluster policies), or if a job's widest level of tasks exceeds 5
 (a for-each task counts as 1 plus its concurrency). The cluster policy of module 13 is left out unless you ask for it.
 
-An optional job `academy_chain` runs the other jobs strictly one after the other (`run_job_task`), so one click does not start many tasks at once. It is generated. The chain of the tier `ops` (11 to 14) ran to the end on Free Edition (2026-12-30, docs/LAB_TEST_LOG.md, row 46); the chain of the other tiers was not run, and it
+An optional job `academy_chain` runs the other jobs strictly one after the other (`run_job_task`), so one click does not start many tasks at once. It is generated. The chains of the tiers `ops` (11 to 14) and `core` (rows 46, 47 of docs/LAB_TEST_LOG.md) ran to the end on Free Edition on 2026-12-30; the tier `all` was not run, and it
 skips modules 05 (needs a manual pipeline step) and 07 (for-each fan-out).
 
 ## Build from the configuration file

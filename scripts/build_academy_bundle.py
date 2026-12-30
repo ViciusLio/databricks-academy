@@ -518,7 +518,7 @@ def build(tier: str, pipeline: str, out: Path, with_cluster_policy: bool = False
         if len(tasks) >= 2:
             chain = {"resources": {"jobs": {CHAIN_JOB_NAME: {
                 "name": CHAIN_JOB_NAME,
-                "description": "Runs the Academy jobs one after the other (never in parallel) so the Free Edition cap of 5 concurrent job tasks is respected. Run for real on Free Edition for the tier ops (2026-12-30, docs/LAB_TEST_LOG.md row 46); other tiers: not run.",
+                "description": "Runs the Academy jobs one after the other (never in parallel) so the Free Edition cap of 5 concurrent job tasks is respected. Run for real on Free Edition for the tiers ops and core (2026-12-30, docs/LAB_TEST_LOG.md rows 46, 47); tier all: not run.",
                 "max_concurrent_runs": 1,
                 "tasks": tasks}}}}
             chain_files[f"resources/{CHAIN_JOB_NAME}.yml"] = chain
