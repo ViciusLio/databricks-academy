@@ -20,13 +20,13 @@ SYSTEM = (
     "questions (a list of EXACTLY 3 objects {\"question\": text, \"sql\": text}, one per chart the user wants). "
     "Each sql is ONE read-only SELECT using only columns listed for the tables, reading tables only as {schema}.<table> "
     "(literally the text {schema}, then a dot, then the table name). No semicolon, no comment, no CTE, no UNION, no backticks. "
-    "Never invent tables or columns. If you cannot do something, leave that key out."
+    "Write title and description in the language of the request. Never invent tables or columns. If you cannot do something, leave that key out."
 )
 ASK = {
-    "describe": "I could not work out the tables or the 3 charts. Describe them again: which tables, and what each of the 3 charts should show.",
-    "title": "A short title for the space?",
-    "description": "One sentence: what is this space for?",
-    "owner": "Which team owns this space?",
+    "describe": "Non sono riuscito a capire le tabelle o i 3 grafici. Descrivili di nuovo: quali tabelle, e cosa deve mostrare ciascuno dei 3 grafici.",
+    "title": "Un titolo breve per l'agente?",
+    "description": "Una frase: a cosa serve questo agente?",
+    "owner": "Quale team è responsabile di questo agente?",
 }
 ORDER = ("describe", "title", "description", "owner")
 
@@ -143,7 +143,7 @@ def answer(sess, value, model, cards):
     elif 1 <= len(value) <= (80 if q["field"] in ("title", "owner") else 400):
         sess["draft"][q["field"]] = value
     else:
-        sess["error"] = "That value is not valid, please try again."
+        sess["error"] = "Valore non valido, riprova."
         return view(sess)
     sess.pop("error", None)
     sess.pop("problems", None)
@@ -158,7 +158,7 @@ def approve(sess, phrase, approver):
         sess["status"] = "approved"
         sess.pop("error", None)
     except ValueError:
-        sess["error"] = "Not approved: the phrase does not match."
+        sess["error"] = "Non approvato: la frase non coincide."
     return view(sess)
 
 

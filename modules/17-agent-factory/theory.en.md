@@ -88,7 +88,7 @@ The bundle resources page (read 2026-12-28) lists, among others: `app`, `experim
 
 ## 9. The factory built for real (our run, 2026-12-30, personal Free Edition)
 
-This part is **our observation**, not a docs fact. The working code is in `lab/factory/` (86 tests, no workspace needed to run them).
+This part is **our observation**, not a docs fact. The working code is in `lab/factory/` (116 tests, no workspace needed to run them).
 
 **What was built.** Five roles with separate rights: (1) Intake, a Databricks App with a model (Qwen3-Next 80B on a Foundation Model endpoint) that only *proposes* values while code validates them and asks what is missing; (2) Change, which turns an approved card into a branch and a pull request and never merges; (3) Rules, a plain program run by a GitHub workflow; (4) Test, which runs ONE card in the `test` target and comments the result on the pull request; (5) Promotion, which runs in the `prod` target as a dedicated service principal. Test and prod are two bundle targets in one workspace (Free Edition has one). Two kinds of request go through the same road: a new table, and a Genie space on tables the factory already ingested (three example questions, one read-only SELECT each).
 
@@ -110,6 +110,73 @@ This part is **our observation**, not a docs fact. The working code is in `lab/f
 - Branch protection, CODEOWNERS, a GitHub App for a real bot identity (the token is personal, so agent pull requests look human-authored), persistence of the dialogues (sessions are in memory), and Agent Bricks were **not** done or tried.
 - Nobody asked the prod Genie space a question as a business user; the SQL was written by a model and only checked by rules and by running it.
 - Test and prod share one workspace: the separation is by target, schema and identity, weaker than two workspaces.
+
+## 10. How we built it, step by step (our run, 2026-12-30)
+
+This is the story of one working day, in the order it really happened. Each step was a pull request in a throwaway repository, and each one had to work live before the next began. It is **our observation**, not a docs fact.
+
+| Step | What we added | What we learned |
+|---|---|---|
+| 0 | A design note: flow, five roles, environments. | Writing the rights of each role first made every later choice easier. |
+| 1 | A base bundle that ingests one table from a small card (`sources/<name>.yml`). | Test it on the `test` target before any agent exists. |
+| 2 | Role 1, intake: a model reads the request, code checks it and asks what is missing, a typed phrase approves. | The model only proposes. Code decides what is valid. |
+| 3 | The same intake inside a Databricks App, with the model granted as an app resource. | About three minutes for a new App, about twenty seconds for each code deploy. |
+| 4 | Role 2, change: an approved request becomes a branch and a pull request with two files. It never merges. | The token is limited to one repository: contents and pull requests. |
+| 5 | Role 3, rules: a GitHub workflow, with the checker read from the base branch. | `pull_request_target` is blocked on public repositories, so we used `pull_request` and wrote the limit down. |
+| 6 | Role 4, test: the App starts a job on that one card in the `test` target and comments the result on the pull request. | A negative pull request (an agent editing `databricks.yml`) must fail. It did, with three reasons. |
+| 7 | Role 5, promotion: only after a human merge, a PASSED test for the same commit and a second typed phrase. The job runs as a dedicated service principal. | Granting yourself the role on that service principal took minutes to be honoured. |
+| 8 | A second kind of request: a Genie space with three example questions. | The same road worked with new files and new checks. The change was small because the road was already built. |
+| 9 | A third kind: a dashboard with exactly three charts, and a board in Italian. | See below. |
+
+**The last two steps, in detail, because they taught the most.**
+
+- **A Genie agent is not a dashboard.** The owner asked for "a dashboard with three charts". We built a Genie space, which is a chat: it draws a chart when someone asks a question, nothing is drawn in advance. A dashboard shows the same charts every time it is opened. Both are useful, they are different resources, and the page now says which is which.
+- **A dashboard can be created through the API.** We created, published and read one back on Free Edition ([dashboard API tutorial](https://docs.databricks.com/aws/en/dashboards/tutorials/dashboard-crud-api)). The bundle also has a `dashboard` resource ([bundle resources](https://docs.databricks.com/gcp/en/dev-tools/bundles/resources)) that we did not use: a job builds the dashboard from the card, as it does for the space.
+- **A new kind of request must be merged before it can be used.** The rules check reads the checker from the base branch, on purpose. So the first dashboard pull request failed ("path is not on the allow-list") until the code that knows dashboards was merged and the branch was updated. That is the rule working, not a bug.
+- **A deploy rewrites who may start a job.** After a second `bundle deploy`, the App got HTTP 500 on "run test": every job had lost the right the App had received as a resource. The fix is to list the App's service principal in the permissions of each job in the bundle. A warning had told us so, and we first thought it harmless.
+- **A chat log is a poor control panel.** The first page was one long conversation. The second is a board with one row per request, one button per step, and a stage read from GitHub only, so it survives a restart of the App.
+
+## 11. The architecture, in one page
+
+```text
+ business user                    Databricks App (test target)                 GitHub (the repository)
+ ─────────────                    ───────────────────────────                  ───────────────────────
+ describes the need  ──────────►  1 Intake   model proposes, code validates
+ types  approvo <id> ──────────►            card + request file (draft→approved)
+                                  2 Change   branch agent/<id> + pull request ──►  PR with 2 files
+                                                                                   3 Rules (GitHub Actions)
+                                                                                     checker from the base branch
+ presses "Run test"  ──────────►  4 Test     starts ONE job ──► test schema        ◄── comment PASSED / FAILED
+ a human merges the PR  ──────────────────────────────────────────────────────►   main now holds the card
+ types  promuovo <id> ─────────►  5 Promotion checks merge + PASSED + phrase
+                                              starts the prod job ──► prod schema  (as a service principal)
+```
+
+**Where each thing lives**
+
+| Thing | Where | Why there |
+|---|---|---|
+| The truth about what exists | Git: one card per table, space or dashboard, plus the approved request | Reviewable, versioned, and the board is rebuilt from it |
+| The dialogue in progress | App memory | Cheap. The cost: an App restart loses open conversations |
+| Rules | A script on the base branch, run by GitHub Actions | A pull request cannot rewrite the rules that judge it |
+| Test and prod | Two bundle targets in one workspace: other schema, other jobs, other identity | Cheap on Free Edition. Weaker than two workspaces |
+| The model | A serving endpoint granted to the App as a resource | The bundle decides which model the App may call |
+
+**What each role needs**
+
+| Role | Identity | Rights it needs |
+|---|---|---|
+| 1 Intake | App service principal | Query the model endpoint (an app resource) |
+| 2 Change | The same App, with a repository token kept as a secret | Contents and pull requests on one repository. It never merges |
+| 3 Rules | GitHub Actions, no secrets | Read the pull request, pass or fail it |
+| 4 Test | The same App | Start the three test jobs (`CAN_MANAGE_RUN`) |
+| 5 Promotion | The same App starts the three prod jobs, which run as a **dedicated service principal** | That principal writes the prod schema only. The App starts a prod job only after a merge, a PASSED test and the typed phrase |
+
+An honest note: roles 1, 2, 4 and 5 share one App identity, so their separation is made by code, not by the platform. Only the production write has its own identity. A stricter design would give each role its own App.
+
+**The three kinds of request share one road.** A kind is a card format, a set of rules, and a job. Adding the third took a few hours of the same day, because the road (approval, pull request, rules, test, promotion, board) was already there.
+
+**Known limits, written down.** The title becomes the file name, so a title that already exists is refused only when the pull request is opened, not earlier. A published dashboard embeds the credentials of the identity that publishes it. We did not set branch protection or CODEOWNERS, and the repository token is personal.
 
 ## Quiz (5 questions, answers at the bottom)
 

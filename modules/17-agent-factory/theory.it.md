@@ -88,7 +88,7 @@ La pagina delle risorse del bundle (letta il 2026-12-28) elenca, tra le altre: `
 
 ## 9. La fabbrica costruita per davvero (nostra prova, 2026-12-30, Free Edition personale)
 
-Questa parte è una **nostra osservazione**, non un fatto della documentazione. Il codice funzionante è in `lab/factory/` (86 test, non serve un workspace per eseguirli).
+Questa parte è una **nostra osservazione**, non un fatto della documentazione. Il codice funzionante è in `lab/factory/` (116 test, non serve un workspace per eseguirli).
 
 **Cosa è stato costruito.** Cinque ruoli con diritti separati: (1) Accoglienza, una App Databricks con un modello (Qwen3-Next 80B su un endpoint Foundation Model) che *propone* soltanto i valori, mentre il codice li valida e chiede ciò che manca; (2) Modifica, che trasforma una scheda approvata in un ramo e in una pull request e non unisce mai; (3) Regole, un programma semplice lanciato da un workflow GitHub; (4) Test, che esegue UNA scheda nel target `test` e scrive l'esito come commento sulla pull request; (5) Promozione, che gira nel target `prod` come service principal dedicato. Test e prod sono due target del bundle in un solo workspace (la Free Edition ne ha uno). Due tipi di richiesta passano dalla stessa strada: una tabella nuova, e uno spazio Genie su tabelle che la fabbrica ha già caricato (tre domande di esempio, una SELECT di sola lettura ciascuna).
 
@@ -110,6 +110,73 @@ Questa parte è una **nostra osservazione**, non un fatto della documentazione. 
 - Protezione dei rami, CODEOWNERS, una GitHub App per una vera identità bot (il token è personale, quindi le pull request dell'agente sembrano scritte da una persona), persistenza dei dialoghi (le sessioni sono in memoria) e Agent Bricks **non** sono stati fatti né provati.
 - Nessuno ha fatto una domanda allo spazio Genie di prod come utente di business; l'SQL l'ha scritto un modello ed è stato controllato solo dalle regole e dall'esecuzione.
 - Test e prod condividono un workspace: la separazione è per target, schema e identità, più debole di due workspace.
+
+## 10. Come l'abbiamo costruita, passo per passo (la nostra prova, 2026-12-30)
+
+È la storia di una giornata di lavoro, nell'ordine in cui è successa. Ogni passo è stato una pull request in un repository usa e getta, e ognuno doveva funzionare dal vivo prima di cominciare il successivo. È **una nostra osservazione**, non un fatto della documentazione.
+
+| Passo | Cosa abbiamo aggiunto | Cosa abbiamo imparato |
+|---|---|---|
+| 0 | Una nota di progetto: flusso, cinque ruoli, ambienti. | Scrivere prima i diritti di ogni ruolo ha reso più facili tutte le scelte successive. |
+| 1 | Un bundle di base che carica una tabella da una piccola scheda (`sources/<nome>.yml`). | Provalo sul target `test` prima che esista qualsiasi agente. |
+| 2 | Ruolo 1, raccolta: un modello legge la richiesta, il codice la controlla e chiede ciò che manca, una frase digitata approva. | Il modello propone soltanto. Il codice decide cosa è valido. |
+| 3 | La stessa raccolta dentro una Databricks App, con il modello concesso come risorsa dell'App. | Circa tre minuti per una App nuova, circa venti secondi per ogni deploy del codice. |
+| 4 | Ruolo 2, modifica: una richiesta approvata diventa un ramo e una pull request con due file. Non unisce mai. | Il token è limitato a un solo repository: contenuti e pull request. |
+| 5 | Ruolo 3, regole: un workflow di GitHub, con il controllo letto dal ramo di base. | `pull_request_target` è bloccato sui repository pubblici, quindi abbiamo usato `pull_request` e scritto il limite. |
+| 6 | Ruolo 4, test: l'App avvia un job su quella sola scheda nel target `test` e scrive il risultato come commento sulla pull request. | Una pull request negativa (un agente che modifica `databricks.yml`) deve fallire. Ha fallito, con tre motivi. |
+| 7 | Ruolo 5, promozione: solo dopo l'unione di una persona, un test PASSED per lo stesso commit e una seconda frase digitata. Il job gira come service principal dedicato. | Darsi il ruolo su quel service principal ha richiesto minuti per essere riconosciuto. |
+| 8 | Un secondo tipo di richiesta: uno spazio Genie con tre domande di esempio. | La stessa strada ha funzionato con file e controlli nuovi. La modifica è stata piccola perché la strada c'era già. |
+| 9 | Un terzo tipo: una dashboard con esattamente tre grafici, e una bacheca in italiano. | Vedi sotto. |
+
+**Gli ultimi due passi, nel dettaglio, perché ci hanno insegnato di più.**
+
+- **Un agente Genie non è una dashboard.** Il proprietario aveva chiesto "una dashboard con tre grafici". Noi abbiamo costruito uno spazio Genie, che è una chat: disegna un grafico quando qualcuno fa una domanda, niente è disegnato in anticipo. Una dashboard mostra sempre gli stessi grafici ogni volta che la apri. Sono utili tutte e due, sono risorse diverse, e la pagina ora dice quale è quale.
+- **Una dashboard si può creare con l'API.** Ne abbiamo creata, pubblicata e riletta una sulla Free Edition ([tutorial sull'API delle dashboard](https://docs.databricks.com/aws/en/dashboards/tutorials/dashboard-crud-api)). I bundle hanno anche una risorsa `dashboard` ([risorse dei bundle](https://docs.databricks.com/gcp/en/dev-tools/bundles/resources)) che non abbiamo usato: un job costruisce la dashboard dalla scheda, come fa per lo spazio.
+- **Un tipo di richiesta nuovo va unito prima di poter essere usato.** Il controllo delle regole legge il verificatore dal ramo di base, di proposito. Così la prima pull request di una dashboard è fallita ("path is not on the allow-list") finché il codice che conosce le dashboard non è stato unito e il ramo aggiornato. È la regola che funziona, non un difetto.
+- **Un deploy riscrive chi può avviare un job.** Dopo un secondo `bundle deploy`, l'App ha dato errore 500 su "esegui il test": ogni job aveva perso il diritto che l'App aveva ricevuto come risorsa. La correzione è elencare il service principal dell'App nei permessi di ogni job nel bundle. Un avviso ce l'aveva detto, e all'inizio l'abbiamo giudicato innocuo.
+- **Un registro di chat è un pessimo pannello di controllo.** La prima pagina era una lunga conversazione. La seconda è una bacheca con una riga per richiesta, un pulsante per passo e uno stato letto solo da GitHub, quindi sopravvive a un riavvio dell'App.
+
+## 11. L'architettura, in una pagina
+
+```text
+ utente di business               Databricks App (target test)                 GitHub (il repository)
+ ──────────────────               ────────────────────────────                 ───────────────────────
+ descrive il bisogno ───────────► 1 Raccolta   il modello propone, il codice valida
+ scrive  approvo <id> ──────────►              scheda + file di richiesta (bozza→approvata)
+                                  2 Modifica   ramo agent/<id> + pull request ───► PR con 2 file
+                                                                                   3 Regole (GitHub Actions)
+                                                                                     verificatore dal ramo di base
+ preme "Esegui il test" ────────► 4 Test       avvia UN job ──► schema di test   ◄── commento PASSED / FAILED
+ una persona unisce la PR  ───────────────────────────────────────────────────►   main ora contiene la scheda
+ scrive  promuovo <id> ─────────► 5 Promozione controlla unione + PASSED + frase
+                                               avvia il job di prod ──► schema prod (come service principal)
+```
+
+**Dove sta ogni cosa**
+
+| Cosa | Dove | Perché lì |
+|---|---|---|
+| La verità su ciò che esiste | Git: una scheda per tabella, spazio o dashboard, più la richiesta approvata | Rivedibile, versionata, e la bacheca si ricostruisce da lì |
+| Il dialogo in corso | Memoria dell'App | Costa poco. Il prezzo: un riavvio dell'App perde le conversazioni aperte |
+| Le regole | Uno script sul ramo di base, eseguito da GitHub Actions | Una pull request non può riscrivere le regole che la giudicano |
+| Test e prod | Due target del bundle in un solo workspace: altro schema, altri job, altra identità | Economico sulla Free Edition. Più debole di due workspace |
+| Il modello | Un endpoint di serving concesso all'App come risorsa | Il bundle decide quale modello l'App può chiamare |
+
+**Di cosa ha bisogno ogni ruolo**
+
+| Ruolo | Identità | Diritti necessari |
+|---|---|---|
+| 1 Raccolta | Service principal dell'App | Interrogare l'endpoint del modello (risorsa dell'App) |
+| 2 Modifica | La stessa App, con un token del repository tenuto come segreto | Contenuti e pull request su un solo repository. Non unisce mai |
+| 3 Regole | GitHub Actions, nessun segreto | Leggere la pull request, farla passare o fallire |
+| 4 Test | La stessa App | Avviare i tre job di test (`CAN_MANAGE_RUN`) |
+| 5 Promozione | La stessa App avvia i tre job di prod, che girano come **service principal dedicato** | Quel principal scrive solo lo schema prod. L'App avvia un job di prod solo dopo un'unione, un test PASSED e la frase digitata |
+
+Una nota onesta: i ruoli 1, 2, 4 e 5 condividono una sola identità dell'App, quindi la loro separazione la fa il codice, non la piattaforma. Solo la scrittura in produzione ha un'identità propria. Un progetto più rigoroso darebbe a ogni ruolo una App sua.
+
+**I tre tipi di richiesta condividono la stessa strada.** Un tipo è un formato di scheda, un insieme di regole e un job. Aggiungere il terzo ha richiesto poche ore della stessa giornata, perché la strada (approvazione, pull request, regole, test, promozione, bacheca) c'era già.
+
+**Limiti noti, scritti.** Il titolo diventa il nome del file, quindi un titolo già esistente viene rifiutato solo all'apertura della pull request, non prima. Una dashboard pubblicata incorpora le credenziali dell'identità che la pubblica. Non abbiamo impostato branch protection né CODEOWNERS, e il token del repository è personale.
 
 ## Quiz (5 domande, risposte in fondo)
 

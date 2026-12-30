@@ -13,10 +13,11 @@ import re
 import yaml
 
 from sources_lib import check_card
+from dashboard_lib import check_dashboard
 from space_lib import check_space
 
 BRANCH_PREFIX = "agent/"
-ALLOWED = (re.compile(r"^sources/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^spaces/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^requests/req-\d{8}-[a-z][a-z0-9_]{0,40}\.yml$"))
+ALLOWED = (re.compile(r"^sources/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^spaces/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^dashboards/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^requests/req-\d{8}-[a-z][a-z0-9_]{0,40}\.yml$"))
 
 
 class Refused(Exception):
@@ -32,10 +33,13 @@ def plan_files(request: dict) -> dict:
     or a `space` (new Genie space), never both."""
     if not isinstance(request, dict) or request.get("status") != "approved" or not (request.get("approval") or {}).get("by"):
         raise Refused("the request is not approved")
-    if ("source" in request) == ("space" in request):
-        raise Refused("a request must carry exactly one of: source, space")
-    kind, folder, card = ("source", "sources", request["source"]) if "source" in request else ("space", "spaces", request["space"])
-    problems = check_card(card) if kind == "source" else check_space(card)
+    kinds = [k for k in ("source", "space", "dashboard") if k in request]
+    if len(kinds) != 1:
+        raise Refused("a request must carry exactly one of: source, space, dashboard")
+    kind = kinds[0]
+    folder = {"source": "sources", "space": "spaces", "dashboard": "dashboards"}[kind]
+    card = request[kind]
+    problems = {"source": check_card, "space": check_space, "dashboard": check_dashboard}[kind](card)
     if problems:
         raise Refused(f"{kind} card is not valid: {problems}")
     rid = request.get("id", "")
@@ -56,6 +60,14 @@ def pr_body(request: dict) -> str:
         f"Change proposed by the factory agent (role 2) for request `{request['id']}`.\n\n"
         f"- Requested by: {request['requested_by']}\n- Approved by: {request['approval']['by']} at {request['approval']['at']}\n"
     )
+    if "dashboard" in request:
+        db = request["dashboard"]
+        return (
+            head + f"- New dashboard: `{db['name']}` \"{db['title']}\" on tables {', '.join('`'+t+'`' for t in db['tables'])}, with 3 charts\n\n"
+            "Files: one dashboard card and the approved request card. Nothing else is touched.\n"
+            "The agent does not merge. Next: rules check, test run (runs the 3 queries, builds and publishes the dashboard in the test schema), "
+            "then a human approves and merges."
+        )
     if "space" in request:
         sp = request["space"]
         return (
@@ -83,7 +95,8 @@ def propose(request: dict, gh) -> dict:
     gh.create_branch(branch, gh.default_sha())
     for path, text in files.items():
         gh.put_file(branch, path, text, f"agent: add {path} for {request['id']}")
-    what = f"Ingest new table {request['source']['name']}" if "source" in request else f"Create Genie space {request['space']['name']}"
+    what = (f"Ingest new table {request['source']['name']}" if "source" in request
+            else f"Create Genie space {request['space']['name']}" if "space" in request else f"Create dashboard {request['dashboard']['name']}")
     url = gh.open_pr(branch, f"{what} ({request['id']})", pr_body(request))
     return {"branch": branch, "pr_url": url}
 
@@ -181,6 +194,28 @@ class GitHubRepo:
             if len(batch) < 100:
                 return out
             page += 1
+
+    def agent_pulls(self, limit=30):
+        """The latest pull requests whose branch starts with the agent prefix: [{number, title, state, merged, head_sha, url}]."""
+        r = self._r("GET", "/pulls", params={"state": "all", "per_page": 100, "sort": "created", "direction": "desc"})
+        r.raise_for_status()
+        out = []
+        for j in r.json():
+            if j["head"]["ref"].startswith(BRANCH_PREFIX):
+                out.append({"number": j["number"], "title": j["title"], "state": j["state"], "merged": bool(j.get("merged_at")),
+                            "head_sha": j["head"]["sha"], "url": j["html_url"]})
+        return out[:limit]
+
+    def rules_state(self, sha):
+        """'success', 'failure' or None (not finished) for the GitHub check named `rules` on this commit."""
+        r = self._r("GET", f"/commits/{sha}/check-runs", params={"per_page": 100})
+        r.raise_for_status()
+        for c in r.json().get("check_runs", []):
+            if c["name"] == "rules":
+                if c["status"] != "completed":
+                    return None
+                return "success" if c["conclusion"] == "success" else "failure"
+        return None
 
     def source_cards(self):
         """{table name: card} for every card in sources/ on the default branch (read as data)."""

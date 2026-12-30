@@ -27,6 +27,11 @@ variables:
   promote_space_job_id:
     description: Job id of promote_space in the prod target (known after deploying prod). Used by the test target to let the App start it.
     default: "0"
+  app_sp:
+    description: Application id of the test App's service principal (BUNDLE_VAR_app_sp). Only the prod target needs it, to let the App start the promote jobs. Never write it in a file.
+  promote_dashboard_job_id:
+    description: Job id of promote_dashboard in the prod target (known after deploying prod). Used by the test target to let the App start it.
+    default: "0"
 
 permissions:
   - level: CAN_VIEW

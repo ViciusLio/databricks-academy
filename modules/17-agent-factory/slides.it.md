@@ -18,7 +18,7 @@ Rubedo, l’arrossamento: l’Opera si ripete, e la corona resta a una persona.
 
 Note: Virgilio incorona Dante, libero di seguire la propria volontà. Il nostro agente non riceve nessuna corona: scrive, e una persona approva. Il verso è un'epigrafe, non una fonte di fatti.
 
-<!-- slide dark | eyebrow: 01 - Missione | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
+<!-- slide dark | eyebrow: 1 - Missione | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
 ## La missione di Sara
 
 <p class="mission">DataDevilAngel lascia che agenti di codice scrivano il codice del bundle per l'agente che smista i ticket. Lunedì uno di loro "per aiutare" allarga un permesso e modifica il workflow che avrebbe dovuto accorgersene. Nessuno se n'è accorto, perché i controlli sono partiti, ed erano verdi. Sara deve costruire una fabbrica in cui gli agenti costruiscono tutto e non approvano niente.</p>
@@ -33,7 +33,7 @@ Gigi si offre come approvatore umano. Gigi approva tutto, subito. Ecco il proble
 
 Note: La storia è inventata. Il punto: un controllo verde dimostra che i controlli sono passati, non che nessuno li abbia toccati.
 
-<!-- slide light | eyebrow: 02 - L'idea | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/ci-cd/flows -->
+<!-- slide light | eyebrow: 2 - L'idea | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/ci-cd/flows -->
 ## La fabbrica in una riga
 
 <div class="flow" markdown="1">
@@ -50,7 +50,7 @@ Il modulo 11 ci ha dato il robot con una chiave per una porta. Questo modulo dec
 
 Note: Di' ad alta voce "è un nostro design". La documentazione descrive ogni pezzo (ambienti con revisori obbligatori, bundle in CI, evaluation); nessuna pagina descrive questa fabbrica.
 
-<!-- slide light | eyebrow: 03 - Cosa offre Databricks | src: https://docs.databricks.com/aws/en/agents/concepts/, https://docs.databricks.com/aws/en/agents/legacy/, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
+<!-- slide light | eyebrow: 3 - Cosa offre Databricks | src: https://docs.databricks.com/aws/en/agents/concepts/, https://docs.databricks.com/aws/en/agents/legacy/, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
 ## Agent Bricks oggi: prima il codice
 
 <div class="cards" markdown="1">
@@ -74,7 +74,7 @@ I vecchi tutorial insegnano ancora Knowledge Assistant e Supervisor Agent. Contr
 
 Note: Il 2026-12-28 il vecchio URL .../generative-ai/agent-bricks/ serviva la pagina "Develop agents" e l'URL agent-framework dava 404. Information Extraction e Custom LLM non sono nominati nelle pagine lette; la pagina legacy mappa il custom LLM agent su AI Functions. Dì "controlla la pagina".
 
-<!-- slide light | eyebrow: 04 - Esegui, traccia, giudica | src: https://docs.databricks.com/aws/en/agents/deploy/agent-runtime, https://docs.databricks.com/aws/en/mlflow3/genai/tracing/overview, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/production-monitoring -->
+<!-- slide light | eyebrow: 4 - Esegui, traccia, giudica | src: https://docs.databricks.com/aws/en/agents/deploy/agent-runtime, https://docs.databricks.com/aws/en/mlflow3/genai/tracing/overview, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-app, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/production-monitoring -->
 ## Dove gira l'agente, e come lo giudichiamo
 
 <div class="cards" markdown="1">
@@ -100,7 +100,7 @@ Scorer sulle trace reali. **Beta.** Ogni controllo usa compute di uno SQL wareho
 
 Note: La pagina evaluate-in-ci avvolge la chiamata in mlflow.start_run(), collega la pull request alla sua run e confronta con main: tracciabilità, non gating. Model Serving per gli agenti non è stato letto: non insegnarlo da questo modulo.
 
-<!-- slide light | eyebrow: 05 - Strumenti | src: https://docs.databricks.com/aws/en/generative-ai/mcp/, https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services, https://docs.databricks.com/aws/en/agents/mcp-tools/genie-agent, https://docs.databricks.com/aws/en/agents/mcp-tools/uc-functions -->
+<!-- slide light | eyebrow: 5 - Strumenti | src: https://docs.databricks.com/aws/en/generative-ai/mcp/, https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services, https://docs.databricks.com/aws/en/agents/mcp-tools/genie-agent, https://docs.databricks.com/aws/en/agents/mcp-tools/uc-functions -->
 ## Strumenti: MCP, funzioni Unity Catalog, Genie
 
 | Strumento | Etichetta sulla pagina |
@@ -117,7 +117,7 @@ Gli endpoint MCP del workspace (Genie Agent, funzioni UC) "bypass Unity Gateway"
 
 Note: Fatto documentato: gli MCP forniti da Databricks e quelli registrati usano i permessi di Unity Catalog. L'accesso a Genie dipende dai permessi sul Genie Agent e sui dati. Scegli gli strumenti uno alla volta: ogni strumento dato a un agente è una porta.
 
-<!-- slide light | eyebrow: 06 - Identità | src: https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication, https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
+<!-- slide light | eyebrow: 6 - Identità | src: https://docs.databricks.com/aws/en/generative-ai/agent-framework/agent-authentication, https://docs.databricks.com/aws/en/dev-tools/databricks-apps/auth, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
 ## Chi è l'agente, quando agisce?
 
 <div class="cards" markdown="1">
@@ -136,7 +136,7 @@ Ogni app ha un suo service principal. La documentazione: dai "solo i permessi ch
 
 Note: Le due pagine differiscono sul default; non lo risolviamo, diciamo di controllare la pagina e provare su dev. Gli strumenti diagnostici come whoami vanno tolti prima della produzione (documentazione).
 
-<!-- slide light | eyebrow: 07 - Bundle o no? | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands, https://docs.databricks.com/aws/en/dev-tools/bundles/apps-tutorial, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
+<!-- slide light | eyebrow: 7 - Bundle o no? | src: https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/dev-tools/cli/bundle-commands, https://docs.databricks.com/aws/en/dev-tools/bundles/apps-tutorial, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
 ## Cosa può essere una risorsa del bundle?
 
 | Cosa | Nella tabella delle risorse del bundle? |
@@ -153,7 +153,7 @@ Note: Le due pagine differiscono sul default; non lo risolviamo, diciamo di cont
 
 Note: Non inventare chiavi del bundle per gli agenti; il bundle del lab contiene solo ciò che la documentazione elenca. Il file "agent.toml" è il file dichiarativo della CLI, non un bundle. I nomi delle risorse sono singolari nella tabella e plurali in YAML. Circa il 40 per cento della pagina delle risorse non è stato letto (le chiavi di registered_model sono UNVERIFIED). L'elenco di generate viene dalla pagina bundle-commands.
 
-<!-- slide light | eyebrow: 08 - Chi tiene cosa | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/auth/service-principals -->
+<!-- slide light | eyebrow: 8 - Chi tiene cosa | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/auth/service-principals -->
 ## L'agente costruttore e le chiavi
 
 <div class="cards" markdown="1">
@@ -181,7 +181,7 @@ L'agente ha la diligenza di uno stagista e nessun badge. Bene: il badge serve a 
 
 Note: "Qualsiasi agente di codice" significa che vale chiunque scriva il codice. Il principio è quello del modulo 11: chi scrive la modifica non tiene la chiave del deploy.
 
-<!-- slide dark | eyebrow: 09 - Guardalo in azione: il gate | src: https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
+<!-- slide dark | eyebrow: 9 - Guardalo in azione: il gate | src: https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
 ## Un controllo rosso di cui fidarsi
 
 <div class="terminal" markdown="1">
@@ -311,9 +311,9 @@ Note: bundle plan non ha --auto-approve; destroy e deploy sì. L'Agent Bricks CL
 <span class="step">richiesta a parole</span><span class="arrow">→</span><span class="step gold">umano: approvo</span><span class="arrow">→</span><span class="step">PR (2 file)</span><span class="arrow">→</span><span class="step">controllo regole</span><span class="arrow">→</span><span class="step">prova in test</span><span class="arrow">→</span><span class="step gold">umano: unione + promuovo</span><span class="arrow">→</span><span class="step">prod, altra identità</span>
 </div>
 
-- Due tipi di richiesta sulla stessa strada: una tabella nuova e uno spazio Genie con 3 domande di esempio.
+- Tre tipi di richiesta sulla stessa strada: una tabella nuova, uno spazio Genie con 3 domande di esempio e una dashboard con 3 grafici.
 - Test e prod sono due target del bundle in un solo workspace. Prod gira come service principal che scrive solo nello schema di prod.
-- Codice funzionante: `lab/factory/` (86 test, non serve un workspace).
+- Codice funzionante: `lab/factory/` (116 test, non serve un workspace).
 
 Note: È la nostra prova su un workspace Free Edition personale, 2026-12-30. È un'osservazione, non un fatto della documentazione. La risorsa di bundle `genie_spaces` esiste nella documentazione; noi abbiamo creato gli spazi con la REST API da un job e non abbiamo provato la risorsa di bundle.
 
@@ -382,7 +382,31 @@ Due approvazioni di esempio le ha scritte l'assistente su richiesta del propriet
 
 Note: Ditelo a voce quando presentate il modulo: una demo che funziona non è un controllo messo alla prova da chi vuole romperlo.
 
-<!-- slide dark | eyebrow: 19 - Dove Sara si è scottata | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
+<!-- slide light | eyebrow: 19 - Come l'abbiamo costruita | src: https://docs.databricks.com/aws/en/dashboards/tutorials/dashboard-crud-api -->
+## Una giornata, dieci passi
+
+<div class="flow" markdown="1">
+<span class="step">progetto</span><span class="arrow">→</span><span class="step">raccolta</span><span class="arrow">→</span><span class="step">App</span><span class="arrow">→</span><span class="step">pull request</span><span class="arrow">→</span><span class="step">regole</span><span class="arrow">→</span><span class="step">test</span><span class="arrow">→</span><span class="step gold">promozione</span><span class="arrow">→</span><span class="step">Genie</span><span class="arrow">→</span><span class="step">dashboard</span>
+</div>
+
+- Ogni passo è stato una pull request, e funzionava dal vivo prima di cominciare il successivo.
+- Un tipo di richiesta nuovo è un formato di scheda, un insieme di regole e un job. Il terzo ha richiesto poche ore.
+- Chiesta una dashboard, abbiamo costruito prima un agente Genie. Una chat non è una pagina di grafici fissi.
+
+Note: La tabella completa, con ciò che abbiamo imparato a ogni passo, è nella sezione 10 della teoria.
+
+<!-- slide dark | eyebrow: 20 - L'architettura in una pagina | src: https://docs.databricks.com/aws/en/dashboards/tutorials/dashboard-crud-api -->
+## Chi tiene quale chiave
+
+- **Git** tiene la verità: una scheda per tabella, spazio o dashboard.
+- **GitHub Actions** esegue le regole dal ramo di base, senza segreti.
+- **L'App** parla col modello, apre la pull request, avvia i job di test, e avvia quelli di prod solo dopo un'unione, un test PASSED e una frase digitata.
+- **Un service principal** scrive lo schema prod. Nient'altro lo fa.
+- **La bacheca** si ricostruisce da GitHub, quindi sopravvive a un riavvio.
+
+Note: Dì onestamente il punto debole: quattro ruoli su cinque condividono l'identità dell'App, quindi la separazione tra loro la fa il codice, non la piattaforma.
+
+<!-- slide dark | eyebrow: 21 - Dove Sara si è scottata | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
 ## Dove Sara si è scottata
 
 <div class="cards" markdown="1">
@@ -406,7 +430,7 @@ Self-review permessa, così chi ha avviato la run l'ha anche approvata.
 
 Note: Le card 1, 3, 4 sono fatti documentati nelle pagine citate; la 2 è la storia, con il consiglio della documentazione di sorvegliare i workflow con CODEOWNERS. Sara è fittizia.
 
-<!-- slide dark | eyebrow: 20 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
+<!-- slide dark | eyebrow: 22 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
 ## Mini quiz
 
 1. Quale impostazione GitHub impedisce a chi ha avviato un deployment di approvarlo?
@@ -415,7 +439,7 @@ Note: Le card 1, 3, 4 sono fatti documentati nelle pagine citate; la 2 è la sto
 
 Note: Risposte nella slide successiva. A coppie, un minuto.
 
-<!-- slide light | eyebrow: 21 - Risposte | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
+<!-- slide light | eyebrow: 23 - Risposte | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
 ## Risposte
 
 <div class="cards" markdown="1">
@@ -437,7 +461,7 @@ Altre cinque domande sono nella pagina di teoria.
 
 Note: La pagina di teoria ha il quiz completo con le risposte.
 
-<!-- slide dark | eyebrow: 22 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
+<!-- slide dark | eyebrow: 24 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
 <div class="badge-slide" markdown="1">
 ### 🏅 Badge sbloccato: Capofabbrica
 - Sai dire cosa documenta oggi Databricks per gli agenti e l'etichetta esatta di ogni pezzo.

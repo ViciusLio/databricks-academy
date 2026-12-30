@@ -14,13 +14,13 @@ from sources_lib import TYPES, NAME, check_card
 FIELDS = ("name", "owner", "description", "rows", "key", "contains_personal_data", "columns")
 
 QUESTIONS = {
-    "name": "Name of the new table (lowercase letters, digits, underscore)?",
-    "owner": "Who owns this table (a team or a person)?",
-    "description": "One sentence: what is this table for?",
-    "rows": "How many synthetic rows (1 to 10000)?",
-    "key": "Which column is the unique key?",
-    "contains_personal_data": "Does it contain personal data? (yes or no)",
-    "columns": "Columns, as name:type separated by commas (types: int, string, double, date). Example: id:int, city:string",
+    "name": "Come si chiama la nuova tabella (lettere minuscole, cifre, underscore)?",
+    "owner": "Chi è il responsabile della tabella (un team o una persona)?",
+    "description": "Una frase: a cosa serve questa tabella?",
+    "rows": "Quante righe sintetiche (da 1 a 10000)?",
+    "key": "Quale colonna è la chiave unica?",
+    "contains_personal_data": "Contiene dati personali? (sì o no)",
+    "columns": "Colonne, come nome:tipo separate da virgole (tipi: int, string, double, date). Esempio: id:int, city:string",
 }
 
 MODEL_SYSTEM = (

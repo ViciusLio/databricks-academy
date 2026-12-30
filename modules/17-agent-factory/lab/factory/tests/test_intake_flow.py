@@ -19,7 +19,7 @@ def test_full_conversation_to_approved():
     v = F.answer(s, "order_id:int, city:string")
     assert v["status"] == "draft" and v["approval_phrase"].startswith("approvo req-")
     v = F.approve(s, "approvo nothing", "tester")
-    assert v["status"] == "draft" and "not approved" in v["error"].lower()
+    assert v["status"] == "draft" and "non approvato" in v["error"].lower()
     v = F.approve(s, v["approval_phrase"], "tester")
     assert v["status"] == "approved" and v["request"]["approval"]["by"] == "tester"
     assert "approval_phrase" not in v
@@ -38,7 +38,7 @@ def test_invalid_answer_keeps_the_same_question():
     s = F.new_session("tester")
     F.submit_text(s, "x", lambda t: "{}")
     v = F.answer(s, "Bad Name!")
-    assert v["question"]["field"] == "name" and "not valid" in v["error"]
+    assert v["question"]["field"] == "name" and "non valido" in v["error"]
     v = F.answer(s, "orders")
     assert v["question"]["field"] == "owner" and "error" not in v
 
