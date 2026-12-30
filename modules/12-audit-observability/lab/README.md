@@ -43,6 +43,7 @@ replace the placeholder with a profile you created yourself (module 00). Never p
 9. Lineage: run `sql/03_lineage.sql` with the table name above. Lineage is a subset of read/write events and may take time to appear.
 10. Notifications: the job has `email_notifications: on_failure` to your own user. Break the pipeline on purpose (for example change the `FROM range(...)`
     to a table that does not exist), redeploy, run, and look for the failure mail. Then revert.
+    Be patient: observed on Free Edition (log row 48), the pipeline fails at once (`Failed to resolve flow`) but is restarted five more times by itself (`RETRY_ON_FAILURE`, gaps of roughly 16, 25, 44, 85 and 165 seconds), so the job stays `RUNNING` for about 11 minutes before it ends `FAILED`. The failure mail can only come after that. After reverting the file, check that the deploy output says the file was uploaded (`Files: 1 uploaded`): in our run it said `0 uploaded` and the workspace kept the broken source.
 11. Clean up:
     ```
     databricks bundle destroy -t dev --profile <your-profile>
@@ -50,6 +51,6 @@ replace the placeholder with a profile you created yourself (module 00). Never p
     `bundle destroy` permanently deletes the previously deployed jobs, pipelines and artifacts (it asks for confirmation); drop the schema yourself: `DROP SCHEMA <catalog>.audit12_dev CASCADE;` (`DROP SCHEMA` is `RESTRICT` by default; in Unity Catalog `CASCADE` is a soft delete, recoverable with `UNDROP SCHEMA` for 7 days by default)
 
 ## Notes
-- The count 172 and the expectation numbers (180/20 and 172/28) were seen in a real run (log row 39). The failure step and the e-mail were not. Other "Expected" outputs come from the docs and the bundle config. SQL files were not executed by the author.
+- The count 172 and the expectation numbers (180/20 and 172/28) were seen in a real run (log row 39). The failure step was run (log row 48: failed as expected, after the automatic restarts described in step 10); the e-mail was not checked, it goes to your inbox and the author did not read it. Other "Expected" outputs come from the docs and the bundle config. SQL files were not executed by the author.
 - `python scripts/validate_bundles.py` checks `databricks.yml` against the CLI schema without a workspace; the `resources/*.yml` file is checked by `databricks bundle validate`.
 - The production target uses your own user for `run_as` to stay simple; a service principal is the documented recommendation.
