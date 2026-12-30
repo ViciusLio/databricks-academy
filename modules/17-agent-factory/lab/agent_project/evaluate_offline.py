@@ -10,10 +10,18 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from agent import route  # noqa: E402
 
-HERE = Path(__file__).resolve().parent
+def _here() -> Path:
+    # A serverless `spark_python_task` runs the file without `__file__` (seen on Free Edition, docs/LAB_TEST_LOG.md): fall back to argv[0], then to the working directory.
+    try:
+        return Path(__file__).resolve().parent
+    except NameError:
+        return Path(sys.argv[0]).resolve().parent if sys.argv and sys.argv[0] else Path.cwd()
+
+
+HERE = _here()
+sys.path.insert(0, str(HERE))
+from agent import route  # noqa: E402
 
 
 def load(path: Path) -> list[dict]:
@@ -41,4 +49,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # Exit only on failure: a serverless `spark_python_task` reports even `sys.exit(0)` as `SystemExit: 0` and fails the task (seen on Free Edition).
+    code = main()
+    if code:
+        sys.exit(code)

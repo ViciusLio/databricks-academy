@@ -9,6 +9,10 @@ bundle:
 include:
   - resources/*.yml
 
+# Without this the CLI prefixes schemas declared in development mode with `dev_<user>_` (seen on Free Edition). Same switch as the other labs (docs/NAMING_STANDARD.md).
+experimental:
+  skip_name_prefix_for_schema: true
+
 variables:
   catalog:
     description: Unity Catalog catalog that holds the lab schema (must already exist). On Free Edition the writable catalog we saw was `workspace` (`main` did not exist); check Catalog in your workspace.
@@ -32,6 +36,7 @@ targets:
     default: true
     variables:
       schema: agent_factory_dev
+      agent_sp: ""   # dev does not use a service principal (run_as is set only in prod); the bundle still wants every variable to have a value
 
   prod:
     mode: production
