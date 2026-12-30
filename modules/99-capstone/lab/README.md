@@ -29,7 +29,7 @@ docs and the config, not pasted from a run. Every command carries `--profile <yo
 - The **base bundle** deployed first (`base/` in the repo root, README there): it creates the five layer schemas. This lab only uses them. For the prod step, deploy the base with `-t prod` too.
 - Optional: `academy.config.yml` and `python scripts/academy_config.py --apply` (repo root) so you do not type `--var` for catalog and prefix.
 - Free Edition allows one active pipeline per type: destroy the pipeline of module 05 or 06 before you deploy this one.
-- Free Edition: the docs are silent on CLI and bundle support there. Observed 2026-12-29 on a personal workspace: base, volume, pipeline and job ran (docs/LAB_TEST_LOG.md, row 28). Step 8 (system tables) and the `prod` target were not run.
+- Free Edition: the docs are silent on CLI and bundle support there. Observed 2026-12-29 on a personal workspace: base, volume, pipeline and job ran (docs/LAB_TEST_LOG.md, row 28). The `prod` target (base in prod, then this lab in prod, one run, cleanup) ran on 2026-12-30 (log row 44). Step 8 (system tables) was not run for this lab: the queries of module 12 ran on Free Edition (log row 39).
 - For step 8 you need access to the system tables (see module 12): they are not enabled or readable by everybody.
 
 ## Steps (each step has a checkpoint and a module to revisit)
@@ -80,6 +80,7 @@ All commands run from this folder. If your catalog is not `workspace` (the catal
    databricks bundle deploy -t prod --profile <your-profile>
    databricks bundle run great_work_run -t prod --profile <your-profile>
    ```
+   *Observed 2026-12-30 (log row 44):* base `-t prod` first, then this lab `-t prod`: the job is called `great_work_run` with no `[dev ...]` prefix, the schemas are `landing`, `bronze`, `silver`, `gold_sales` and `gold_shared`, the run ends `TERMINATED SUCCESS` in about three minutes, `dda_order_fact` has 37 rows, `dda_order_rejected` 3 and `dda_daily_revenue` 21. `validate` prints recommendations (add `permissions` for your own identity and set `workspace.root_path`), no error. We did not check the paused schedule.
    *Stuck? Module 09, 13 (`run_as`, permissions).*
 8. **Watch it.** In the SQL editor run `sql/01_audit_who_changed.sql` (who touched the silver order table `dda_order`), `sql/04_failed_runs.sql` (failed runs)
    and `sql/02_billing_by_job.sql` or `sql/03_cost_by_sku.sql` (what it cost). Read the rows before you trust any filter.
@@ -96,8 +97,8 @@ All commands run from this folder. If your catalog is not `workspace` (the catal
     databricks bundle destroy -t dev --profile <your-profile>
     ```
     ```sql
-    -- dev; repeat without the dev_ prefix for prod. Check the names twice. UNVERIFIED: the DROP VIEW / DROP MATERIALIZED VIEW forms
-    -- for a metric view and for pipeline views were not checked on the docs; if one errors, use Catalog Explorer.
+    -- dev; repeat without the dev_ prefix for prod. Check the names twice. These DROP forms ran without error on 2026-12-30 (prod, log row 44):
+    -- DROP VIEW for the metric view, DROP MATERIALIZED VIEW for the pipeline views. If one errors for you, use Catalog Explorer.
     DROP VIEW IF EXISTS <catalog>.dev_gold_sales.dda_revenue_metric;
     DROP MATERIALIZED VIEW IF EXISTS <catalog>.dev_gold_sales.dda_revenue_by_city;
     DROP MATERIALIZED VIEW IF EXISTS <catalog>.dev_gold_sales.dda_daily_revenue;
