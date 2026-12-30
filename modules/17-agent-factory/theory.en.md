@@ -2,7 +2,7 @@
 
 An **agentic factory** is the pattern in which agents do real work, but everything they produce flows through the bundle, is written to Git and reaches Databricks only after a human says yes.
 Two kinds of statements appear here, and every bullet says which: **docs fact** (read on the official page linked, on 2026-12-28, with the release label the page shows) and **our practice** (Academy design: not a Databricks or GitHub feature).
-Draft: not yet reviewed by a second person. **Sections 1 to 8 and the first lab (`lab/`) were not run on GitHub; section 9 reports a real run of a working factory (`lab/factory/`) on a Free Edition workspace and says what it did not prove.** The agent pages move fast: re-open the link before you rely on a label.
+Draft: not yet reviewed by a second person. **Sections 1 to 8 and the first lab (`lab/`) were not run on GitHub; sections 9 to 11 report a real run of a working factory (`lab/factory/`) on a Free Edition workspace, tell how it was built, show its architecture and say what it did not prove.** The agent pages move fast: re-open the link before you rely on a label.
 
 ## 1. What Databricks documents today for agents
 

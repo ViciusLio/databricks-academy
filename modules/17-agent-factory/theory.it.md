@@ -2,7 +2,7 @@
 
 Una **fabbrica agentica** è il modello in cui gli agenti fanno lavoro vero, ma tutto ciò che producono passa dal bundle, è scritto in Git e arriva su Databricks solo dopo il sì di una persona.
 Qui compaiono due tipi di affermazioni, e ogni punto dice quale: **fatto documentato** (letto sulla pagina ufficiale linkata il 2026-12-28, con l'etichetta di rilascio che la pagina mostra) e **nostra pratica** (design dell'Academy: non una funzione di Databricks o GitHub).
-Bozza: non ancora rivista da una seconda persona. **Le sezioni da 1 a 8 e il primo lab (`lab/`) non sono stati eseguiti su GitHub; la sezione 9 racconta una prova reale di una fabbrica funzionante (`lab/factory/`) su un workspace Free Edition e dice cosa non ha dimostrato.** Le pagine sugli agenti cambiano in fretta: riapri il link prima di fidarti di un'etichetta.
+Bozza: non ancora rivista da una seconda persona. **Le sezioni da 1 a 8 e il primo lab (`lab/`) non sono stati eseguiti su GitHub; le sezioni da 9 a 11 raccontano una prova reale di una fabbrica funzionante (`lab/factory/`) su un workspace Free Edition, come è stata costruita, la sua architettura, e dicono cosa non ha dimostrato.** Le pagine sugli agenti cambiano in fretta: riapri il link prima di fidarti di un'etichetta.
 
 ## 1. Cosa documenta oggi Databricks per gli agenti
 
