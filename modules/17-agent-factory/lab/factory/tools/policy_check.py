@@ -2,7 +2,8 @@
 
 Rules for a PR whose head branch starts with `agent/`:
  1. every changed file is ADDED (no edits, no deletions) and its path is on the allow-list (sources/<name>.yml, spaces/<name>.yml, requests/<id>.yml);
- 2. exactly two files: one source card and one request card;
+ 2. exactly three files: one card (source, space or dashboard), one request card and one request document docs/requests/<id>.md,
+    which must cite the request id and the card title (`require_doc=False` only for merged pull requests older than the rule);
  3. the request is approved (status + approval.by), its id matches the table name and the branch name;
  4. the source card in the request is the same as the file in sources/ and passes check_card (the job's own check).
 PRs from other branches are human PRs: these rules do not apply (branch protection and CODEOWNERS are for them).
@@ -24,11 +25,13 @@ sys.path.insert(0, str(ROOT / "src"))
 from change_lib import BRANCH_PREFIX, path_allowed  # noqa: E402
 from sources_lib import check_card  # noqa: E402
 from dashboard_lib import check_dashboard  # noqa: E402
+from doc_lib import check_doc  # noqa: E402
 from space_lib import check_space  # noqa: E402
 
 
-def evaluate(changes, read, head_ref):
-    """changes: list of (status, path); read(path) -> text of the file at the PR head. Returns a list of violations."""
+def evaluate(changes, read, head_ref, require_doc=True):
+    """changes: list of (status, path); read(path) -> text of the file at the PR head. Returns a list of violations.
+    require_doc=False tolerates a pull request without a document (merged before the documentation rule existed)."""
     if not head_ref.startswith(BRANCH_PREFIX):
         return []
     bad = []
@@ -37,6 +40,32 @@ def evaluate(changes, read, head_ref):
             bad.append(f"{path}: only added files are allowed for agent PRs (status {status})")
         if not path_allowed(path):
             bad.append(f"{path}: path is not on the allow-list")
+    docs = [p for _, p in changes if p.startswith("docs/")]
+    core = [c for c in changes if not c[1].startswith("docs/")]
+    bad += _evaluate_core(core, read, head_ref)
+    if len(docs) > 1 or (require_doc and not docs):
+        bad.append(f"expected exactly one request document under docs/requests/, got {docs}")
+    elif docs and not bad:
+        bad += _evaluate_doc(docs[0], core, read)
+    return bad
+
+
+def _evaluate_doc(doc, core, read):
+    """The document exists, is on its allowed path, cites the request id and the card title."""
+    try:
+        request_path = next(p for _, p in core if p.startswith("requests/"))
+        card_path = next(p for _, p in core if p.startswith(("sources/", "spaces/", "dashboards/")))
+        request_id = request_path[len("requests/"):-len(".yml")]
+        card = yaml.safe_load(read(card_path))
+        title = str(card.get("title") or card.get("name"))
+        text = read(doc)
+    except Exception as e:  # noqa: BLE001
+        return [f"cannot read the document and its card: {type(e).__name__}"]
+    return check_doc(text, request_id, title, doc)
+
+
+def _evaluate_core(changes, read, head_ref):
+    bad = []
     if any(p.startswith("spaces/") for _, p in changes):
         return bad + evaluate_space(changes, read, head_ref)
     if any(p.startswith("dashboards/") for _, p in changes):

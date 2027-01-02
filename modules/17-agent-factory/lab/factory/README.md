@@ -30,6 +30,15 @@ Read [docs/DESIGN.md](docs/DESIGN.md) first. The code is small on purpose: every
   `table`, one read-only SELECT, and for bar and line the two columns to draw). The job runs the 3 queries, checks the columns exist,
   then creates or updates and publishes the dashboard through the Lakeview API. A dashboard shows the same charts every time.
 
+## Memory and documentation
+
+Before a card is written, the intake looks at what exists (`src/catalog_lib.py`, `src/dedupe_flow.py`): a deterministic score on tables and
+words in common, threshold 0.45. If something looks similar the person types `riusa` (no request is made) or says why it is different
+(`differs_because` in the request). An existing title is refused at once. Every request brings `docs/requests/<id>.md` in the same pull
+request (`src/doc_lib.py`): facts from the card, one model paragraph marked as such. The rules check three files. The page has "Documento"
+and "Storia" (`GET /doc/<pr>`), which adds the test and production comments read live from GitHub. The App never writes to the default
+branch. Read [docs/DEMO.md](docs/DEMO.md) for a three minute demo.
+
 A new kind needs three things: a card format with its check (`src/*_lib.py`), a rule in `tools/policy_check.py` and a job. The rules run
 from the base branch, so the code that knows a new kind must be **merged before** the first pull request of that kind can pass.
 

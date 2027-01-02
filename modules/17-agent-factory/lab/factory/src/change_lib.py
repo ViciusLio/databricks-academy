@@ -2,7 +2,7 @@
 
 What this code refuses, whatever the model or the caller says:
 - a request that is not approved (status and approval block must be present);
-- any file outside sources/<name>.yml and requests/<id>.yml (path allow-list, checked before ANY write);
+- any file outside card folders, requests/<id>.yml and docs/requests/<id>.md (path allow-list, checked before ANY write);
 - a table that already has a source card (no silent overwrite);
 - a card that fails the same check_card the ingestion job uses.
 It never merges and never touches workflows, bundle files or the rules.
@@ -15,9 +15,12 @@ import yaml
 from sources_lib import check_card
 from dashboard_lib import check_dashboard
 from space_lib import check_space
+from doc_lib import render as render_doc, doc_path
+import catalog_lib as CL
 
 BRANCH_PREFIX = "agent/"
-ALLOWED = (re.compile(r"^sources/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^spaces/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^dashboards/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^requests/req-\d{8}-[a-z][a-z0-9_]{0,40}\.yml$"))
+ALLOWED = (re.compile(r"^sources/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^spaces/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^dashboards/[a-z][a-z0-9_]{0,40}\.yml$"), re.compile(r"^requests/req-\d{8}-[a-z][a-z0-9_]{0,40}\.yml$"),
+           re.compile(r"^docs/requests/req-\d{8}-[a-z][a-z0-9_]{0,40}\.md$"))
 
 
 class Refused(Exception):
@@ -46,8 +49,9 @@ def plan_files(request: dict) -> dict:
     if rid != f"req-{rid[4:12]}-{card['name']}":
         raise Refused("request id does not match the card name")
     files = {
-        f"{folder}/{card['name']}.yml": yaml.safe_dump(card, sort_keys=False),
-        f"requests/{rid}.yml": yaml.safe_dump(request, sort_keys=False),
+        f"{folder}/{card['name']}.yml": yaml.safe_dump(card, sort_keys=False, allow_unicode=True),
+        f"requests/{rid}.yml": yaml.safe_dump(request, sort_keys=False, allow_unicode=True),
+        doc_path(rid): render_doc(request),
     }
     for path in files:
         if not path_allowed(path):
@@ -64,7 +68,7 @@ def pr_body(request: dict) -> str:
         db = request["dashboard"]
         return (
             head + f"- New dashboard: `{db['name']}` \"{db['title']}\" on tables {', '.join('`'+t+'`' for t in db['tables'])}, with 3 charts\n\n"
-            "Files: one dashboard card and the approved request card. Nothing else is touched.\n"
+            "Files: one dashboard card, the approved request card and the request document (docs/requests). Nothing else is touched.\n"
             "The agent does not merge. Next: rules check, test run (runs the 3 queries, builds and publishes the dashboard in the test schema), "
             "then a human approves and merges."
         )
@@ -72,14 +76,14 @@ def pr_body(request: dict) -> str:
         sp = request["space"]
         return (
             head + f"- New Genie space: `{sp['name']}` \"{sp['title']}\" on tables {', '.join('`'+t+'`' for t in sp['tables'])}, with 3 example questions\n\n"
-            "Files: one space card and the approved request card. Nothing else is touched.\n"
+            "Files: one space card, the approved request card and the request document (docs/requests). Nothing else is touched.\n"
             "The agent does not merge. Next: rules check, test run (creates the space in the test schema and runs the 3 queries), "
             "then a human approves and merges."
         )
     s = request["source"]
     return (
         head + f"- New table: `{s['name']}` ({s['rows']} synthetic rows, key `{s['key']}`, personal data: {s['contains_personal_data']})\n\n"
-        "Files: one source card and the approved request card. Nothing else is touched.\n"
+        "Files: one source card, the approved request card and the request document (docs/requests). Nothing else is touched.\n"
         "The agent does not merge. Next: rules check, test run, then a human approves and merges."
     )
 
@@ -232,3 +236,41 @@ class GitHubRepo:
                 if isinstance(card, dict) and card.get("name") == item["name"][:-4]:
                     out[card["name"]] = card
         return out
+
+    # --- the catalogue for the "already done?" check (read only, cached a minute) ---
+    def catalog(self, max_age=60):
+        """Index (catalog_lib) of the cards and the request documents on the default branch. Missing folders are empty."""
+        import time
+
+        cached = getattr(self, "_catalog", None)
+        if cached and time.time() - cached[0] < max_age:
+            return cached[1]
+        branch = self.default_branch()
+        cards, docs = {k: {} for k in CL.KINDS}, {}
+        for kind in CL.KINDS:
+            for item in self._list(CL.FOLDER[kind]):
+                if item["name"].endswith(".yml"):
+                    try:
+                        card = yaml.safe_load(self.file_at(item["path"], branch))
+                    except Exception:  # noqa: BLE001 - one unreadable card must not block the intake
+                        continue
+                    if isinstance(card, dict):
+                        cards[kind][item["name"]] = card
+        for item in self._list("docs/requests"):
+            if item["name"].endswith(".md"):
+                try:
+                    docs[item["path"]] = self.file_at(item["path"], branch)
+                except Exception:  # noqa: BLE001
+                    continue
+        index = CL.build_index(cards, docs)
+        for e in index:
+            e["url"] = f"https://github.com/{self.repo}/blob/{branch}/{e['path']}"
+        self._catalog = (time.time(), index)
+        return index
+
+    def _list(self, folder):
+        r = self._r("GET", f"/contents/{folder}", params={"ref": self.default_branch()})
+        if r.status_code == 404:
+            return []
+        r.raise_for_status()
+        return [i for i in r.json() if i.get("type") == "file"]

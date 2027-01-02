@@ -2,7 +2,7 @@
 
 An **agentic factory** is the pattern in which agents do real work, but everything they produce flows through the bundle, is written to Git and reaches Databricks only after a human says yes.
 Two kinds of statements appear here, and every bullet says which: **docs fact** (read on the official page linked, on 2026-12-28, with the release label the page shows) and **our practice** (Academy design: not a Databricks or GitHub feature).
-Draft: not yet reviewed by a second person. **Sections 1 to 8 and the first lab (`lab/`) were not run on GitHub; sections 9 to 11 report a real run of a working factory (`lab/factory/`) on a Free Edition workspace, tell how it was built, show its architecture and say what it did not prove.** The agent pages move fast: re-open the link before you rely on a label.
+Draft: not yet reviewed by a second person. **Sections 1 to 8 and the first lab (`lab/`) were not run on GitHub; sections 9 to 12 report a real run of a working factory (`lab/factory/`) on a Free Edition workspace, tell how it was built, show its architecture, add memory and documentation, and say what it did not prove.** The agent pages move fast: re-open the link before you rely on a label.
 
 ## 1. What Databricks documents today for agents
 
@@ -88,7 +88,7 @@ The bundle resources page (read 2026-12-28) lists, among others: `app`, `experim
 
 ## 9. The factory built for real (our run, 2026-12-30, personal Free Edition)
 
-This part is **our observation**, not a docs fact. The working code is in `lab/factory/` (116 tests, no workspace needed to run them).
+This part is **our observation**, not a docs fact. The working code is in `lab/factory/` (160 tests, no workspace needed to run them).
 
 **What was built.** Five roles with separate rights: (1) Intake, a Databricks App with a model (Qwen3-Next 80B on a Foundation Model endpoint) that only *proposes* values while code validates them and asks what is missing; (2) Change, which turns an approved card into a branch and a pull request and never merges; (3) Rules, a plain program run by a GitHub workflow; (4) Test, which runs ONE card in the `test` target and comments the result on the pull request; (5) Promotion, which runs in the `prod` target as a dedicated service principal. Test and prod are two bundle targets in one workspace (Free Edition has one). Two kinds of request go through the same road: a new table, and a Genie space on tables the factory already ingested (three example questions, one read-only SELECT each).
 
@@ -177,6 +177,46 @@ An honest note: roles 1, 2, 4 and 5 share one App identity, so their separation 
 **The three kinds of request share one road.** A kind is a card format, a set of rules, and a job. Adding the third took a few hours of the same day, because the road (approval, pull request, rules, test, promotion, board) was already there.
 
 **Known limits, written down.** The title becomes the file name, so a title that already exists is refused only when the pull request is opened, not earlier. A published dashboard embeds the credentials of the identity that publishes it, and ours sits in the shared folder where the `users` group also showed manage rights: check that before you copy it. We did not set branch protection or CODEOWNERS, and the repository token is personal.
+
+## 12. Memory and documentation: "was this already done?" (added 2027-01-02)
+
+After the first day, the owner asked two questions the factory could not answer. Did anyone already ask for this? And where is the story of each request: the business need, the solution, how it was built? Today's factory knew about a clash only when two file names were equal, and only when the pull request was opened. It left a record card, not a document. This section is **our design and our measurement**, not a docs fact.
+
+**What we added (`lab/factory/`, 160 tests, no workspace needed)**
+- **An index of what exists.** Built from the cards on the default branch (`sources/`, `spaces/`, `dashboards/`) and from the request documents. No new database: Git is still the memory.
+- **A deterministic "already done?" score** (`src/catalog_lib.py`): tables in common, words in common in name, title and description (with a small Italian-English word list), same kind of request. Same input, same number. Threshold 0.45; at 0.8 or more a model opinion can never hide the candidate.
+- **The model only adds one line.** Without a model the score stands, and the text of the request and of the documents is data, never instructions.
+- **The human decides.** When something looks similar, the page says so with a link. Typing `riusa` closes the session and no request is made. Otherwise one sentence on why the request is different is stored as `differs_because` in the request and ends up in the document.
+- **An early title check.** A title or name that already exists is refused in the dialogue, not at the pull request.
+- **A document in the same pull request** (`docs/requests/<id>.md`, `src/doc_lib.py`): the business requirement in the user's own words, the proposed solution and the approval. The **facts** come from the card and the request. The model writes one paragraph, "why this solution", marked as a model text to review; if the model fails, the paragraph is left out.
+- **The rules check three files now** (card, request, document): the document must sit in the allowed folder and cite the request id and the card title.
+- **"Storia" in the App** (`GET /doc/<pr>`): the document plus the realization, composed at the moment from the pull request comments of the test and production roles. The App does not write to the default branch after promotion: the realization is read from GitHub, not pushed.
+
+**What we measured, and how far to trust it**
+
+| Set | Requests | Result |
+|---|---|---|
+| Tuning (picked the threshold) | 8 | non matches peaked at 0.24, matches started at 0.70 |
+| Evaluation (written after, used once) | 12: 6 that must match, 6 that must not | 6 of 6 found with the right card, 1 false alarm |
+
+Precision 6 of 7, recall 6 of 6. The false alarm is a dashboard on customer returns, offered as "covered by the `customers` table". The sets are small and the same person who built the check wrote them, so read it as a first indication. A check made of shared words will also miss a request in a different vocabulary.
+
+**What we saw live, read only.** The App was deployed and queried without approving anything. A dashboard on monthly sales, sales by city and the 10 lowest-stock products was recognized as covered by the existing dashboard (score 1.0); a sales table of the shop as covered by `sales` (0.705); a new "shops" table reached the draft with the user's words kept and the "why" paragraph; a name taken before was refused at once. This report comes from the session that built it, not from an independent check.
+
+**Choices worth copying**
+- **Facts from the card, prose from the model, and the two are labelled.** A reader of the document always knows which is which.
+- **A check that proposes, not blocks.** A false alarm costs one sentence from the user. A hard block would cost a request.
+- **If GitHub cannot be read, the check is skipped and the page says so.** Failing closed would stop the factory for a reason unrelated to the request.
+- **Older pull requests keep working.** Promotion does not require a document for pull requests merged before the rule (a document, if present, is still checked).
+
+**What this does NOT prove**
+- A real pull request with the three files and the "Storia" view on a real request was not run before this module was written: it needs the owner's `approvo`. The document is proven by tests and by rendering a draft.
+- The test and production roles were not run with a document yet.
+- The index sees only what went through the factory. A Genie space or a dashboard created by hand in the workspace is invisible to it.
+- A model-written paragraph can be wrong. That is why it is marked.
+- Nothing here stops someone from describing the same need with other words on purpose. It is a help against honest duplication, not a control.
+
+**Next improvements, not built:** index the objects created by hand, keep the dialogues after a restart, a periodic check for documents that no longer match the card, one identity per role.
 
 ## Quiz (5 questions, answers at the bottom)
 

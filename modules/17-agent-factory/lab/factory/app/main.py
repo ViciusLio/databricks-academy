@@ -17,6 +17,7 @@ from pydantic import BaseModel
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import change_lib as C  # noqa: E402
 import dashboard_flow as DF  # noqa: E402
+import doc_lib as DOC  # noqa: E402
 import status_lib as ST  # noqa: E402
 import intake_flow as F  # noqa: E402
 import promote_lib as PL  # noqa: E402
@@ -80,19 +81,40 @@ def health():
     return {"status": "ok", "app": "agent-factory", "roles_ready": ["intake", "change", "test", "promote"], "request_kinds": ["table", "space", "dashboard"], "model_configured": bool(os.getenv("INTAKE_MODEL")), "github_configured": bool(os.getenv("GITHUB_TOKEN"))}
 
 
+def catalog():
+    """The index of what already exists (cards and request documents on the default branch). If GitHub cannot be read the check is
+    skipped and the answer says so: the intake must not stop because the catalogue is unavailable."""
+    try:
+        return github().catalog(), False
+    except Exception:  # noqa: BLE001
+        return [], True
+
+
+def aux_model(system, user):
+    """The model for the opinion on similar cards and the paragraph of the document (system and user text, both data for the model)."""
+    return ask_model(user, system=system, max_tokens=700)
+
+
+def with_note(view, unavailable):
+    if unavailable:
+        view["catalog_unavailable"] = True
+    return view
+
+
 @app.post("/intake/start")
 def start(body: Text, request: Request):
     if len(SESSIONS) >= MAX_SESSIONS:
         SESSIONS.pop(next(iter(SESSIONS)))
     s = F.new_session(who(request))
     SESSIONS[s["id"]] = s
-    return F.submit_text(s, body.text[:2000], ask_model)
+    index, unavailable = catalog()
+    return with_note(F.submit_text(s, body.text[:2000], ask_model, index, aux_model), unavailable)
 
 
 @app.post("/intake/answer")
 def answer(body: Value, request: Request):
     try:
-        return F.answer(mine(request, body.session), body.value[:500])
+        return F.answer(mine(request, body.session), body.value[:500], catalog()[0], aux_model)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -118,7 +140,8 @@ def space_start(body: Text, request: Request):
         raise HTTPException(409, "nessuna tabella è stata ancora caricata con la fabbrica")
     s = SF.new_session(who(request))
     SESSIONS[s["id"]] = s
-    return SF.submit_text(s, body.text[:2000], space_model, cards)
+    index, unavailable = catalog()
+    return with_note(SF.submit_text(s, body.text[:2000], space_model, cards, index, aux_model), unavailable)
 
 
 @app.post("/space/answer")
@@ -127,7 +150,7 @@ def space_answer(body: Value, request: Request):
     if s.get("kind") != "space":
         raise HTTPException(400, "non è una sessione per un agente Genie")
     try:
-        return SF.answer(s, body.value[:500], space_model, github().source_cards())
+        return SF.answer(s, body.value[:500], space_model, github().source_cards(), catalog()[0], aux_model)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -152,7 +175,8 @@ def dashboard_start(body: Text, request: Request):
         raise HTTPException(409, "nessuna tabella è stata ancora caricata con la fabbrica")
     s = DF.new_session(who(request))
     SESSIONS[s["id"]] = s
-    return DF.submit_text(s, body.text[:2000], space_model, cards)
+    index, unavailable = catalog()
+    return with_note(DF.submit_text(s, body.text[:2000], space_model, cards, index, aux_model), unavailable)
 
 
 @app.post("/dashboard/answer")
@@ -161,7 +185,7 @@ def dashboard_answer(body: Value, request: Request):
     if s.get("kind") != "dashboard":
         raise HTTPException(400, "non è una sessione per una dashboard")
     try:
-        return DF.answer(s, body.value[:500], space_model, github().source_cards())
+        return DF.answer(s, body.value[:500], space_model, github().source_cards(), catalog()[0], aux_model)
     except ValueError as e:
         raise HTTPException(400, str(e))
 
@@ -192,6 +216,30 @@ def board():
         req_id = p["title"].rsplit("(", 1)[-1].rstrip(")") if "(" in p["title"] else ""
         rows.append({"pr": p["number"], "title": p["title"], "kind": ST.kind_of_title(p["title"]), "request_id": req_id, "url": p["url"], **st})
     return {"rows": rows}
+
+
+@app.get("/doc/{pr}")
+def story(pr: int):
+    """The "Storia" of a request: the document at the head of the pull request plus the realization read live from GitHub (rules check,
+    test and production comments). Read only: nothing is written anywhere, and nothing is pushed to the main branch."""
+    gh = github()
+    try:
+        info = gh.pr(pr)
+        if not info["head_ref"].startswith(C.BRANCH_PREFIX):
+            raise HTTPException(404, "questa non è una pull request della fabbrica")
+        path = next((p for _, p in gh.pr_files(pr) if DOC.DOC_RE.match(p)), None)
+        if not path:
+            raise HTTPException(404, "questa richiesta è più vecchia del documento: non ce n'è uno")
+        text = gh.file_at(path, info["head_sha"])
+        comments = gh.comments(pr)
+        rules = None if info["merged"] else gh.rules_state(info["head_sha"])
+    except HTTPException:
+        raise
+    except Exception as e:  # noqa: BLE001
+        code = getattr(getattr(e, "response", None), "status_code", None)
+        raise HTTPException(404 if code == 404 else 502, f"non riesco a leggere la pull request da GitHub (stato {code}, {type(e).__name__})")
+    meta = {"number": pr, "state": info["state"], "merged": info["merged"], "head_sha": info["head_sha"]}
+    return {"pr": pr, "path": path, "markdown": DOC.compose(text, meta, rules, comments)}
 
 
 class PR(BaseModel):
@@ -332,7 +380,9 @@ button{font:inherit;cursor:pointer}.btn{white-space:nowrap;background:var(--blue
 #bar{display:none;white-space:pre-wrap;margin:.8rem 0 0;padding:.6rem .9rem;border-radius:.4rem;font-size:.9rem}#bar.ok{display:block;background:#e3f4ea;border-left:4px solid var(--ok)}#bar.err{display:block;background:#fbe4e1;border-left:4px solid var(--warn);color:var(--dark)}#bar.k{display:block;background:var(--card)}
 table{border-collapse:collapse;width:100%;background:#fff;border-radius:.5rem;overflow:hidden}th{background:var(--mid);color:#fff;font-size:.8rem;text-align:left;padding:.5rem .6rem}td{padding:.55rem .6rem;white-space:normal;border-bottom:1px solid #dde7f4;vertical-align:top}
 .tag{display:inline-block;padding:.05rem .55rem;border-radius:1rem;background:var(--card);font-size:.78rem;color:var(--mid)}.tag.ok{background:#dff3e3;color:#1b6b3c}.tag.bad{background:#fbe0e0;color:#9a2a1e}.tag.wait{background:#fff1c9;color:#7a5a00}
-.k{font-size:.8rem;color:var(--gray)}a{color:var(--blue)}
+.k{font-size:.8rem;color:var(--gray)}
+#story{display:none;background:#fff;border:1px solid #c8d9ee;border-left:4px solid var(--gold);border-radius:.6rem;padding:.9rem;margin:.8rem 0}.sbar{display:flex;justify-content:space-between;align-items:center}
+#sbody h4{margin:1rem 0 .3rem;color:var(--mid)}#sbody p{margin:.3rem 0}#sbody blockquote{margin:.3rem 0;padding:.4rem .7rem;background:var(--card);border-left:4px solid var(--blue);white-space:pre-wrap}#sbody pre{background:var(--card);padding:.4rem .6rem;border-radius:.3rem;white-space:pre-wrap;font-size:.8rem}a{color:var(--blue)}
 </style>
 <header><h2>Fabbrica di agenti</h2><p>Ogni richiesta passa da cinque ruoli: raccolta, modifica (pull request), regole, test, promozione. Una persona approva scrivendo una frase e unisce su GitHub.</p></header>
 <main>
@@ -344,6 +394,7 @@ table{border-collapse:collapse;width:100%;background:#fff;border-radius:.5rem;ov
 </div>
 <div id=wiz><div id=out></div><input id=in placeholder=""><button class=btn id=go>Invia</button><button class="btn ghost" id=cancel>Chiudi</button></div>
 <div id=bar></div>
+<div id=story><div class=sbar><b id=stitle>Storia della richiesta</b><button class="btn ghost" id=sclose>Chiudi</button></div><div id=sbody></div></div>
 <h3>Richieste <button class="btn ghost" id=refresh>Aggiorna</button></h3>
 <table><thead><tr><th>PR</th><th>Cosa</th><th>A che punto è</th><th>Prossimo passo</th></tr></thead><tbody id=rows></tbody></table>
 </main>
@@ -353,7 +404,7 @@ const INTRO={table:'Descrivi con parole tue la tabella che vuoi caricare.',
  space:'Descrivi l\'agente Genie: quali tabelle, e le domande che farà la gente. Esempio: vendite e magazzino, con le vendite per mese, le vendite per città e i 10 prodotti con meno scorta.',
  dashboard:'Descrivi la dashboard: quali tabelle e i 3 grafici che vuoi. Esempio: vendite e magazzino, con le vendite per mese, le vendite per città e i 10 prodotti con meno scorta.'};
 const BASE={table:'/intake/',space:'/space/',dashboard:'/dashboard/'};
-function say(t,c){const p=document.createElement('div');p.className='msg'+(c==='me'?' me':'')+(c==='err'?' err':'');p.textContent=t;out.appendChild(p);p.scrollIntoView({block:'nearest'})}
+function say(t,c){const p=document.createElement('div');p.className='msg'+(c==='me'?' me':'')+(c==='err'?' err':'');p.textContent=t;out.appendChild(p);p.scrollIntoView({block:'nearest'});return p}
 const bar=document.getElementById('bar');
 function note(t,c){bar.textContent=t;bar.className=c||'k'}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
@@ -365,15 +416,20 @@ function summary(rq){const box=el('div','sum');const c=rq.dashboard||rq.space||r
  if(rq.source){row('Righe sintetiche',String(c.rows));row('Chiave',c.key);row('Dati personali',c.contains_personal_data?'sì':'no');row('Colonne',c.columns.map(x=>x.name+':'+x.type).join(', '))}
  for(const ch of (c.charts||[])){const r=el('div','row');r.appendChild(el('b','',ch.title+' ('+({bar:'barre',line:'linea',table:'tabella'})[ch.kind]+')'));box.appendChild(r);box.appendChild(el('code','',ch.sql))}
  for(const q of (c.questions||[])){const r=el('div','row');r.appendChild(el('b','',q.question));box.appendChild(r);box.appendChild(el('code','',q.sql))}
- box.appendChild(el('div','k','Richiesta '+rq.id));return box}
+ if(rq.differs_because)row('Perché è diversa',rq.differs_because);
+ if(rq.business_request)row('Le tue parole',rq.business_request);
+ if(rq.rationale_model){row('Perché questa soluzione',rq.rationale_model);box.appendChild(el('div','k','Testo scritto da un modello, da rivedere'))}
+ box.appendChild(el('div','k','Richiesta '+rq.id+'. Insieme alla scheda finisce nella pull request anche un documento con questi dati.'));return box}
 async function call(path,body){try{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
  if(!r.ok){note('Errore '+r.status+': '+(await r.text()),'err');return null}return r.json()}catch(e){note('Errore di rete: '+e,'err');return null}}
 async function get(path){try{const r=await fetch(path);if(!r.ok){note('Errore '+r.status+': '+(await r.text()),'err');return null}return r.json()}catch(e){note('Errore di rete: '+e,'err');return null}}
 function begin(k){bar.className='';base=BASE[k];mode='start';sid=null;out.innerHTML='';wiz.style.display='block';inp.placeholder='La tua risposta';say(INTRO[k],'sys');inp.focus()}
 document.getElementById('t').onclick=()=>begin('table');document.getElementById('s').onclick=()=>begin('space');document.getElementById('d').onclick=()=>begin('dashboard');
 document.getElementById('cancel').onclick=()=>{wiz.style.display='none';mode='idle'};
-function show(v){sid=v.session;if(v.problems)say('Problemi: '+v.problems.join('; '),'err');if(v.error)say(v.error,'err');
- if(v.status==='collecting'&&v.question){mode='answer';say(v.question.text)}
+function show(v){sid=v.session;if(v.catalog_unavailable)say('Non riesco a leggere l\'elenco di quello che esiste già: salto il controllo "già fatto?".','err');if(v.problems)say('Problemi: '+v.problems.join('; '),'err');if(v.error)say(v.error,'err');
+ if(v.status==='similar'){mode='answer';if(!v.error){const m=say(v.similar.message.replace(/ \(https?:[^)]*\)/,''));if(v.similar.url){const a=link(v.similar.url,'Apri la scheda su GitHub');a.style.display='block';m.appendChild(a)}}inp.placeholder="Scrivi 'riusa' oppure perché è diversa"}
+ else if(v.status==='closed'){mode='idle';say('Va bene, mi fermo qui: non ho creato nessuna richiesta.');inp.placeholder='';note('Richiesta chiusa: esiste già quello che serve. Nessuna pull request.','ok')}
+ else if(v.status==='collecting'&&v.question){mode='answer';say(v.question.text)}
  else if(v.status==='draft'){mode='approve';out.appendChild(summary(v.request));say('Controlla la scheda qui sopra. Per autorizzare il passo successivo scrivi esattamente:\n'+v.approval_phrase);inp.placeholder='Scrivi qui la frase di approvazione'}
  else if(v.status==='approved'){mode='done';inp.disabled=true;say('Approvata da '+v.request.approval.by+'. Apro la pull request...');
   call('/change/propose',{session:sid}).then(c=>{inp.disabled=false;if(c){wiz.style.display='none';mode='idle';
@@ -398,7 +454,18 @@ async function load(){const d=await get('/board');if(!d)return;const tb=document
   if(r.action==='test')a.appendChild(btn('Esegui il test',()=>doTest(r.pr)));
   else if(r.action==='promote')a.appendChild(btn('Promuovi in produzione',()=>doPromote(r.pr,r.request_id)));
   else if(r.action==='open')a.appendChild(link(r.url,'Apri su GitHub'));
+  a.appendChild(btn('Documento',()=>openStory(r.pr,r.title)));
   tr.appendChild(a);tb.appendChild(tr)}}
+function renderMd(text,box){box.innerHTML='';text=text.replace(/^---\n[\s\S]*?\n---\n/,'');let code=null,quote=null;
+ for(const line of text.split('\n')){
+  if(line.trim().startsWith('```')){if(code){box.appendChild(code);code=null}else{code=el('pre','','')}continue}
+  if(code){code.textContent+=(code.textContent?'\n':'')+line.replace(/^ {3}/,'');continue}
+  if(line.startsWith('>')){if(!quote){quote=el('blockquote','','');box.appendChild(quote)}quote.textContent+=(quote.textContent?'\n':'')+line.replace(/^>\s?/,'').replace(/\*\*/g,'');continue}
+  quote=null;if(!line.trim())continue;
+  if(line.startsWith('#'))box.appendChild(el(line.startsWith('# ')?'h3':'h4','',line.replace(/^#+\s*/,'')));
+  else box.appendChild(el('p','',line.replace(/\*\*/g,'').replace(/`/g,'')))}}
+async function openStory(pr,title){const d=await get('/doc/'+pr);if(!d)return;document.getElementById('stitle').textContent='Storia della richiesta #'+pr;renderMd(d.markdown,document.getElementById('sbody'));const s=document.getElementById('story');s.style.display='block';s.scrollIntoView({block:'nearest'})}
+document.getElementById('sclose').onclick=()=>{document.getElementById('story').style.display='none'};
 document.getElementById('refresh').onclick=load;load();
 </script>"""
 

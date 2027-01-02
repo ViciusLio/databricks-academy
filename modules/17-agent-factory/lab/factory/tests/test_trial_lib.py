@@ -11,6 +11,7 @@ import pytest  # noqa: E402
 import yaml  # noqa: E402
 
 import change_lib as C  # noqa: E402
+import doc_lib as DOC  # noqa: E402
 import trial_lib as T  # noqa: E402
 
 SOURCE = {
@@ -23,8 +24,9 @@ REQ = {"id": "req-20261230-orders", "status": "approved", "requested_by": "a", "
 class FakeGH:
     def __init__(self, state="open", merged=False, ref="agent/req-20261230-orders", files=None, contents=None):
         self.info = {"state": state, "merged": merged, "head_ref": ref, "head_sha": "abcdef1234", "base_sha": "b"}
-        self.files = files or [("A", "sources/orders.yml"), ("A", "requests/req-20261230-orders.yml")]
-        self.contents = contents or {"sources/orders.yml": yaml.safe_dump(SOURCE), "requests/req-20261230-orders.yml": yaml.safe_dump(REQ)}
+        self.files = files or [("A", "sources/orders.yml"), ("A", "requests/req-20261230-orders.yml"), ("A", "docs/requests/req-20261230-orders.md")]
+        self.contents = contents or {"sources/orders.yml": yaml.safe_dump(SOURCE), "requests/req-20261230-orders.yml": yaml.safe_dump(REQ),
+                                     "docs/requests/req-20261230-orders.md": DOC.render(REQ)}
 
     def pr(self, n):
         return self.info
@@ -49,7 +51,7 @@ def test_closed_merged_or_human_prs_are_refused():
 
 
 def test_pr_breaking_the_rules_is_refused_before_any_run():
-    gh = FakeGH(files=[("A", "sources/orders.yml"), ("A", "requests/req-20261230-orders.yml"), ("M", "databricks.yml")])
+    gh = FakeGH(files=FakeGH().files + [("M", "databricks.yml")])
     with pytest.raises(C.Refused) as e:
         T.vet_pr(gh, 5)
     assert "controllo delle regole fallito" in str(e.value)

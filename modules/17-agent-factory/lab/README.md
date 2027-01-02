@@ -31,7 +31,7 @@ Synthetic data only. No host, client id, secret or token goes into any file here
 
 `factory/` is a second, bigger lab: five small agents (intake with a model, change, rules, test, promotion), three request types (a table, a Genie
 space and a dashboard), a Databricks App, two bundle targets and a prod identity that is a service principal. It ran on a personal Free Edition workspace
-(log row 52). Start with `factory/README.md`; the 116 tests run on a laptop with no workspace. Read theory sections 9 to 11 for what it did **not** prove, how it was built and its architecture.
+(log row 52). Start with `factory/README.md`; the 160 tests run on a laptop with no workspace. Read theory sections 9 to 12 for what it did **not** prove, how it was built, its architecture and its memory and documentation.
 
 ## Steps
 

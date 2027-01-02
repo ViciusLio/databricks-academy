@@ -40,12 +40,12 @@ class FakeGH:
         return "https://example.test/pr/1"
 
 
-def test_happy_path_writes_exactly_two_allowed_files_and_never_merges():
+def test_happy_path_writes_exactly_three_allowed_files_and_never_merges():
     gh = FakeGH()
     out = C.propose(copy.deepcopy(REQ), gh)
     assert out == {"branch": "agent/req-20261230-orders", "pr_url": "https://example.test/pr/1"}
     puts = [c[2] for c in gh.calls if c[0] == "put"]
-    assert puts == ["sources/orders.yml", "requests/req-20261230-orders.yml"]
+    assert puts == ["sources/orders.yml", "requests/req-20261230-orders.yml", "docs/requests/req-20261230-orders.md"]
     assert all(c[0] in ("branch", "put", "pr") for c in gh.calls)
 
 
@@ -78,10 +78,10 @@ def test_invalid_card_or_mismatched_id_is_refused():
 
 
 def test_path_allow_list():
-    for ok in ("sources/orders.yml", "requests/req-20261230-orders.yml"):
+    for ok in ("sources/orders.yml", "requests/req-20261230-orders.yml", "docs/requests/req-20261230-orders.md"):
         assert C.path_allowed(ok)
     for bad in ("databricks.yml", ".github/workflows/x.yml", "sources/../databricks.yml", "sources/a/b.yml", "src/ingest.py",
-                "sources/Orders.yml", "requests/x.yml", "tools/policy_check.py", "resources/app.yml"):
+                "sources/Orders.yml", "requests/x.yml", "docs/requests/x.md", "docs/DESIGN.md", "docs/requests/../x.md", "docs/requests/req-20261230-orders.yml", "tools/policy_check.py", "resources/app.yml"):
         assert not C.path_allowed(bad)
 
 

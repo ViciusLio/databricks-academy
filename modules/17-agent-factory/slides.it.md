@@ -313,7 +313,7 @@ Note: bundle plan non ha --auto-approve; destroy e deploy sì. L'Agent Bricks CL
 
 - Tre tipi di richiesta sulla stessa strada: una tabella nuova, uno spazio Genie con 3 domande di esempio e una dashboard con 3 grafici.
 - Test e prod sono due target del bundle in un solo workspace. Prod gira come service principal che scrive solo nello schema di prod.
-- Codice funzionante: `lab/factory/` (116 test, non serve un workspace).
+- Codice funzionante: `lab/factory/` (160 test, non serve un workspace).
 
 Note: È la nostra prova su un workspace Free Edition personale, 2026-12-30. È un'osservazione, non un fatto della documentazione. La risorsa di bundle `genie_spaces` esiste nella documentazione; noi abbiamo creato gli spazi con la REST API da un job e non abbiamo provato la risorsa di bundle.
 
@@ -406,7 +406,17 @@ Note: La tabella completa, con ciò che abbiamo imparato a ogni passo, è nella 
 
 Note: Dì onestamente il punto debole: quattro ruoli su cinque condividono l'identità dell'App, quindi la separazione tra loro la fa il codice, non la piattaforma.
 
-<!-- slide dark | eyebrow: 21 - Dove Sara si è scottata | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
+<!-- slide light | eyebrow: 21 - Guarda prima di costruire | src: https://docs.databricks.com/aws/en/dashboards/tutorials/dashboard-crud-api -->
+## Era già stato fatto? E dov'è la storia?
+
+- La fabbrica ora guarda cosa esiste **prima** di scrivere una scheda. Un punteggio fatto di tabelle e parole in comune, lo stesso numero ogni volta.
+- Se qualcosa sembra simile, decide la persona: scrive `riusa` per fermarsi, oppure dice in una frase perché la richiesta è diversa.
+- Ogni richiesta porta un documento nella stessa pull request: il bisogno con le parole dell'utente, la soluzione, l'approvazione. I fatti vengono dalla scheda, un paragrafo viene da un modello e lo dice.
+- Misurato su 12 richieste: 6 su 6 trovate, 1 falso allarme. Insieme piccolo, scritto da chi l'ha costruito.
+
+Note: Dì il limite ad alta voce: l'indice vede solo ciò che è passato dalla fabbrica, e un controllo fatto di parole in comune non vede una richiesta scritta con altre parole. Aiuta contro il doppione in buona fede, non è un controllo.
+
+<!-- slide dark | eyebrow: 22 - Dove Sara si è scottata | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
 ## Dove Sara si è scottata
 
 <div class="cards" markdown="1">
@@ -430,7 +440,7 @@ Self-review permessa, così chi ha avviato la run l'ha anche approvata.
 
 Note: Le card 1, 3, 4 sono fatti documentati nelle pagine citate; la 2 è la storia, con il consiglio della documentazione di sorvegliare i workflow con CODEOWNERS. Sara è fittizia.
 
-<!-- slide dark | eyebrow: 22 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
+<!-- slide dark | eyebrow: 23 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
 ## Mini quiz
 
 1. Quale impostazione GitHub impedisce a chi ha avviato un deployment di approvarlo?
@@ -439,7 +449,7 @@ Note: Le card 1, 3, 4 sono fatti documentati nelle pagine citate; la 2 è la sto
 
 Note: Risposte nella slide successiva. A coppie, un minuto.
 
-<!-- slide light | eyebrow: 23 - Risposte | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
+<!-- slide light | eyebrow: 24 - Risposte | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
 ## Risposte
 
 <div class="cards" markdown="1">
@@ -461,7 +471,7 @@ Altre cinque domande sono nella pagina di teoria.
 
 Note: La pagina di teoria ha il quiz completo con le risposte.
 
-<!-- slide dark | eyebrow: 24 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
+<!-- slide dark | eyebrow: 25 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
 <div class="badge-slide" markdown="1">
 ### 🏅 Badge sbloccato: Capofabbrica
 - Sai dire cosa documenta oggi Databricks per gli agenti e l'etichetta esatta di ogni pezzo.
