@@ -36,7 +36,7 @@ def vet_promotion(gh, number, phrase):
     if not info["head_ref"].startswith(BRANCH_PREFIX):
         raise Refused("questo ruolo promuove solo pull request degli agenti")
     changes = gh.pr_files(number)
-    violations = evaluate(changes, lambda path: gh.file_at(path, info["head_sha"]), info["head_ref"])
+    violations = evaluate(changes, lambda path: gh.file_at(path, info["head_sha"]), info["head_ref"], require_doc=False)  # merged before the documentation rule: no document is tolerated, a present one is checked
     if violations:
         raise Refused("controllo delle regole fallito: " + "; ".join(violations))
     source_path = next(p for _, p in changes if p.startswith(("sources/", "spaces/", "dashboards/")))

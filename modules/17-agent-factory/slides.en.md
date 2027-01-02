@@ -313,7 +313,7 @@ Note: Bundle plan has no --auto-approve flag; destroy and deploy have. The Agent
 
 - Three kinds of request on the same road: a new table, a Genie space with 3 example questions, and a dashboard with 3 charts.
 - Test and prod are two bundle targets in one workspace. Prod runs as a service principal that can write only the prod schema.
-- Working code: `lab/factory/` (116 tests, no workspace needed).
+- Working code: `lab/factory/` (160 tests, no workspace needed).
 
 Note: This is our run on a personal Free Edition workspace, 2026-12-30. It is an observation, not a docs fact. The Genie bundle resource `genie_spaces` exists in the docs; we created spaces through the REST API from a job and did not try the bundle resource.
 
@@ -406,7 +406,17 @@ Note: The full table with what we learned at each step is in theory section 10.
 
 Note: Be honest about the weak point: four of the five roles share the App identity, so the separation between them is made by code, not by the platform.
 
-<!-- slide dark | eyebrow: 21 - Where Sara got burned | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
+<!-- slide light | eyebrow: 21 - Look before you build | src: https://docs.databricks.com/aws/en/dashboards/tutorials/dashboard-crud-api -->
+## Was this already done? And where is the story?
+
+- The factory now looks at what exists **before** it writes a card. A score made of tables and words in common, the same number every time.
+- If something looks similar, the user decides: type `riusa` to stop, or say in one sentence why the request is different.
+- Every request brings a document in the same pull request: the need in the user's words, the solution, the approval. Facts come from the card, one paragraph comes from a model and says so.
+- Measured on 12 requests: 6 of 6 found, 1 false alarm. Small set, written by the builder.
+
+Note: Say the limit out loud: the index sees only what went through the factory, and a check made of shared words misses a request written in other words. It helps against honest duplicates, it is not a control.
+
+<!-- slide dark | eyebrow: 22 - Where Sara got burned | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions -->
 ## Where Sara got burned
 
 <div class="cards" markdown="1">
@@ -430,7 +440,7 @@ Self-review allowed, so the person who triggered the run approved it.
 
 Note: Cards 1, 3, 4 are docs facts on the pages cited; card 2 is the story, with the docs' own advice to monitor workflow changes with CODEOWNERS. Sara is fictional.
 
-<!-- slide dark | eyebrow: 22 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
+<!-- slide dark | eyebrow: 23 - Quiz | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/agents/custom-agents/agent-bricks-cli -->
 ## Mini quiz
 
 1. Which GitHub setting stops the person who triggered a deployment from approving it?
@@ -439,7 +449,7 @@ Note: Cards 1, 3, 4 are docs facts on the pages cited; card 2 is the story, with
 
 Note: Answers on the next slide. Pairs, one minute.
 
-<!-- slide light | eyebrow: 23 - Answers | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
+<!-- slide light | eyebrow: 24 - Answers | src: https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments, https://docs.databricks.com/aws/en/dev-tools/bundles/resources, https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/evaluate-in-ci -->
 ## Answers
 
 <div class="cards" markdown="1">
@@ -461,7 +471,7 @@ Five more questions are on the theory page.
 
 Note: The theory page has the full quiz with answers.
 
-<!-- slide dark | eyebrow: 24 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
+<!-- slide dark | eyebrow: 25 - Badge | src: https://docs.databricks.com/aws/en/agents/concepts/ -->
 <div class="badge-slide" markdown="1">
 ### 🏅 Badge unlocked: Factory Foreman
 - You can state what Databricks documents for agents today and the exact label of each part.

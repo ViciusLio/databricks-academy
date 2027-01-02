@@ -2,7 +2,7 @@
 
 Una **fabbrica agentica** è il modello in cui gli agenti fanno lavoro vero, ma tutto ciò che producono passa dal bundle, è scritto in Git e arriva su Databricks solo dopo il sì di una persona.
 Qui compaiono due tipi di affermazioni, e ogni punto dice quale: **fatto documentato** (letto sulla pagina ufficiale linkata il 2026-12-28, con l'etichetta di rilascio che la pagina mostra) e **nostra pratica** (design dell'Academy: non una funzione di Databricks o GitHub).
-Bozza: non ancora rivista da una seconda persona. **Le sezioni da 1 a 8 e il primo lab (`lab/`) non sono stati eseguiti su GitHub; le sezioni da 9 a 11 raccontano una prova reale di una fabbrica funzionante (`lab/factory/`) su un workspace Free Edition, come è stata costruita, la sua architettura, e dicono cosa non ha dimostrato.** Le pagine sugli agenti cambiano in fretta: riapri il link prima di fidarti di un'etichetta.
+Bozza: non ancora rivista da una seconda persona. **Le sezioni da 1 a 8 e il primo lab (`lab/`) non sono stati eseguiti su GitHub; le sezioni da 9 a 12 raccontano una prova reale di una fabbrica funzionante (`lab/factory/`) su un workspace Free Edition, come è stata costruita, la sua architettura, la memoria e la documentazione, e dicono cosa non ha dimostrato.** Le pagine sugli agenti cambiano in fretta: riapri il link prima di fidarti di un'etichetta.
 
 ## 1. Cosa documenta oggi Databricks per gli agenti
 
@@ -88,7 +88,7 @@ La pagina delle risorse del bundle (letta il 2026-12-28) elenca, tra le altre: `
 
 ## 9. La fabbrica costruita per davvero (nostra prova, 2026-12-30, Free Edition personale)
 
-Questa parte è una **nostra osservazione**, non un fatto della documentazione. Il codice funzionante è in `lab/factory/` (116 test, non serve un workspace per eseguirli).
+Questa parte è una **nostra osservazione**, non un fatto della documentazione. Il codice funzionante è in `lab/factory/` (160 test, non serve un workspace per eseguirli).
 
 **Cosa è stato costruito.** Cinque ruoli con diritti separati: (1) Accoglienza, una App Databricks con un modello (Qwen3-Next 80B su un endpoint Foundation Model) che *propone* soltanto i valori, mentre il codice li valida e chiede ciò che manca; (2) Modifica, che trasforma una scheda approvata in un ramo e in una pull request e non unisce mai; (3) Regole, un programma semplice lanciato da un workflow GitHub; (4) Test, che esegue UNA scheda nel target `test` e scrive l'esito come commento sulla pull request; (5) Promozione, che gira nel target `prod` come service principal dedicato. Test e prod sono due target del bundle in un solo workspace (la Free Edition ne ha uno). Due tipi di richiesta passano dalla stessa strada: una tabella nuova, e uno spazio Genie su tabelle che la fabbrica ha già caricato (tre domande di esempio, una SELECT di sola lettura ciascuna).
 
@@ -177,6 +177,46 @@ Una nota onesta: i ruoli 1, 2, 4 e 5 condividono una sola identità dell'App, qu
 **I tre tipi di richiesta condividono la stessa strada.** Un tipo è un formato di scheda, un insieme di regole e un job. Aggiungere il terzo ha richiesto poche ore della stessa giornata, perché la strada (approvazione, pull request, regole, test, promozione, bacheca) c'era già.
 
 **Limiti noti, scritti.** Il titolo diventa il nome del file, quindi un titolo già esistente viene rifiutato solo all'apertura della pull request, non prima. Una dashboard pubblicata incorpora le credenziali dell'identità che la pubblica, e la nostra sta nella cartella condivisa dove il gruppo `users` risultava anche con diritti di gestione: controlla prima di copiarla. Non abbiamo impostato branch protection né CODEOWNERS, e il token del repository è personale.
+
+## 12. Memoria e documentazione: "era già stato fatto?" (aggiunta il 2027-01-02)
+
+Dopo il primo giorno, il proprietario ha fatto due domande a cui la fabbrica non sapeva rispondere. Qualcuno ha già chiesto questa cosa? E dov'è la storia di ogni richiesta: il bisogno di business, la soluzione, come è stata costruita? La fabbrica di allora si accorgeva di un doppione solo se due nomi di file erano uguali, e solo all'apertura della pull request. Lasciava una scheda di registro, non un documento. Questa sezione è **un nostro progetto e una nostra misura**, non un fatto della documentazione.
+
+**Cosa abbiamo aggiunto (`lab/factory/`, 160 test, non serve un workspace)**
+- **Un indice di ciò che esiste.** Costruito dalle schede sul ramo principale (`sources/`, `spaces/`, `dashboards/`) e dai documenti delle richieste. Nessun database nuovo: la memoria resta Git.
+- **Un punteggio deterministico "già fatto?"** (`src/catalog_lib.py`): tabelle in comune, parole in comune in nome, titolo e descrizione (con un piccolo elenco di parole italiano-inglese), stesso tipo di richiesta. Stesso ingresso, stesso numero. Soglia 0,45; da 0,8 in su il parere di un modello non può mai nascondere il candidato.
+- **Il modello aggiunge solo una riga.** Senza modello vale il punteggio, e il testo della richiesta e dei documenti è un dato, mai un'istruzione.
+- **Decide la persona.** Se qualcosa sembra simile, la pagina lo dice con un link. Scrivere `riusa` chiude la sessione e non nasce nessuna richiesta. Altrimenti una frase sul perché la richiesta è diversa viene salvata come `differs_because` nella richiesta e finisce nel documento.
+- **Un controllo anticipato del titolo.** Un titolo o un nome già esistente viene rifiutato nel dialogo, non alla pull request.
+- **Un documento nella stessa pull request** (`docs/requests/<id>.md`, `src/doc_lib.py`): il requisito di business con le parole dell'utente, la soluzione proposta e l'approvazione. I **fatti** vengono dalla scheda e dalla richiesta. Il modello scrive un solo paragrafo, "perché questa soluzione", segnato come testo di un modello da rivedere; se il modello fallisce, il paragrafo manca.
+- **Le regole ora controllano tre file** (scheda, richiesta, documento): il documento deve stare nella cartella ammessa e citare l'id della richiesta e il titolo della scheda.
+- **"Storia" nell'App** (`GET /doc/<pr>`): il documento più la realizzazione, composta al momento dai commenti della pull request dei ruoli di test e di produzione. L'App dopo la promozione non scrive sul ramo principale: la realizzazione si legge da GitHub, non si spinge.
+
+**Cosa abbiamo misurato, e quanto fidarsi**
+
+| Insieme | Richieste | Risultato |
+|---|---|---|
+| Messa a punto (ha scelto la soglia) | 8 | i casi senza corrispondenza arrivavano a 0,24, quelli con corrispondenza partivano da 0,70 |
+| Verifica (scritta dopo, usata una volta) | 12: 6 che devono corrispondere, 6 che no | 6 su 6 trovate con la scheda giusta, 1 falso allarme |
+
+Precisione 6 su 7, richiamo 6 su 6. Il falso allarme è una dashboard sui resi dei clienti, proposta come "già coperta dalla tabella `customers`". Gli insiemi sono piccoli e li ha scritti la stessa persona che ha costruito il controllo: leggilo come una prima indicazione. Un controllo fatto di parole in comune mancherà anche una richiesta scritta con un altro vocabolario.
+
+**Cosa abbiamo visto dal vivo, in sola lettura.** L'App è stata distribuita e interrogata senza approvare nulla. Una dashboard con vendite mensili, vendite per città e i 10 prodotti con meno scorta è stata riconosciuta come coperta dalla dashboard esistente (punteggio 1,0); una tabella delle vendite del negozio come coperta da `sales` (0,705); una tabella nuova dei "negozi" è arrivata alla bozza con le parole dell'utente conservate e il paragrafo "perché"; un nome già usato è stato rifiutato subito. Questo resoconto viene dalla sessione che l'ha costruito, non da una verifica indipendente.
+
+**Scelte da copiare**
+- **I fatti dalla scheda, la prosa dal modello, e le due cose sono etichettate.** Chi legge il documento sa sempre quale è quale.
+- **Un controllo che propone, non blocca.** Un falso allarme costa una frase all'utente. Un blocco duro costerebbe una richiesta.
+- **Se GitHub non si legge, il controllo viene saltato e la pagina lo dice.** Fallire chiudendo fermerebbe la fabbrica per un motivo che non c'entra con la richiesta.
+- **Le pull request vecchie continuano a funzionare.** La promozione non esige un documento per le pull request unite prima della regola (un documento, se c'è, viene controllato comunque).
+
+**Cosa questa prova NON dimostra**
+- Una pull request vera con i tre file e la vista "Storia" su una richiesta reale non era stata eseguita quando è stato scritto questo modulo: serve l'`approvo` del proprietario. Il documento è provato con i test e disegnando una bozza.
+- I ruoli di test e di produzione non sono stati eseguiti ancora con un documento.
+- L'indice vede solo ciò che è passato dalla fabbrica. Uno spazio Genie o una dashboard creati a mano nel workspace per lui sono invisibili.
+- Un paragrafo scritto da un modello può essere sbagliato. Per questo è segnato.
+- Niente di tutto questo impedisce a qualcuno di descrivere apposta lo stesso bisogno con altre parole. È un aiuto contro il doppione in buona fede, non un controllo.
+
+**Prossimi miglioramenti, non costruiti:** indicizzare gli oggetti creati a mano, conservare i dialoghi dopo un riavvio, un controllo periodico dei documenti che non corrispondono più alla scheda, un'identità per ogni ruolo.
 
 ## Quiz (5 domande, risposte in fondo)
 

@@ -11,6 +11,7 @@ import pytest  # noqa: E402
 import yaml  # noqa: E402
 
 import change_lib as C  # noqa: E402
+import doc_lib as DOC  # noqa: E402
 import policy_check as PC  # noqa: E402
 import promote_lib as P  # noqa: E402
 import trial_lib as T  # noqa: E402
@@ -23,8 +24,9 @@ FILES = {
     "requests/req-20261230-sales_stock.yml": yaml.safe_dump(REQ),
     "sources/sales.yml": yaml.safe_dump(SRC),
     "sources/product_stock.yml": yaml.safe_dump(SRC),
+    "docs/requests/req-20261230-sales_stock.md": DOC.render(REQ),
 }
-CHANGES = [("A", "spaces/sales_stock.yml"), ("A", "requests/req-20261230-sales_stock.yml")]
+CHANGES = [("A", "spaces/sales_stock.yml"), ("A", "requests/req-20261230-sales_stock.yml"), ("A", "docs/requests/req-20261230-sales_stock.md")]
 HEAD = "agent/req-20261230-sales_stock"
 
 
@@ -36,7 +38,7 @@ def read_with(files):
 
 def test_plan_files_for_a_space():
     files = C.plan_files(REQ)
-    assert sorted(files) == ["requests/req-20261230-sales_stock.yml", "spaces/sales_stock.yml"]
+    assert sorted(files) == ["docs/requests/req-20261230-sales_stock.md", "requests/req-20261230-sales_stock.yml", "spaces/sales_stock.yml"]
 
 
 def test_plan_files_refuses_unapproved_or_mixed():
@@ -71,7 +73,7 @@ def test_rules_block_unsafe_sql_and_extra_files_and_wrong_branch():
     assert PC.evaluate(CHANGES, read_with(files), HEAD)
     assert PC.evaluate(CHANGES + [("A", "databricks.yml")], read_with(FILES), HEAD)
     assert PC.evaluate(CHANGES, read_with(FILES), "agent/req-20261230-other")
-    assert PC.evaluate([("M", "spaces/sales_stock.yml"), ("A", "requests/req-20261230-sales_stock.yml")], read_with(FILES), HEAD)
+    assert PC.evaluate([("M", "spaces/sales_stock.yml"), ("A", "requests/req-20261230-sales_stock.yml"), CHANGES[2]], read_with(FILES), HEAD)
 
 
 def test_space_card_differing_from_the_request_is_blocked():
@@ -133,12 +135,13 @@ DFILES = {
     "requests/req-20261230-sales_stock.yml": yaml.safe_dump(DREQ),
     "sources/sales.yml": yaml.safe_dump(SRC),
     "sources/product_stock.yml": yaml.safe_dump(SRC),
+    "docs/requests/req-20261230-sales_stock.md": DOC.render(DREQ),
 }
-DCHANGES = [("A", "dashboards/sales_stock.yml"), ("A", "requests/req-20261230-sales_stock.yml")]
+DCHANGES = [("A", "dashboards/sales_stock.yml"), ("A", "requests/req-20261230-sales_stock.yml"), ("A", "docs/requests/req-20261230-sales_stock.md")]
 
 
 def test_dashboard_plan_rules_and_kind():
-    assert sorted(C.plan_files(DREQ)) == ["dashboards/sales_stock.yml", "requests/req-20261230-sales_stock.yml"]
+    assert sorted(C.plan_files(DREQ)) == ["dashboards/sales_stock.yml", "docs/requests/req-20261230-sales_stock.md", "requests/req-20261230-sales_stock.yml"]
     assert PC.evaluate(DCHANGES, read_with(DFILES), HEAD) == []
     assert T.kind_of(DGOOD) == "dashboard" and T.kind_of(GOOD) == "space"
 
@@ -169,3 +172,10 @@ def test_dashboard_rules_block():
 def test_dashboard_comments():
     assert "Dashboard" in T.comment_text(DGOOD, "abcdef1234", 1, "passed", "ok")
     assert "Dashboard" in P.comment_text(DGOOD, "req-20261230-sales_stock", "abcdef1234", 2, "passed", "ok", "someone")
+
+
+def test_document_must_cite_the_card_title_and_the_request_id():
+    assert any("card title" in v for v in PC.evaluate(CHANGES, read_with(dict(FILES, **{"docs/requests/req-20261230-sales_stock.md": "req-20261230-sales_stock soltanto"})), HEAD))
+    assert any("request id" in v for v in PC.evaluate(CHANGES, read_with(dict(FILES, **{"docs/requests/req-20261230-sales_stock.md": GOOD["title"]})), HEAD))
+    assert PC.evaluate(DCHANGES[:2], read_with(DFILES), HEAD), "a dashboard PR without its document fails"
+    assert PC.evaluate(DCHANGES[:2], read_with(DFILES), HEAD, require_doc=False) == []

@@ -10,6 +10,7 @@ import re
 import uuid
 
 import dashboard_lib as D
+import dedupe_flow as DD
 import intake_lib as L
 import space_flow as SF
 import space_lib as S
@@ -85,10 +86,13 @@ def _ask_model(sess, model, cards):
         pass
 
 
-def submit_text(sess, text, model, cards):
+def submit_text(sess, text, model, cards, index=None, aux=None):
     sess["text"] = text[:2000]
+    sess["business_request"] = sess["text"]
     _ask_model(sess, model, cards)
-    return advance(sess)
+    if DD.check_similar(sess, KIND, text, sess["draft"].get("tables", []), index, aux or model):
+        return view(sess)
+    return advance(sess, index, aux or model)
 
 
 def missing(draft):
@@ -98,9 +102,15 @@ def missing(draft):
     return out + [f for f in ("title", "description", "owner") if f not in draft]
 
 
-def advance(sess):
-    if sess["status"] in ("draft", "approved"):
+KIND = "dashboard"
+
+
+def advance(sess, index=None, aux=None):
+    if sess["status"] in ("draft", "approved", "similar", "closed"):
         return view(sess)
+    if "title" in sess["draft"] and DD.name_is_taken(index, KIND, SF.slug(sess["draft"]["title"])):
+        sess["draft"].pop("title")
+        sess["error"] = DD.taken_message(KIND)
     todo = missing(sess["draft"])
     if todo:
         sess["question"] = {"field": todo[0], "text": ASK[todo[0]]}
@@ -118,12 +128,22 @@ def advance(sess):
         "id": L.request_id(card["name"], now.date()), "status": "draft", "requested_by": sess["requested_by"],
         "created": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "dashboard": card,
     }
+    DD.decorate(sess, aux)
     sess["status"] = "draft"
     sess["question"] = None
     return view(sess)
 
 
-def answer(sess, value, model, cards):
+def answer(sess, value, model, cards, index=None, aux=None):
+    aux = aux or model
+    if sess["status"] == "similar":
+        try:
+            DD.resolve_similar(sess, value)
+        except ValueError:
+            sess["error"] = DD.ASK_REASON_ERROR
+            return view(sess)
+        sess.pop("error", None)
+        return view(sess) if sess["status"] == "closed" else advance(sess, index, aux)
     q = sess.get("question")
     if sess["status"] != "collecting" or not q:
         raise ValueError("no question is open")
@@ -138,7 +158,7 @@ def answer(sess, value, model, cards):
         return view(sess)
     sess.pop("error", None)
     sess.pop("problems", None)
-    return advance(sess)
+    return advance(sess, index, aux)
 
 
 approve = SF.approve
